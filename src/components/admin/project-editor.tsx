@@ -18,6 +18,7 @@ const STATUSES = ["not_started", "planning", "in_progress", "waiting_for_client"
 export function ProjectEditor({
   project,
   milestones,
+  orders = [],
 }: {
   project: {
     id: number;
@@ -27,8 +28,10 @@ export function ProjectEditor({
     progress: number;
     deadline: string | null;
     internalNotes: string | null;
+    orderId: number | null;
   };
   milestones: Milestone[];
+  orders?: { id: number; label: string }[];
 }) {
   const router = useRouter();
   const [pending, setPending] = useState<string | null>(null);
@@ -39,6 +42,7 @@ export function ProjectEditor({
     progress: String(project.progress),
     deadline: project.deadline ?? "",
     internalNotes: project.internalNotes ?? "",
+    orderId: project.orderId ? String(project.orderId) : "",
   });
   const [milestoneTitle, setMilestoneTitle] = useState("");
   const [milestoneDue, setMilestoneDue] = useState("");
@@ -133,6 +137,13 @@ export function ProjectEditor({
             <label htmlFor="pe-deadline" className="mb-1.5 block text-sm text-zinc-300">Deadline</label>
             <input id="pe-deadline" type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
           </div>
+          <div>
+            <label htmlFor="pe-order" className="mb-1.5 block text-sm text-zinc-300">Linked order</label>
+            <select id="pe-order" value={form.orderId} onChange={(e) => setForm({ ...form, orderId: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white">
+              <option value="">No order linked</option>
+              {orders.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </div>
           <div className="sm:col-span-2">
             <label htmlFor="pe-desc" className="mb-1.5 block text-sm text-zinc-300">Description</label>
             <textarea id="pe-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
@@ -154,6 +165,7 @@ export function ProjectEditor({
                 progress: Number(form.progress),
                 deadline: form.deadline || null,
                 internalNotes: form.internalNotes,
+                orderId: form.orderId ? Number(form.orderId) : null,
               },
               "save",
             )

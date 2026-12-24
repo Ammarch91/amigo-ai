@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { projects, projectMilestones, services, user as users, orders } from "@/lib/schema";
 import { PageHeader, StatusBadge } from "@/components/ui-blocks";
@@ -39,6 +39,12 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
     .where(eq(projectMilestones.projectId, project.id))
     .orderBy(asc(projectMilestones.sortOrder));
 
+  const orderOptions = await db
+    .select({ id: orders.id, orderNumber: orders.orderNumber })
+    .from(orders)
+    .where(eq(orders.userId, project.customerId))
+    .orderBy(desc(orders.createdAt));
+
   return (
     <div>
       <Link href="/admin/projects" className="text-sm text-violet-300 hover:text-violet-200">← Back to projects</Link>
@@ -60,7 +66,9 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
             progress: project.progress,
             deadline: project.deadline,
             internalNotes: project.internalNotes,
+            orderId: project.orderId,
           }}
+          orders={orderOptions.map((o) => ({ id: o.id, label: o.orderNumber }))}
           milestones={milestones.map((m) => ({
             id: m.id,
             title: m.title,
@@ -94,7 +102,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
                     {row.orderNumber}
                   </Link>
                 ) : (
-                  "—"
+                  <span className="text-zinc-500">Not linked — choose an order in project details</span>
                 )}
               </dd>
             </div>

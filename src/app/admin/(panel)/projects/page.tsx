@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { projects, services, user as users } from "@/lib/schema";
+import { projects, services, user as users, orders } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
 import { ProjectForm } from "@/components/admin/project-form";
@@ -9,7 +9,7 @@ import { ProjectForm } from "@/components/admin/project-form";
 export const metadata = { title: "Projects — Admin" };
 
 export default async function AdminProjectsPage() {
-  const [rows, customers, serviceRows] = await Promise.all([
+  const [rows, customers, serviceRows, orderRows] = await Promise.all([
     db
       .select({ project: projects, customerName: users.name, customerEmail: users.email, serviceTitle: services.title })
       .from(projects)
@@ -18,6 +18,10 @@ export default async function AdminProjectsPage() {
       .orderBy(desc(projects.createdAt)),
     db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
     db.select().from(services).orderBy(services.sortOrder),
+    db
+      .select({ id: orders.id, orderNumber: orders.orderNumber, customerId: orders.userId })
+      .from(orders)
+      .orderBy(desc(orders.createdAt)),
   ]);
 
   return (
@@ -29,6 +33,7 @@ export default async function AdminProjectsPage() {
           <ProjectForm
             customers={customers.map((c) => ({ id: c.id, label: `${c.name} (${c.email})` }))}
             services={serviceRows.map((s) => ({ id: s.id, label: s.title }))}
+            orders={orderRows.map((o) => ({ id: o.id, label: o.orderNumber, customerId: o.customerId }))}
           />
         }
       />
