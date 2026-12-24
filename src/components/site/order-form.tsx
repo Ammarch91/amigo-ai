@@ -88,6 +88,9 @@ export function OrderForm({
         ? (selectedPackage?.priceCents ?? 0) + (selectedPackage?.setupPriceCents ?? 0)
         : 0;
   const recurring = paymentType === "recurring" ? selectedPackage?.priceCents ?? 0 : 0;
+  const availablePackages = packages.filter(
+    (p) => p.serviceId === null || p.serviceId === serviceId,
+  );
 
   function set(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -102,12 +105,17 @@ export function OrderForm({
   function validateStepOne() {
     const next: Record<string, string> = {};
     if (!serviceId) next.serviceId = "Choose the service you need.";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  function validatePackageStep() {
+    const next: Record<string, string> = {};
     if (paymentType !== "custom_quote" && !packageId) {
       next.packageId = "Choose a package, or request a custom quotation.";
     }
     setErrors(next);
-    if (Object.keys(next).length) return false;
-    return true;
+    return Object.keys(next).length === 0;
   }
 
   function validateStepTwo() {
@@ -242,11 +250,7 @@ export function OrderForm({
               <div className="mt-7">
                 <h3 className="text-sm font-medium text-zinc-300">Available packages</h3>
                 <div className="mt-3 space-y-3">
-                  {packages
-                    .filter(
-                      (p) => p.serviceId === null || p.serviceId === serviceId,
-                    )
-                    .map((pkg) => (
+                  {availablePackages.map((pkg) => (
                       <button
                         key={pkg.id}
                         type="button"
@@ -274,6 +278,23 @@ export function OrderForm({
                       </button>
                     ))}
                 </div>
+                {availablePackages.length === 0 && (
+                  <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
+                    No fixed packages are listed for this service yet. Choose{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentType("custom_quote");
+                        setPackageId(null);
+                        setErrors({});
+                      }}
+                      className="font-medium text-violet-300 underline underline-offset-2"
+                    >
+                      Custom quote
+                    </button>{" "}
+                    and we will price it for you.
+                  </p>
+                )}
                 {errors.packageId && (
                   <p className="mt-3 text-sm text-red-400">{errors.packageId}</p>
                 )}
@@ -380,7 +401,10 @@ export function OrderForm({
             <button
               type="button"
               onClick={() => {
-                if (validateStepOne()) setStep((s) => s + 1);
+                if (step === 1 ? validateStepOne() : validatePackageStep()) {
+                  setErrors({});
+                  setStep((s) => s + 1);
+                }
               }}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
             >
@@ -417,7 +441,7 @@ export function OrderForm({
           <div className="flex justify-between gap-4">
             <dt className="text-zinc-400">Package</dt>
             <dd className="text-right text-white">
-              {paymentType === "custom_quote" ? "Custom quotation" : selectedPackage?.name ?? "—"}
+              {paymentType === "custom_quote" ? "Custom quotation" : selectedPackage?.name ?? "Not selected yet"}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
