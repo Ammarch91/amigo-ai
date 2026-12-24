@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { invoices, invoiceItems } from "@/lib/schema";
+import { invoices, invoiceItems, payments, paymentEvidence } from "@/lib/schema";
 import { getSession } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
 import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
+import { PaymentDetailsCard } from "@/components/dashboard/payment-details-card";
 import { formatMoney, formatDate } from "@/lib/format";
 
 export const metadata = { title: "Invoice" };
@@ -20,6 +22,26 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   if (!invoice || invoice.userId !== session!.user.id) notFound();
 
   const items = await db.select().from(invoiceItems).where(eq(invoiceItems.invoiceId, invoice.id));
+  const paymentRows = await db
+    .select()
+    .from(payments)
+    .where(eq(payments.invoiceId, invoice.id))
+    .orderBy(desc(payments.createdAt))
+    .limit(1);
+  const payment = paymentRows[0] ?? null;
+  const evidence = payment
+    ? await db
+        .select({
+          id: paymentEvidence.id,
+          fileName: paymentEvidence.fileName,
+          sizeBytes: paymentEvidence.sizeBytes,
+          createdAt: paymentEvidence.createdAt,
+        })
+        .from(paymentEvidence)
+        .where(eq(paymentEvidence.paymentId, payment.id))
+        .orderBy(desc(paymentEvidence.createdAt))
+    : [];
+  const settings = await getSettings();
 
   return (
     <div>
@@ -88,12 +110,30 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         </Card>
 
         <div className="space-y-6">
-          <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Payment instructions</h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-zinc-300">
-              {invoice.paymentInstructions || "Payment instructions will be sent by our team."}
-            </p>
-          </Card>
+          <PaymentDetailsCard
+            payment={
+              payment
+                ? {
+                    id: payment.id,
+                    amountCents: payment.amountCents,
+                    currency: payment.currency,
+                    status: payment.status,
+                    paymentReference: payment.paymentReference,
+                    createdAt: payment.createdAt,
+                    verifiedAt: payment.verifiedAt,
+                  }
+                : null
+            }
+            instructions={invoice.paymentInstructions}
+            payoneer={{
+              enabled: settings.payoneer.enabled,
+              accountName: settings.payoneer.accountName,
+              accountEmail: settings.payoneer.accountEmail,
+              paymentLink: settings.payoneer.paymentLink,
+              paymentInstructions: settings.payoneer.paymentInstructions,
+            }}
+            evidence={evidence}
+          />
           {invoice.notes && (
             <Card>
               <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Notes</h2>

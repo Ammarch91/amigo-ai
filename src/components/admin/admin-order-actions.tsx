@@ -137,8 +137,8 @@ export function AdminOrderActions({ order }: Props) {
       <div className="brand-card p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Payment and delivery</h2>
         <p className="mt-2 text-xs text-zinc-500">
-          Payments are collected through Payoneer manually. Nothing is marked paid until you verify it in
-          Payoneer.
+          Payments are collected manually through Payoneer. The customer can upload a receipt in
+          their dashboard. Nothing is marked paid until you review the evidence and verify the funds.
         </p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <div>
@@ -170,12 +170,22 @@ export function AdminOrderActions({ order }: Props) {
           {order.hasUser && (
             <button
               type="button"
-              disabled={pending !== null}
+              disabled={pending !== null || order.status !== "paid"}
               onClick={() => call("create_project", {}, "project")}
-              className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white disabled:opacity-50"
+              title={
+                order.status === "paid"
+                  ? undefined
+                  : "Verify the payment before creating the project."
+              }
+              className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white disabled:opacity-40"
             >
               {pending === "project" ? "Creating…" : "Create project"}
             </button>
+          )}
+          {order.hasUser && order.status !== "paid" && (
+            <p className="w-full text-xs text-zinc-500">
+              The project can be created after the customer&apos;s payment is verified.
+            </p>
           )}
           {order.hasUser && order.hasRecurring && (
             <button

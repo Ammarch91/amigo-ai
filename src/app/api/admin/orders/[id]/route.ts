@@ -16,6 +16,7 @@ import { buildPaymentRequest, paymentInstructionsBlock } from "@/lib/payoneer";
 import { invoiceNumber, subscriptionNumber, transactionId } from "@/lib/ids";
 import { getSettings } from "@/lib/settings";
 import { sendEmail } from "@/lib/email";
+import { appUrl } from "@/lib/app-url";
 import { addDays, format } from "date-fns";
 
 const schema = z.object({
@@ -154,10 +155,33 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
           link: `/dashboard/orders/${order.orderNumber}`,
         });
       }
+      const statusLabel = input.status.replace(/_/g, " ");
+      const dashboardLink = appUrl(`/dashboard/orders/${order.orderNumber}`);
+      const guidance: Record<string, string> = {
+        awaiting_payment:
+          "Payment details and instructions are now available in your dashboard. Please review them, complete the payment, and upload your receipt or screenshot so we can verify it.",
+        paid:
+          "Your payment is confirmed. We will start the next steps and keep you updated in your dashboard.",
+        in_progress:
+          "Your project is now in progress. Check your dashboard for the latest updates, milestones, and delivery notes.",
+        waiting_for_client:
+          "We need some information from you to continue. Check your dashboard for the details.",
+        completed:
+          "Your project has been marked complete. Check your dashboard for the final details.",
+        cancelled: "This order has been cancelled. Contact support if you need help.",
+        refunded: "This order has been marked as refunded.",
+      };
       await sendEmail({
         to: order.guestEmail,
-        subject: `Order ${order.orderNumber} status updated`,
-        body: `Your order ${order.orderNumber} is now ${input.status.replace(/_/g, " ")}.`,
+        subject: `Order ${order.orderNumber} is now ${statusLabel}`,
+        body: [
+          `Hi ${order.customerName},`,
+          "",
+          `Your order ${order.orderNumber} has been updated to "${statusLabel}".`,
+          guidance[input.status] ?? "Check your dashboard for further instructions.",
+          "",
+          `Open your dashboard: ${dashboardLink}`,
+        ].join("\n"),
       });
       await logAdminAction(admin.id, "order.set_status", "order", orderId, {
         from: order.status,
@@ -279,7 +303,12 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       const email = await sendEmail({
         to: order.guestEmail,
         subject: `Payment request for order ${order.orderNumber}`,
-        body: paymentInstructionsBlock(paymentRequest, `Invoice ${invoice!.invoiceNumber}`),
+        body: [
+          paymentInstructionsBlock(paymentRequest, `Invoice ${invoice!.invoiceNumber}`),
+          "",
+          "View your payment details and upload your receipt in your dashboard:",
+          appUrl(`/dashboard/orders/${order.orderNumber}`),
+        ].join("\n"),
       });
 
       await logAdminAction(admin.id, "order.issue_invoice", "order", orderId, {
@@ -321,12 +350,40 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         type: "payment_requested",
         message: `Payment request ${request.reference} created.`,
       });
+      if (order.userId) {
+        await db.insert(notifications).values({
+          userId: order.userId,
+          audience: "customer",
+          type: "payment_request",
+          title: `Payment request for ${order.orderNumber}`,
+          body: `Payment details are ready. Use reference ${request.reference} and upload your receipt in your dashboard.`,
+          link: `/dashboard/orders/${order.orderNumber}`,
+        });
+      }
+      await sendEmail({
+        to: order.guestEmail,
+        subject: `Payment request for order ${order.orderNumber}`,
+        body: [
+          paymentInstructionsBlock(request, `Order ${order.orderNumber}`),
+          "",
+          "View your payment details and upload your receipt in your dashboard:",
+          appUrl(`/dashboard/orders/${order.orderNumber}`),
+        ].join("\n"),
+      });
       await logAdminAction(admin.id, "order.payment_request", "order", orderId, { paymentReference: request.reference });
       return ok({ paymentId: payment!.id, paymentReference: request.reference });
     }
 
     if (input.action === "create_project") {
       if (!order.userId) return fail("This order is not linked to a customer account.", 409);
+      const verifiedPayment = await db
+        .select()
+        .from(payments)
+        .where(and(eq(payments.orderId, order.id), eq(payments.status, "paid")))
+        .limit(1);
+      if (order.status !== "paid" && !verifiedPayment[0]) {
+        return fail("Verify the customer's payment before creating the project.", 409);
+      }
       const exists = await db
         .select()
         .from(projects)

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   orderEvents,
@@ -9,10 +9,13 @@ import {
   pricingPackages,
   invoices,
   payments,
+  paymentEvidence,
   projects,
 } from "@/lib/schema";
 import { getSession } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
 import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
+import { PaymentDetailsCard } from "@/components/dashboard/payment-details-card";
 import { formatMoney, formatDate } from "@/lib/format";
 
 export const metadata = { title: "Order details" };
@@ -41,12 +44,40 @@ export default async function OrderDetailPage({
   if (!row || row.order.userId !== session!.user.id) notFound();
   const { order } = row;
 
-  const [events, orderInvoices, orderPayments, orderProjects] = await Promise.all([
+  const [events, orderInvoices, orderPayments, orderProjects, settings] = await Promise.all([
     db.select().from(orderEvents).where(eq(orderEvents.orderId, order.id)).orderBy(desc(orderEvents.createdAt)),
     db.select().from(invoices).where(eq(invoices.orderId, order.id)),
     db.select().from(payments).where(eq(payments.orderId, order.id)).orderBy(desc(payments.createdAt)),
     db.select().from(projects).where(eq(projects.orderId, order.id)),
+    getSettings(),
   ]);
+
+  const paymentIds = orderPayments.map((p) => p.id);
+  const evidenceRows =
+    paymentIds.length > 0
+      ? await db
+          .select({
+            id: paymentEvidence.id,
+            paymentId: paymentEvidence.paymentId,
+            fileName: paymentEvidence.fileName,
+            sizeBytes: paymentEvidence.sizeBytes,
+            createdAt: paymentEvidence.createdAt,
+          })
+          .from(paymentEvidence)
+          .where(inArray(paymentEvidence.paymentId, paymentIds))
+          .orderBy(desc(paymentEvidence.createdAt))
+      : [];
+
+  const activePayment =
+    orderPayments.find((p) => ["pending", "awaiting_verification", "processing"].includes(p.status)) ??
+    orderPayments[0] ??
+    null;
+  const activeEvidence = activePayment
+    ? evidenceRows.filter((row) => row.paymentId === activePayment.id)
+    : [];
+  const activeInvoice = activePayment?.invoiceId
+    ? orderInvoices.find((inv) => inv.id === activePayment.invoiceId)
+    : null;
 
   return (
     <div>
@@ -105,6 +136,33 @@ export default async function OrderDetailPage({
             </>
           )}
         </Card>
+      </div>
+
+      <div className="mt-6">
+        <PaymentDetailsCard
+          payment={
+            activePayment
+              ? {
+                  id: activePayment.id,
+                  amountCents: activePayment.amountCents,
+                  currency: activePayment.currency,
+                  status: activePayment.status,
+                  paymentReference: activePayment.paymentReference,
+                  createdAt: activePayment.createdAt,
+                  verifiedAt: activePayment.verifiedAt,
+                }
+              : null
+          }
+          instructions={activeInvoice?.paymentInstructions}
+          payoneer={{
+            enabled: settings.payoneer.enabled,
+            accountName: settings.payoneer.accountName,
+            accountEmail: settings.payoneer.accountEmail,
+            paymentLink: settings.payoneer.paymentLink,
+            paymentInstructions: settings.payoneer.paymentInstructions,
+          }}
+          evidence={activeEvidence}
+        />
       </div>
 
       {(orderInvoices.length > 0 || orderPayments.length > 0) && (

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { payments, orders } from "@/lib/schema";
@@ -42,7 +43,18 @@ export default async function MyPaymentsPage() {
               {rows.map(({ payment, orderNumber }) => (
                 <tr key={payment.id}>
                   <td className="px-5 py-4 font-medium text-white">{payment.transactionId}</td>
-                  <td className="px-5 py-4 text-zinc-300">{orderNumber ?? "—"}</td>
+                  <td className="px-5 py-4 text-zinc-300">
+                    {orderNumber ? (
+                      <Link
+                        href={`/dashboard/orders/${orderNumber}`}
+                        className="text-violet-300 hover:text-violet-200"
+                      >
+                        {orderNumber}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="px-5 py-4 capitalize text-zinc-300">
                     {payment.paymentType.replace(/_/g, " ")}
                   </td>

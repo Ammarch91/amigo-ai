@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   orders,
@@ -9,12 +9,14 @@ import {
   pricingPackages,
   invoices,
   payments,
+  paymentEvidence,
   projects,
   subscriptions,
   user as users,
 } from "@/lib/schema";
 import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
 import { AdminOrderActions } from "@/components/admin/admin-order-actions";
+import { PaymentActions } from "@/components/admin/payment-actions";
 import { formatMoney, formatDateTime, formatDate } from "@/lib/format";
 
 export const metadata = { title: "Order detail — Admin" };
@@ -49,6 +51,25 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
     db.select().from(projects).where(eq(projects.orderId, order.id)),
     db.select().from(subscriptions).where(eq(subscriptions.orderId, order.id)),
   ]);
+
+  const orderPaymentIds = orderPayments.map((p) => p.id);
+  const evidenceRows =
+    orderPaymentIds.length > 0
+      ? await db
+          .select({
+            id: paymentEvidence.id,
+            paymentId: paymentEvidence.paymentId,
+            fileName: paymentEvidence.fileName,
+            createdAt: paymentEvidence.createdAt,
+          })
+          .from(paymentEvidence)
+          .where(inArray(paymentEvidence.paymentId, orderPaymentIds))
+          .orderBy(desc(paymentEvidence.createdAt))
+      : [];
+  const latestEvidence = new Map<number, (typeof evidenceRows)[number]>();
+  for (const item of evidenceRows) {
+    if (!latestEvidence.has(item.paymentId)) latestEvidence.set(item.paymentId, item);
+  }
 
   return (
     <div>
@@ -133,14 +154,38 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                   </Link>
                 </li>
               ))}
-              {orderPayments.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3">
-                  <span className="text-zinc-300">{p.transactionId}</span>
-                  <span className="flex items-center gap-2 text-zinc-200">
-                    {formatMoney(p.amountCents, p.currency)} <StatusBadge status={p.status} />
-                  </span>
-                </li>
-              ))}
+              {orderPayments.map((p) => {
+                const evidence = latestEvidence.get(p.id);
+                return (
+                  <li key={p.id} className="space-y-2 rounded-xl border border-white/10 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-zinc-300">{p.transactionId}</span>
+                      <span className="flex items-center gap-2 text-zinc-200">
+                        {formatMoney(p.amountCents, p.currency)} <StatusBadge status={p.status} />
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {evidence ? (
+                        <Link
+                          href={`/api/payments/evidence/${evidence.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="max-w-[220px] truncate text-xs text-violet-300 hover:text-violet-200"
+                          title={evidence.fileName}
+                        >
+                          View uploaded evidence
+                        </Link>
+                      ) : (
+                        <span className="text-xs text-zinc-500">No evidence uploaded</span>
+                      )}
+                      <PaymentActions
+                        payment={{ id: p.id, status: p.status, transactionId: p.transactionId }}
+                        compact
+                      />
+                    </div>
+                  </li>
+                );
+              })}
               {orderProjects.map((p) => (
                 <li key={p.id}>
                   <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3 transition hover:border-violet-500/40">

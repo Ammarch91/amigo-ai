@@ -260,6 +260,23 @@ export const paymentVerifications = pgTable(
   (t) => [index("payment_verifications_payment_idx").on(t.paymentId)],
 );
 
+export const paymentEvidence = pgTable(
+  "payment_evidence",
+  {
+    id: serial("id").primaryKey(),
+    paymentId: integer("payment_id")
+      .notNull()
+      .references(() => payments.id, { onDelete: "cascade" }),
+    uploadedBy: text("uploaded_by").notNull(),
+    fileName: text("file_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull().default(0),
+    dataBase64: text("data_base64").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("payment_evidence_payment_idx").on(t.paymentId)],
+);
+
 export const projects = pgTable(
   "projects",
   {

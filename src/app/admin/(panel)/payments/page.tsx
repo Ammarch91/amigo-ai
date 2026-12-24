@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { payments, orders, invoices, user as users } from "@/lib/schema";
+import { payments, paymentEvidence, orders, invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PaymentActions } from "@/components/admin/payment-actions";
@@ -57,11 +57,31 @@ export default async function AdminPaymentsPage({
     .from(payments)
     .groupBy(payments.status);
 
+  const paymentIds = rows.map((row) => row.payment.id);
+  const evidenceRows =
+    paymentIds.length > 0
+      ? await db
+          .select({
+            id: paymentEvidence.id,
+            paymentId: paymentEvidence.paymentId,
+            fileName: paymentEvidence.fileName,
+            sizeBytes: paymentEvidence.sizeBytes,
+            createdAt: paymentEvidence.createdAt,
+          })
+          .from(paymentEvidence)
+          .where(inArray(paymentEvidence.paymentId, paymentIds))
+          .orderBy(desc(paymentEvidence.createdAt))
+      : [];
+  const latestEvidence = new Map<number, (typeof evidenceRows)[number]>();
+  for (const item of evidenceRows) {
+    if (!latestEvidence.has(item.paymentId)) latestEvidence.set(item.paymentId, item);
+  }
+
   return (
     <div>
       <PageHeader
         title="Payments"
-        description="Payment requests and verified payments. Unverified payments are never counted as revenue."
+        description="Payment requests and verified payments. Review submitted receipts before verifying. Unverified payments are never counted as revenue."
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
@@ -105,7 +125,7 @@ export default async function AdminPaymentsPage({
         />
       ) : (
         <div className="brand-card overflow-x-auto">
-          <table className="w-full min-w-[1100px] text-left text-sm">
+          <table className="w-full min-w-[1200px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-4 py-3.5 font-medium">Transaction</th>
@@ -114,6 +134,7 @@ export default async function AdminPaymentsPage({
                 <th className="px-4 py-3.5 font-medium">Amount</th>
                 <th className="px-4 py-3.5 font-medium">Type</th>
                 <th className="px-4 py-3.5 font-medium">Reference</th>
+                <th className="px-4 py-3.5 font-medium">Evidence</th>
                 <th className="px-4 py-3.5 font-medium">Date</th>
                 <th className="px-4 py-3.5 font-medium">Status</th>
                 <th className="px-4 py-3.5 font-medium">Actions</th>
@@ -144,6 +165,21 @@ export default async function AdminPaymentsPage({
                   <td className="px-4 py-4 text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</td>
                   <td className="px-4 py-4 capitalize text-zinc-400">{payment.paymentType.replace(/_/g, " ")}</td>
                   <td className="px-4 py-4 text-zinc-400">{payment.paymentReference ?? "—"}</td>
+                  <td className="px-4 py-4">
+                    {latestEvidence.get(payment.id) ? (
+                      <Link
+                        href={`/api/payments/evidence/${latestEvidence.get(payment.id)!.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-block max-w-[160px] truncate text-violet-300 hover:text-violet-200"
+                        title={latestEvidence.get(payment.id)!.fileName}
+                      >
+                        View receipt
+                      </Link>
+                    ) : (
+                      <span className="text-zinc-500">—</span>
+                    )}
+                  </td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(payment.paidAt ?? payment.createdAt)}</td>
                   <td className="px-4 py-4"><StatusBadge status={payment.status} /></td>
                   <td className="px-4 py-4">

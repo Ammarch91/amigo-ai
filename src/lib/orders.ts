@@ -11,6 +11,7 @@ import { orderNumber as makeOrderNumber } from "./ids";
 import { getSettings } from "./settings";
 import { notifyAdmins } from "./notifications";
 import { sendEmail } from "./email";
+import { appUrl } from "./app-url";
 
 export type CreateOrderInput = {
   userId?: string | null;
@@ -79,7 +80,7 @@ export async function createOrder(input: CreateOrderInput) {
       currency: pkg?.currency ?? settings.defaultCurrency,
       requirements: input.requirements,
       notes: input.notes ?? "",
-      status: "new",
+      status: "awaiting_payment",
     })
     .returning();
 
@@ -89,8 +90,8 @@ export async function createOrder(input: CreateOrderInput) {
     orderId: order.id,
     actorRole: "customer",
     type: "order_created",
-    toStatus: "new",
-    message: "Order submitted.",
+    toStatus: "awaiting_payment",
+    message: "Order submitted. Awaiting scope confirmation and payment.",
   });
 
   await notifyAdmins({
@@ -106,20 +107,24 @@ export async function createOrder(input: CreateOrderInput) {
       audience: "customer",
       type: "order_created",
       title: `Order ${order.orderNumber} received`,
-      body: "We received your order and will review the scope shortly.",
+      body: "We received your order. It is pending payment — check your dashboard for the next steps.",
       link: `/dashboard/orders/${order.orderNumber}`,
     });
   }
 
+  const dashboardLink = appUrl(`/dashboard/orders/${order.orderNumber}`);
   await sendEmail({
     to: order.guestEmail,
     subject: `We received your BotFlow AI order ${order.orderNumber}`,
     body: [
       `Hi ${order.customerName},`,
       "",
-      `Thanks for your order (${order.orderNumber}). Our team will review the scope and confirm the final amount before requesting payment.`,
+      `Thanks for your order (${order.orderNumber}). It is currently pending payment.`,
+      "Our team will confirm the scope and final amount, then post the payment details and instructions in your dashboard.",
       "",
-      `Track it here: /dashboard/orders/${order.orderNumber}`,
+      `Check your dashboard for updates: ${dashboardLink}`,
+      "",
+      "You will be able to upload your payment receipt or screenshot there once the payment request is ready.",
     ].join("\n"),
   });
 

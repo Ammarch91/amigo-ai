@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { payments, paymentVerifications, orders, invoices, subscriptions, notifications } from "@/lib/schema";
 import { fail, handleError, ok, requireAdminSession, logAdminAction } from "@/lib/api";
 import { appendOrderEvent } from "@/lib/orders";
+import { sendEmail } from "@/lib/email";
+import { appUrl } from "@/lib/app-url";
 
 const schema = z.object({
   action: z.enum(["verify", "set_status", "add_verification"]),
@@ -78,8 +80,22 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
             audience: "customer",
             type: "payment_verified",
             title: "Payment verified",
-            body: `We verified your payment of ${(payment.amountCents / 100).toFixed(2)} ${payment.currency}.`,
+            body: `We verified your payment of ${(payment.amountCents / 100).toFixed(2)} ${payment.currency}. Your project will move forward shortly.`,
             link: `/dashboard/orders/${orderRow[0].orderNumber}`,
+          });
+        }
+        if (orderRow[0]) {
+          await sendEmail({
+            to: orderRow[0].guestEmail,
+            subject: `Payment verified for order ${orderRow[0].orderNumber}`,
+            body: [
+              `Hi ${orderRow[0].customerName},`,
+              "",
+              `We verified your payment of ${(payment.amountCents / 100).toFixed(2)} ${payment.currency}.`,
+              "Your order has been marked paid and we will start the next steps. You can follow progress in your dashboard.",
+              "",
+              `Open your dashboard: ${appUrl(`/dashboard/orders/${orderRow[0].orderNumber}`)}`,
+            ].join("\n"),
           });
         }
       }

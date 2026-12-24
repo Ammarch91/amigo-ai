@@ -42,7 +42,7 @@ export function PaymentActions({
             type="button"
             disabled={pending !== null}
             onClick={() => {
-              if (confirm(`Mark ${payment.transactionId} as verified paid after checking Payoneer?`)) {
+              if (confirm(`Mark ${payment.transactionId} as verified paid after reviewing the uploaded evidence and confirming funds arrived?`)) {
                 patch({ action: "verify" }, "verify");
               }
             }}

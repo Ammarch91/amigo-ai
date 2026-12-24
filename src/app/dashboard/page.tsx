@@ -26,6 +26,10 @@ export default async function DashboardOverview() {
   const completed = projectRows.filter((p) => p.status === "completed");
   const activeSubs = subRows.filter((s) => s.status === "active");
   const outstanding = invoiceRows.filter((i) => ["sent", "awaiting_payment", "overdue"].includes(i.status));
+  const nextPayment = pendingPayments[0] ?? null;
+  const nextPaymentOrder = nextPayment?.orderId
+    ? orderRows.find((o) => o.id === nextPayment.orderId) ?? null
+    : null;
 
   return (
     <div>
@@ -54,6 +58,31 @@ export default async function DashboardOverview() {
         <StatCard label="Active subscriptions" value={String(activeSubs.length)} />
         <StatCard label="Outstanding invoices" value={String(outstanding.length)} />
       </div>
+
+      {nextPayment && (
+        <div className="mt-6 brand-card flex flex-wrap items-center justify-between gap-4 border-violet-500/30 p-5">
+          <div>
+            <p className="text-xs uppercase tracking-wider text-violet-300">Payment action needed</p>
+            <p className="mt-1 text-sm text-zinc-300">
+              {formatMoney(nextPayment.amountCents, nextPayment.currency)}
+              {nextPayment.paymentReference ? ` · Ref ${nextPayment.paymentReference}` : ""} ·{" "}
+              {nextPayment.status === "awaiting_verification"
+                ? "evidence under review"
+                : "awaiting your payment"}
+            </p>
+          </div>
+          <Link
+            href={
+              nextPaymentOrder
+                ? `/dashboard/orders/${nextPaymentOrder.orderNumber}`
+                : "/dashboard/payments"
+            }
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
+          >
+            View payment details <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Card>

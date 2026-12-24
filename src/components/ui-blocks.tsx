@@ -71,13 +71,18 @@ const statusStyles: Record<string, string> = {
   closed: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
 };
 
+const statusLabels: Record<string, string> = {
+  awaiting_payment: "Pending payment",
+  awaiting_verification: "Under review",
+};
+
 export function StatusBadge({ status }: { status: string }) {
   const style = statusStyles[status] ?? "bg-zinc-500/15 text-zinc-300 border-zinc-500/30";
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${style}`}
     >
-      {status.replace(/_/g, " ")}
+      {statusLabels[status] ?? status.replace(/_/g, " ")}
     </span>
   );
 }
