@@ -41,7 +41,6 @@ export async function SiteFooter() {
               <li><Link href="/services" className="hover:text-white">All services</Link></li>
               <li><Link href="/pricing" className="hover:text-white">Pricing</Link></li>
               <li><Link href="/request-quote" className="hover:text-white">Custom quotation</Link></li>
-              <li><Link href="/live-demos" className="hover:text-white">Live demos</Link></li>
             </ul>
           </div>
 

@@ -19,9 +19,7 @@ export async function SiteNavbar() {
 
         <nav className="hidden items-center gap-7 text-sm text-zinc-300 md:flex">
           <Link href="/services" className="transition hover:text-white">Services</Link>
-          <Link href="/solutions" className="transition hover:text-white">Solutions</Link>
           <Link href="/pricing" className="transition hover:text-white">Pricing</Link>
-          <Link href="/live-demos" className="transition hover:text-white">Live Demos</Link>
           <Link href="/about" className="transition hover:text-white">About</Link>
           <Link href="/contact" className="transition hover:text-white">Contact</Link>
         </nav>
