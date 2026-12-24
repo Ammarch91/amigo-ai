@@ -1,0 +1,108 @@
+import { z } from "zod";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { agents, leads, projects } from "@/lib/schema";
+import { fail, guardRateLimit, ok } from "@/lib/api";
+import { notify, notifyAdmins } from "@/lib/notifications";
+import { audit } from "@/lib/audit";
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Enter your name.").max(120),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(200)
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Enter a valid email address."),
+  phone: z.string().trim().max(60).default(""),
+  message: z.string().trim().max(2000).default(""),
+  transcript: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(2000),
+      }),
+    )
+    .max(30)
+    .default([]),
+});
+
+async function projectIdFrom(context: { params: Promise<{ projectId: string }> }) {
+  const { projectId } = await context.params;
+  const parsed = z.coerce.number().int().positive().safeParse(projectId);
+  return parsed.success ? parsed.data : null;
+}
+
+export async function POST(req: Request, context: { params: Promise<{ projectId: string }> }) {
+  const projectId = await projectIdFrom(context);
+  if (!projectId) return fail("Chat not found.", 404);
+
+  const limited = guardRateLimit(req, `public-agent-leads:${projectId}`, 5, 60_000);
+  if (limited) return limited;
+
+  try {
+    const parsed = schema.safeParse(await req.json());
+    if (!parsed.success) {
+      return fail(parsed.error.issues[0]?.message ?? "Check your details and try again.", 422);
+    }
+    const input = parsed.data;
+    const transcriptChars = input.transcript.reduce((sum, message) => sum + message.content.length, 0);
+    if (transcriptChars > 16000) {
+      return fail("This conversation is too long to attach. Please start a new chat and try again.", 422);
+    }
+
+    const rows = await db
+      .select({ agent: agents, customerId: projects.customerId })
+      .from(agents)
+      .innerJoin(projects, eq(agents.projectId, projects.id))
+      .where(and(eq(agents.projectId, projectId), eq(agents.status, "ready")))
+      .limit(1);
+    const row = rows[0];
+    if (!row) return fail("This chat isn't available right now.", 404);
+
+    const [lead] = await db
+      .insert(leads)
+      .values({
+        projectId,
+        agentId: row.agent.id,
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        message: input.message,
+        source: "chat",
+        transcript: input.transcript,
+      })
+      .returning();
+
+    if (!lead) return fail("Could not save your details. Please try again.", 500);
+
+    await Promise.all([
+      notifyAdmins({
+        type: "lead_created",
+        title: `New lead: ${input.name}`,
+        body: `${input.email} shared their details through ${row.agent.name || "an agent"}.`,
+        link: `/admin/leads/${lead.id}`,
+      }),
+      notify({
+        audience: "customer",
+        userId: row.customerId,
+        type: "lead_created",
+        title: `New lead: ${input.name}`,
+        body: `${input.email} shared their details through ${row.agent.name || "your agent"}.`,
+        link: `/dashboard/leads/${lead.id}`,
+      }),
+      audit({
+        actorRole: "system",
+        action: "lead.create",
+        entityType: "lead",
+        entityId: lead.id,
+        metadata: { projectId, source: "chat" },
+      }),
+    ]);
+
+    return ok({ id: lead.id }, { status: 201 });
+  } catch (err) {
+    console.error("[public-agent-leads]", err);
+    return fail("Could not save your details. Please try again.", 500);
+  }
+}

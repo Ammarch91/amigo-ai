@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import {
   Bot,
   CheckCircle2,
+  Copy,
+  ExternalLink,
   Loader2,
   MessageSquare,
   RefreshCw,
@@ -34,7 +36,22 @@ export function AgentTestChat({
   const [chatError, setChatError] = useState<string | null>(null);
   const [markingReady, setMarkingReady] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [origin, setOrigin] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  async function copyShareLink() {
+    const url = `${origin || window.location.origin}/a/${projectId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Chat link copied");
+    } catch {
+      toast.error("Could not copy the link. Copy it from the address bar instead.");
+    }
+  }
 
   const redirectToLogin = useCallback(() => {
     window.location.href = apiBase.startsWith("/api/admin") ? "/admin/login" : "/auth/sign-in";
@@ -244,11 +261,43 @@ export function AgentTestChat({
         </div>
       ) : (
         <>
+          {agent.status === "ready" && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-emerald-200">Public chat is live</p>
+                <a
+                  href={`/a/${projectId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-0.5 block truncate text-xs text-zinc-300 underline-offset-2 hover:text-white hover:underline"
+                >
+                  {origin ? `${origin}/a/${projectId}` : `/a/${projectId}`}
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void copyShareLink()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white transition hover:bg-white/5"
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy link
+                </button>
+                <a
+                  href={`/a/${projectId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white transition hover:bg-white/5"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" /> Open
+                </a>
+              </div>
+            </div>
+          )}
+
           {agent.status !== "ready" && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
               <p className="text-xs text-zinc-400">
-                Happy with the replies? Mark the agent ready when you are done testing.
-              </p>
+                Happy with the replies? Mark the agent ready to publish its public chat link.</p>
               <button
                 type="button"
                 onClick={() => void markReady()}

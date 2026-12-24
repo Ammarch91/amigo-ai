@@ -332,6 +332,34 @@ export const agents = pgTable(
   (t) => [uniqueIndex("agents_project_idx").on(t.projectId)],
 );
 
+export const leads = pgTable(
+  "leads",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    agentId: integer("agent_id").references(() => agents.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull().default(""),
+    message: text("message").notNull().default(""),
+    source: text("source").notNull().default("chat"),
+    transcript: jsonb("transcript")
+      .$type<{ role: "user" | "assistant"; content: string }[]>()
+      .notNull()
+      .default([]),
+    status: text("status").notNull().default("new"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("leads_project_idx").on(t.projectId),
+    index("leads_status_idx").on(t.status),
+    index("leads_created_idx").on(t.createdAt),
+  ],
+);
+
 export const projectMilestones = pgTable(
   "project_milestones",
   {

@@ -70,6 +70,10 @@ const statusStyles: Record<string, string> = {
   waiting_for_customer: "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
   resolved: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   closed: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
+  // leads
+  contacted: "bg-violet-500/15 text-violet-300 border-violet-500/30",
+  qualified: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  archived: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
 };
 
 const statusLabels: Record<string, string> = {
