@@ -1,3 +1,6 @@
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { user as users } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { PageHeader, Card } from "@/components/ui-blocks";
@@ -20,7 +23,14 @@ function StatusRow({ label, ok, note }: { label: string; ok: boolean; note: stri
 }
 
 export default async function AdminSettingsPage() {
-  const [settings, session] = await Promise.all([getSettings(), getSession()]);
+  const [settings, session, adminUsers] = await Promise.all([
+    getSettings(),
+    getSession(),
+    db
+      .select({ id: users.id, name: users.name, email: users.email, createdAt: users.createdAt })
+      .from(users)
+      .where(eq(users.role, "admin")),
+  ]);
   const admin = session?.user;
 
   return (
@@ -60,6 +70,23 @@ export default async function AdminSettingsPage() {
             <p className="text-xs text-zinc-500">{admin?.email ?? ""}</p>
             <p className="mt-2 text-xs text-zinc-500">
               Role: <span className="capitalize text-zinc-300">{admin?.role ?? "admin"}</span>
+            </p>
+          </Card>
+
+          <Card>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Admin users</h2>
+            <ul className="mt-3 space-y-2">
+              {adminUsers.map((u) => (
+                <li key={u.id} className="rounded-lg border border-white/10 p-2.5">
+                  <p className="text-sm text-zinc-200">{u.name}</p>
+                  <p className="text-xs text-zinc-500">{u.email}</p>
+                </li>
+              ))}
+              {adminUsers.length === 0 && <li className="text-xs text-zinc-500">No admin users found.</li>}
+            </ul>
+            <p className="mt-3 text-xs text-zinc-500">
+              To add another admin, set ADMIN_EMAIL and ADMIN_PASSWORD and run{" "}
+              <code className="rounded bg-white/5 px-1">bun run admin:setup</code>. There is no public admin registration page.
             </p>
           </Card>
 

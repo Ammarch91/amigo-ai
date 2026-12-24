@@ -30,6 +30,29 @@ export const auth = betterAuth({
     twoFactor(),
     nextCookies(),
   ],
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (createdUser) => {
+          try {
+            await db
+              .insert(schema.customerProfiles)
+              .values({ userId: createdUser.id })
+              .onConflictDoNothing();
+            await db.insert(schema.notifications).values({
+              audience: "admin",
+              type: "customer_registered",
+              title: `New customer: ${createdUser.name}`,
+              body: createdUser.email,
+              link: `/admin/customers/${createdUser.id}`,
+            });
+          } catch (err) {
+            console.error("[auth] post-signup hook failed", err);
+          }
+        },
+      },
+    },
+  },
   advanced: {
     defaultCookieAttributes: isProd
       ? undefined

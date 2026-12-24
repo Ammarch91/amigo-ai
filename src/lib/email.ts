@@ -17,9 +17,11 @@ type EmailResult = { delivered: boolean; provider: string; detail: string };
  */
 export async function sendEmail(input: EmailInput): Promise<EmailResult> {
   const settings = await getSettings();
-  const provider = settings.emailNotifications.provider;
+  const envProvider = process.env.EMAIL_PROVIDER?.toLowerCase();
+  const provider = (envProvider || settings.emailNotifications.provider).toLowerCase();
+  const enabled = settings.emailNotifications.enabled || envProvider === "resend";
 
-  if (!settings.emailNotifications.enabled || provider !== "resend") {
+  if (!enabled || provider !== "resend") {
     console.info(
       `[email:console] to=${input.to} subject=${input.subject}\n${input.body}`,
     );
