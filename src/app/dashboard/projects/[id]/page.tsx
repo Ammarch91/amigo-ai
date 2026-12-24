@@ -6,6 +6,7 @@ import { projectMilestones, projects, services } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { PageHeader, StatusBadge } from "@/components/ui-blocks";
 import { AgentBuilder } from "@/components/agent-builder";
+import { AgentTestChat } from "@/components/agent-test-chat";
 import { getAgentByProject, serializeAgent } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
 
@@ -106,6 +107,10 @@ export default async function DashboardProjectPage({
           apiBase={`/api/account/projects/${project.id}/agent`}
           initialAgent={agent}
         />
+      </div>
+
+      <div className="mt-6">
+        <AgentTestChat apiBase={`/api/account/projects/${project.id}/agent`} projectId={project.id} />
       </div>
     </div>
   );
