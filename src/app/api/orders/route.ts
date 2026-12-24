@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
-import { users, customerProfiles } from "@/lib/schema";
+import { user as users, customerProfiles } from "@/lib/schema";
 import { fail, guardRateLimit, handleError, ok } from "@/lib/api";
 import { createOrder } from "@/lib/orders";
 import { getSession } from "@/lib/session";

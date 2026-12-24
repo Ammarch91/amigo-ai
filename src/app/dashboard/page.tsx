@@ -1,0 +1,152 @@
+import Link from "next/link";
+import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { ArrowRight } from "lucide-react";
+import { db } from "@/lib/db";
+import { orders, payments, projects, subscriptions, invoices, supportTickets } from "@/lib/schema";
+import { getSession } from "@/lib/session";
+import { PageHeader, StatCard, StatusBadge, Card, EmptyState } from "@/components/ui-blocks";
+import { formatMoney, formatDate } from "@/lib/format";
+
+export const metadata = { title: "Dashboard" };
+
+export default async function DashboardOverview() {
+  const session = await getSession();
+  const userId = session!.user.id;
+
+  const [orderRows, projectRows, paymentRows, subRows, invoiceRows] = await Promise.all([
+    db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt)),
+    db.select().from(projects).where(eq(projects.customerId, userId)).orderBy(desc(projects.createdAt)),
+    db.select().from(payments).where(eq(payments.userId, userId)).orderBy(desc(payments.createdAt)),
+    db.select().from(subscriptions).where(eq(subscriptions.userId, userId)).orderBy(desc(subscriptions.createdAt)),
+    db.select().from(invoices).where(eq(invoices.userId, userId)).orderBy(desc(invoices.createdAt)),
+  ]);
+
+  const activeProjects = projectRows.filter((p) => !["completed", "cancelled"].includes(p.status));
+  const pendingPayments = paymentRows.filter((p) => ["pending", "awaiting_verification", "processing"].includes(p.status));
+  const completed = projectRows.filter((p) => p.status === "completed");
+  const activeSubs = subRows.filter((s) => s.status === "active");
+  const outstanding = invoiceRows.filter((i) => ["sent", "awaiting_payment", "overdue"].includes(i.status));
+
+  return (
+    <div>
+      <PageHeader
+        title={`Welcome back, ${session!.user.name?.split(" ")[0] ?? "there"}`}
+        description="Here is everything happening with your BotFlow AI account."
+        action={
+          <Link
+            href="/order"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+          >
+            New order <ArrowRight className="h-4 w-4" />
+          </Link>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="Total orders" value={String(orderRows.length)} />
+        <StatCard label="Active projects" value={String(activeProjects.length)} />
+        <StatCard
+          label="Pending payments"
+          value={String(pendingPayments.length)}
+          hint={pendingPayments.length ? formatMoney(pendingPayments[0].amountCents, pendingPayments[0].currency) : undefined}
+        />
+        <StatCard label="Completed projects" value={String(completed.length)} />
+        <StatCard label="Active subscriptions" value={String(activeSubs.length)} />
+        <StatCard label="Outstanding invoices" value={String(outstanding.length)} />
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <Card>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Recent orders
+            </h2>
+            <Link href="/dashboard/orders" className="text-sm text-violet-300 hover:text-violet-200">
+              View all
+            </Link>
+          </div>
+          <div className="mt-4">
+            {orderRows.length === 0 ? (
+              <EmptyState
+                title="No orders yet"
+                description="Choose a service and place your first order."
+                action={
+                  <Link
+                    href="/order"
+                    className="inline-flex rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2 text-sm font-medium text-white"
+                  >
+                    Order a service
+                  </Link>
+                }
+              />
+            ) : (
+              <ul className="space-y-3">
+                {orderRows.slice(0, 5).map((order) => (
+                  <li key={order.id}>
+                    <Link
+                      href={`/dashboard/orders/${order.orderNumber}`}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-4 transition hover:border-violet-500/40"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-white">{order.orderNumber}</p>
+                        <p className="mt-0.5 text-xs text-zinc-500">{formatDate(order.createdAt)}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-zinc-300">
+                          {order.paymentType === "custom_quote"
+                            ? "Quoted"
+                            : formatMoney(order.setupAmountCents, order.currency)}
+                        </span>
+                        <StatusBadge status={order.status} />
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Active projects
+            </h2>
+            <Link href="/dashboard/projects" className="text-sm text-violet-300 hover:text-violet-200">
+              View all
+            </Link>
+          </div>
+          <div className="mt-4">
+            {activeProjects.length === 0 ? (
+              <EmptyState
+                title="No active projects"
+                description="Projects appear here once your order is confirmed and paid."
+              />
+            ) : (
+              <ul className="space-y-3">
+                {activeProjects.slice(0, 4).map((project) => (
+                  <li key={project.id} className="rounded-xl border border-white/10 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="truncate text-sm font-medium text-white">{project.title}</p>
+                      <StatusBadge status={project.status} />
+                    </div>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                        style={{ width: `${project.progress}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-xs text-zinc-500">
+                      {project.progress}% complete
+                      {project.deadline ? ` · due ${formatDate(project.deadline)}` : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+}

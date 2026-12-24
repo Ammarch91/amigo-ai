@@ -1,4 +1,4 @@
-import { asc, eq, and, or, desc } from "drizzle-orm";
+import { asc, eq, and, or, isNull } from "drizzle-orm";
 import { db } from "./db";
 import { pricingPackages, services, user as users } from "./schema";
 
@@ -11,18 +11,18 @@ export async function listPublishedServices() {
 }
 
 export async function listPublishedPackages(serviceId?: number) {
-  const base = db
+  const condition = serviceId
+    ? and(eq(pricingPackages.isPublished, true), eq(pricingPackages.serviceId, serviceId))
+    : eq(pricingPackages.isPublished, true);
+
+  const rows = await db
     .select({
       package: pricingPackages,
       serviceTitle: services.title,
     })
     .from(pricingPackages)
     .leftJoin(services, eq(pricingPackages.serviceId, services.id))
-    .where(eq(pricingPackages.isPublished, true));
-
-  const rows = serviceId
-    ? await base.where(and(eq(pricingPackages.isPublished, true), eq(pricingPackages.serviceId, serviceId)))
-    : await base;
+    .where(condition);
 
   return rows.sort((a, b) => {
     if (a.serviceTitle !== b.serviceTitle) {
@@ -51,7 +51,7 @@ export async function getGlobalPackages() {
   return db
     .select()
     .from(pricingPackages)
-    .where(and(eq(pricingPackages.serviceId, null as unknown as number), eq(pricingPackages.isPublished, true)))
+    .where(and(isNull(pricingPackages.serviceId), eq(pricingPackages.isPublished, true)))
     .orderBy(asc(pricingPackages.sortOrder));
 }
 
@@ -61,17 +61,13 @@ export async function findUserByEmail(email: string) {
 }
 
 export async function searchServices(term: string) {
-  const like = `%${term}%`;
   return db
     .select()
     .from(services)
     .where(
       and(
         eq(services.isPublished, true),
-        or(
-          eq(services.title, term),
-          eq(services.slug, term),
-        ),
+        or(eq(services.title, term), eq(services.slug, term)),
       ),
     )
     .limit(1);

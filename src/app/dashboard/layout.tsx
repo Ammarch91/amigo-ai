@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Bot, LayoutDashboard, FileText, FolderKanban, CreditCard, Receipt, Repeat, LifeBuoy, Settings, LogOut } from "lucide-react";
+import { getSession } from "@/lib/session";
+import { SignOutButton } from "@/components/dashboard/sign-out-button";
+
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+  if (!session?.user) redirect("/auth/sign-in");
+
+  const nav = [
+    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { href: "/dashboard/orders", label: "My orders", icon: FileText },
+    { href: "/dashboard/projects", label: "My projects", icon: FolderKanban },
+    { href: "/dashboard/payments", label: "My payments", icon: CreditCard },
+    { href: "/dashboard/invoices", label: "My invoices", icon: Receipt },
+    { href: "/dashboard/subscriptions", label: "Subscriptions", icon: Repeat },
+    { href: "/dashboard/support", label: "Support", icon: LifeBuoy },
+    { href: "/dashboard/settings", label: "Account settings", icon: Settings },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#05040a]">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05040a]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600">
+              <Bot className="h-5 w-5 text-white" />
+            </span>
+            <span className="text-lg font-semibold text-white">
+              BotFlow <span className="brand-gradient-text">AI</span>
+            </span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-zinc-400 sm:inline">{session.user.email}</span>
+            <SignOutButton />
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
+          <aside>
+            <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+              {nav.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white"
+                  >
+                    <Icon className="h-4 w-4" /> {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </aside>
+          <div className="min-w-0">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

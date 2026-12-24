@@ -1,0 +1,82 @@
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { subscriptions, pricingPackages, user as users } from "@/lib/schema";
+import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
+import { formatMoney, formatDate } from "@/lib/format";
+import { SubscriptionActions } from "@/components/admin/subscription-actions";
+
+export const metadata = { title: "Subscriptions — Admin" };
+
+export default async function AdminSubscriptionsPage() {
+  const rows = await db
+    .select({
+      sub: subscriptions,
+      customerName: users.name,
+      customerEmail: users.email,
+      packageName: pricingPackages.name,
+    })
+    .from(subscriptions)
+    .leftJoin(users, eq(subscriptions.userId, users.id))
+    .leftJoin(pricingPackages, eq(subscriptions.packageId, pricingPackages.id))
+    .orderBy(desc(subscriptions.createdAt));
+
+  return (
+    <div>
+      <PageHeader
+        title="Subscriptions"
+        description="Recurring service schedules. Collection is manually invoiced via Payoneer — invoices are not automatic charges."
+      />
+
+      <div className="brand-card mb-6 border-violet-500/25 p-5 text-sm text-zinc-300">
+        <strong className="text-white">Collection mode: manual invoiced.</strong> Each period you generate an
+        invoice and payment reference, the customer pays through Payoneer and you verify the payment. Schedules
+        never mark themselves paid.
+      </div>
+
+      {rows.length === 0 ? (
+        <EmptyState
+          title="No subscriptions yet"
+          description="Create a recurring schedule from a paid recurring order to start tracking billing."
+        />
+      ) : (
+        <div className="brand-card overflow-x-auto">
+          <table className="w-full min-w-[1050px] text-left text-sm">
+            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+              <tr>
+                <th className="px-4 py-3.5 font-medium">Subscription</th>
+                <th className="px-4 py-3.5 font-medium">Customer</th>
+                <th className="px-4 py-3.5 font-medium">Package</th>
+                <th className="px-4 py-3.5 font-medium">Amount</th>
+                <th className="px-4 py-3.5 font-medium">Start</th>
+                <th className="px-4 py-3.5 font-medium">Next billing</th>
+                <th className="px-4 py-3.5 font-medium">Status</th>
+                <th className="px-4 py-3.5 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {rows.map(({ sub, customerName, customerEmail, packageName }) => (
+                <tr key={sub.id}>
+                  <td className="px-4 py-4 font-medium text-white">{sub.subscriptionNumber}</td>
+                  <td className="px-4 py-4">
+                    <p className="text-zinc-200">{customerName ?? "Customer"}</p>
+                    <p className="text-xs text-zinc-500">{customerEmail}</p>
+                  </td>
+                  <td className="px-4 py-4 text-zinc-300">{packageName ?? "Custom"}</td>
+                  <td className="px-4 py-4 text-zinc-200">
+                    {formatMoney(sub.amountCents, sub.currency)} / {sub.billingInterval}
+                  </td>
+                  <td className="px-4 py-4 text-zinc-400">{formatDate(sub.startDate)}</td>
+                  <td className="px-4 py-4 text-zinc-400">{formatDate(sub.nextBillingDate)}</td>
+                  <td className="px-4 py-4"><StatusBadge status={sub.status} /></td>
+                  <td className="px-4 py-4">
+                    <SubscriptionActions subscriptionId={sub.id} status={sub.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

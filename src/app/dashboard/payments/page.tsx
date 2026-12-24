@@ -1,0 +1,66 @@
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { payments, orders } from "@/lib/schema";
+import { getSession } from "@/lib/session";
+import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
+import { formatMoney, formatDate } from "@/lib/format";
+
+export const metadata = { title: "My payments" };
+
+export default async function MyPaymentsPage() {
+  const session = await getSession();
+  const rows = await db
+    .select({ payment: payments, orderNumber: orders.orderNumber })
+    .from(payments)
+    .leftJoin(orders, eq(payments.orderId, orders.id))
+    .where(eq(payments.userId, session!.user.id))
+    .orderBy(desc(payments.createdAt));
+
+  return (
+    <div>
+      <PageHeader title="My payments" description="Payment requests and verified payments on your account." />
+
+      {rows.length === 0 ? (
+        <EmptyState
+          title="No payments yet"
+          description="When we issue a payment request for your order it will appear here."
+        />
+      ) : (
+        <div className="brand-card overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+              <tr>
+                <th className="px-5 py-3.5 font-medium">Reference</th>
+                <th className="px-5 py-3.5 font-medium">Order</th>
+                <th className="px-5 py-3.5 font-medium">Type</th>
+                <th className="px-5 py-3.5 font-medium">Amount</th>
+                <th className="px-5 py-3.5 font-medium">Date</th>
+                <th className="px-5 py-3.5 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {rows.map(({ payment, orderNumber }) => (
+                <tr key={payment.id}>
+                  <td className="px-5 py-4 font-medium text-white">{payment.transactionId}</td>
+                  <td className="px-5 py-4 text-zinc-300">{orderNumber ?? "—"}</td>
+                  <td className="px-5 py-4 capitalize text-zinc-300">
+                    {payment.paymentType.replace(/_/g, " ")}
+                  </td>
+                  <td className="px-5 py-4 text-zinc-200">
+                    {formatMoney(payment.amountCents, payment.currency)}
+                  </td>
+                  <td className="px-5 py-4 text-zinc-400">
+                    {formatDate(payment.paidAt ?? payment.createdAt)}
+                  </td>
+                  <td className="px-5 py-4">
+                    <StatusBadge status={payment.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
