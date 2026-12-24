@@ -55,6 +55,10 @@ export function ProjectForm({
         }),
       });
       const json = await res.json();
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not create project.");
       toast.success("Project created");
       setOpen(false);
