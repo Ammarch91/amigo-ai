@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { projectMilestones, projects, services } from "@/lib/schema";
@@ -45,7 +46,15 @@ export default async function MyProjectsPage() {
                     <h2 className="text-lg font-semibold text-white">{project.title}</h2>
                     <p className="mt-1 text-sm text-zinc-400">{serviceTitle ?? "Custom project"}</p>
                   </div>
-                  <StatusBadge status={project.status} />
+                  <div className="flex items-center gap-3">
+                    <StatusBadge status={project.status} />
+                    <Link
+                      href={`/dashboard/projects/${project.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20"
+                    >
+                      Open project
+                    </Link>
+                  </div>
                 </div>
 
                 {project.description && (

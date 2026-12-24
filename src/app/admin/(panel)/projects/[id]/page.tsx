@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { projects, projectMilestones, services, user as users, orders } from "@/lib/schema";
 import { PageHeader, StatusBadge } from "@/components/ui-blocks";
 import { ProjectEditor } from "@/components/admin/project-editor";
+import { AgentBuilder } from "@/components/agent-builder";
+import { getAgentByProject, serializeAgent } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Project — Admin" };
@@ -21,6 +23,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
       customerEmail: users.email,
       serviceTitle: services.title,
       orderNumber: orders.orderNumber,
+      orderBusinessName: orders.businessName,
     })
     .from(projects)
     .leftJoin(users, eq(projects.customerId, users.id))
@@ -33,11 +36,15 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
   if (!row) notFound();
   const { project } = row;
 
-  const milestones = await db
-    .select()
-    .from(projectMilestones)
-    .where(eq(projectMilestones.projectId, project.id))
-    .orderBy(asc(projectMilestones.sortOrder));
+  const [milestones, agentRow] = await Promise.all([
+    db
+      .select()
+      .from(projectMilestones)
+      .where(eq(projectMilestones.projectId, project.id))
+      .orderBy(asc(projectMilestones.sortOrder)),
+    getAgentByProject(project.id),
+  ]);
+  const agent = agentRow ? serializeAgent(agentRow) : null;
 
   const orderOptions = await db
     .select({ id: orders.id, orderNumber: orders.orderNumber })
@@ -116,6 +123,14 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
             </div>
           </dl>
         </aside>
+      </div>
+
+      <div className="mt-6">
+        <AgentBuilder
+          apiBase={`/api/admin/projects/${project.id}/agent`}
+          initialAgent={agent}
+          defaultBusinessName={row.orderBusinessName ?? ""}
+        />
       </div>
     </div>
   );

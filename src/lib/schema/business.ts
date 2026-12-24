@@ -296,6 +296,42 @@ export const projects = pgTable(
   (t) => [index("projects_customer_idx").on(t.customerId)],
 );
 
+export const agents = pgTable(
+  "agents",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull().default(""),
+    businessName: text("business_name").notNull().default(""),
+    industry: text("industry").notNull().default(""),
+    goal: text("goal").notNull().default(""),
+    tone: text("tone").notNull().default("friendly"),
+    language: text("language").notNull().default("English"),
+    greeting: text("greeting").notNull().default(""),
+    websiteUrl: text("website_url").notNull().default(""),
+    websiteContent: text("website_content").notNull().default(""),
+    knowledgeBase: text("knowledge_base").notNull().default(""),
+    products: jsonb("products")
+      .$type<{ name: string; description: string; price: string }[]>()
+      .notNull()
+      .default([]),
+    faqs: jsonb("faqs")
+      .$type<{ question: string; answer: string }[]>()
+      .notNull()
+      .default([]),
+    conversationQuestions: jsonb("conversation_questions")
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    status: text("status").notNull().default("draft"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("agents_project_idx").on(t.projectId)],
+);
+
 export const projectMilestones = pgTable(
   "project_milestones",
   {

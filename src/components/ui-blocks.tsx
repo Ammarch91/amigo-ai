@@ -64,6 +64,7 @@ const statusStyles: Record<string, string> = {
   not_started: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
   planning: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   testing: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  ready: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   on_hold: "bg-orange-500/15 text-orange-300 border-orange-500/30",
   open: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   waiting_for_customer: "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
