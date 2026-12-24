@@ -13,11 +13,11 @@ export default async function PricingPage() {
   return (
     <div>
       <PageHero
-        eyebrow="Transparent pricing"
+        eyebrow="Plans & pricing"
         icon={Receipt}
-        title="Clear pricing,"
-        highlight="no surprises"
-        description="One-time builds and monthly management plans for small businesses in the USA and UK. Every project is confirmed in writing before you pay — you always know the scope, the price and what happens next."
+        title="Know what it costs"
+        highlight="before you commit"
+        description="Fixed-price builds and flat monthly care plans, listed in full below. No hourly billing surprises and no onboarding fees you didn't agree to."
         primary={{ href: "#plans", label: "Browse plans" }}
         secondary={{ href: "/request-quote", label: "Request a custom quote" }}
       />
