@@ -9,6 +9,12 @@ const isProd = process.env.NODE_ENV === "production";
 
 export const auth = betterAuth({
   appName: "BotFlow AI",
+  baseURL: process.env.BETTER_AUTH_URL
+    ? process.env.BETTER_AUTH_URL
+    : {
+        allowedHosts: ["*"],
+        protocol: "auto",
+      },
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -54,11 +60,13 @@ export const auth = betterAuth({
     },
   },
   advanced: {
+    trustedProxyHeaders: true,
     defaultCookieAttributes: isProd
       ? undefined
       : { sameSite: "none", secure: true },
   },
   trustedOrigins: [
+    "*",
     "http://localhost:4000",
     "http://localhost:3000",
     "https://*.ideavo.ai",
