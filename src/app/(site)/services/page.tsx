@@ -247,6 +247,12 @@ export default async function ServicesPage() {
               </details>
             ))}
           </div>
+          <Link
+            href="/faq"
+            className="mt-5 inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
+          >
+            See all FAQs <ArrowRight className="h-4 w-4" />
+          </Link>
         </section>
 
         <div className="brand-card mt-16 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">

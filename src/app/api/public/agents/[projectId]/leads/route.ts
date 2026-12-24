@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { agents, leads, projects } from "@/lib/schema";
 import { fail, guardRateLimit, ok } from "@/lib/api";
 import { notify, notifyAdmins } from "@/lib/notifications";
 import { audit } from "@/lib/audit";
+import { dispatchProjectWebhooks } from "@/lib/webhooks";
+import { appUrl } from "@/lib/app-url";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(120),
@@ -99,6 +102,33 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
         metadata: { projectId, source: "chat" },
       }),
     ]);
+
+    after(async () => {
+      try {
+        await dispatchProjectWebhooks({
+          projectId,
+          event: "lead.created",
+          payload: {
+            event: "lead.created",
+            project: { id: projectId },
+            agent: { id: row.agent.id, name: row.agent.name || "AI agent" },
+            lead: {
+              id: lead.id,
+              name: lead.name,
+              email: lead.email,
+              phone: lead.phone,
+              message: lead.message,
+              source: lead.source,
+              transcript: lead.transcript,
+              createdAt: lead.createdAt,
+            },
+            links: { dashboard: appUrl(`/dashboard/leads/${lead.id}`) },
+          },
+        });
+      } catch (err) {
+        console.error("[webhooks] lead.created dispatch failed", err);
+      }
+    });
 
     return ok({ id: lead.id }, { status: 201 });
   } catch (err) {

@@ -467,6 +467,46 @@ export const webhookEvents = pgTable(
   (t) => [uniqueIndex("webhook_events_event_idx").on(t.provider, t.eventId)],
 );
 
+export const projectWebhooks = pgTable(
+  "project_webhooks",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    secret: text("secret").notNull(),
+    description: text("description").notNull().default(""),
+    isActive: boolean("is_active").notNull().default(true),
+    lastDeliveryAt: timestamp("last_delivery_at", { withTimezone: true }),
+    lastDeliveryStatus: text("last_delivery_status"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("project_webhooks_project_idx").on(t.projectId)],
+);
+
+export const webhookDeliveries = pgTable(
+  "webhook_deliveries",
+  {
+    id: serial("id").primaryKey(),
+    webhookId: integer("webhook_id")
+      .notNull()
+      .references(() => projectWebhooks.id, { onDelete: "cascade" }),
+    event: text("event").notNull(),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    status: text("status").notNull().default("pending"),
+    responseStatus: integer("response_status"),
+    error: text("error").notNull().default(""),
+    durationMs: integer("duration_ms").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("webhook_deliveries_webhook_idx").on(t.webhookId),
+    index("webhook_deliveries_created_idx").on(t.createdAt),
+  ],
+);
+
 export const onboardingChecklist = pgTable("onboarding_checklist", {
   id: serial("id").primaryKey(),
   orderId: integer("order_id")

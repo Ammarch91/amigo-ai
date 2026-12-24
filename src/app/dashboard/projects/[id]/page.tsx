@@ -104,6 +104,7 @@ export default async function DashboardProjectPage({
       <div className="mt-6">
         <AgentWorkspace
           apiBase={`/api/account/projects/${project.id}/agent`}
+          webhookApiBase={`/api/account/projects/${project.id}/webhooks`}
           projectId={project.id}
           initialAgent={agent}
         />
