@@ -56,38 +56,26 @@ export default async function AboutPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="space-y-5 lg:col-span-2">
-            <h2 className="text-2xl font-bold tracking-tight text-white">
-              What working with us looks like
-            </h2>
-            <p className="text-base leading-relaxed text-zinc-400">
-              We start with the process, not the tool. Before recommending
-              anything, we ask where the time goes and which steps keep your team
-              busy. Then we design the smallest automation that fixes it.
-            </p>
-            <p className="text-base leading-relaxed text-zinc-400">
-              You tell us the process you want to improve. We scope it, quote a
-              fixed price, build it and hand it over with documentation. No
-              self-service setup and no guessing at configuration.
-            </p>
-            <p className="text-base leading-relaxed text-zinc-400">
-              Every project is tracked in your client dashboard, so you always
-              know the status of the build, the invoices you have paid and what
-              happens next. Monthly plans keep the automation running as your
-              business changes.
-            </p>
-          </div>
-
-          <aside className="brand-card h-fit p-6">
-            <h2 className="text-sm font-semibold text-white">At a glance</h2>
-            <dl className="mt-3 divide-y divide-white/10">
-              <Stat label="Delivery model" value="Team delivered" />
-              <Stat label="Coverage" value="USA & UK" />
-              <Stat label="Engagement" value="Fixed-price scope" />
-              <Stat label="Payments" value="Payoneer" />
-            </dl>
-          </aside>
+        <div className="max-w-3xl space-y-5">
+          <h2 className="text-2xl font-bold tracking-tight text-white">
+            What working with us looks like
+          </h2>
+          <p className="text-base leading-relaxed text-zinc-400">
+            We start with the process, not the tool. Before recommending
+            anything, we ask where the time goes and which steps keep your team
+            busy. Then we design the smallest automation that fixes it.
+          </p>
+          <p className="text-base leading-relaxed text-zinc-400">
+            You tell us the process you want to improve. We scope it, quote a
+            fixed price, build it and hand it over with documentation. No
+            self-service setup and no guessing at configuration.
+          </p>
+          <p className="text-base leading-relaxed text-zinc-400">
+            Every project is tracked in your client dashboard, so you always
+            know the status of the build, the invoices you have paid and what
+            happens next. Monthly plans keep the automation running as your
+            business changes.
+          </p>
         </div>
 
         <section className="mt-16">
@@ -151,15 +139,6 @@ export default async function AboutPage() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-      <dt className="text-xs uppercase tracking-wider text-zinc-500">{label}</dt>
-      <dd className="text-sm font-semibold text-white">{value}</dd>
     </div>
   );
 }
