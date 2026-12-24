@@ -5,8 +5,7 @@ import { db } from "@/lib/db";
 import { projects, projectMilestones, services, user as users, orders } from "@/lib/schema";
 import { PageHeader, StatusBadge } from "@/components/ui-blocks";
 import { ProjectEditor } from "@/components/admin/project-editor";
-import { AgentBuilder } from "@/components/agent-builder";
-import { AgentTestChat } from "@/components/agent-test-chat";
+import { AgentWorkspace } from "@/components/agent-workspace";
 import { getAgentByProject, serializeAgent } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
 
@@ -127,15 +126,12 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
       </div>
 
       <div className="mt-6">
-        <AgentBuilder
+        <AgentWorkspace
           apiBase={`/api/admin/projects/${project.id}/agent`}
+          projectId={project.id}
           initialAgent={agent}
           defaultBusinessName={row.orderBusinessName ?? ""}
         />
-      </div>
-
-      <div className="mt-6">
-        <AgentTestChat apiBase={`/api/admin/projects/${project.id}/agent`} projectId={project.id} />
       </div>
     </div>
   );

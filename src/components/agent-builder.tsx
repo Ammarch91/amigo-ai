@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -58,10 +58,14 @@ export function AgentBuilder({
   apiBase,
   initialAgent,
   defaultBusinessName = "",
+  statusOverride,
+  onSaved,
 }: {
   apiBase: string;
   initialAgent: AgentData | null;
   defaultBusinessName?: string;
+  statusOverride?: string | null;
+  onSaved?: (agent: AgentData) => void;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<AgentInput>(() => agentInputFrom(initialAgent, defaultBusinessName));
@@ -72,6 +76,13 @@ export function AgentBuilder({
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!statusOverride) return;
+    setForm((prev) =>
+      prev.status === statusOverride ? prev : { ...prev, status: statusOverride },
+    );
+  }, [statusOverride]);
 
   function update<K extends keyof AgentInput>(key: K, value: AgentInput[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -218,6 +229,7 @@ export function AgentBuilder({
       setSavedAt(saved.updatedAt);
       setDirty(false);
       toast.success("Agent saved");
+      onSaved?.(saved);
       router.refresh();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not save the agent.";

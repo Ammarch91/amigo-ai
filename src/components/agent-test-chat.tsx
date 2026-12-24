@@ -23,9 +23,13 @@ type ChatTurn = { role: "user" | "assistant"; content: string };
 export function AgentTestChat({
   apiBase,
   projectId,
+  onAgentChange,
+  reloadToken = 0,
 }: {
   apiBase: string;
   projectId: number;
+  onAgentChange?: (agent: AgentData | null) => void;
+  reloadToken?: number;
 }) {
   const [agent, setAgent] = useState<AgentData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -71,7 +75,8 @@ export function AgentTestChat({
         }
         const json = await res.json();
         if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not load the agent.");
-        setAgent(json.data as AgentData | null);
+        const loaded = (json.data as AgentData | null) ?? null;
+        setAgent(loaded);
         setMessages([]);
         setInput("");
         setChatError(null);
@@ -89,7 +94,7 @@ export function AgentTestChat({
 
   useEffect(() => {
     void loadAgent("initial");
-  }, [loadAgent]);
+  }, [loadAgent, reloadToken]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -168,7 +173,9 @@ export function AgentTestChat({
       }
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not mark the agent as ready.");
-      setAgent(json.data as AgentData);
+      const saved = json.data as AgentData;
+      setAgent(saved);
+      onAgentChange?.(saved);
       toast.success("Agent marked as ready");
     } catch (err) {
       const message =
