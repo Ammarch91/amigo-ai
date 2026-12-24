@@ -8,13 +8,6 @@ export const metadata: Metadata = { title: "Pricing" };
 
 export default async function PricingPage() {
   const rows = await listPublishedPackages();
-  const grouped = new Map<string, typeof rows>();
-  for (const row of rows) {
-    const key = row.serviceTitle ?? "General plans";
-    const list = grouped.get(key) ?? [];
-    list.push(row);
-    grouped.set(key, list);
-  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -26,17 +19,26 @@ export default async function PricingPage() {
         </p>
       </div>
 
-      {grouped.size === 0 && (
+      {rows.length === 0 && (
         <div className="brand-card mt-12 p-8 text-center text-zinc-400">
           Pricing is being updated. Please check back shortly.
         </div>
       )}
 
-      {[...grouped.entries()].map(([group, items]) => (
-        <section key={group} className="mt-14">
-          <h2 className="text-xl font-semibold text-white">{group}</h2>
-          <div className="mt-5 grid gap-6 md:grid-cols-3">
-            {items.map((row) => {
+      {rows.length > 0 && (
+        <section className="mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-semibold text-white">Plans</h2>
+              <p className="mt-1 text-sm text-zinc-500">
+                Pick a plan or send us your requirements for a custom scope.
+              </p>
+            </div>
+            <p className="text-sm text-zinc-500">{rows.length} plans available</p>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {rows.map((row) => {
               const pkg = row.package;
               return (
                 <div
@@ -48,7 +50,10 @@ export default async function PricingPage() {
                       Most popular
                     </span>
                   )}
-                  <h3 className="text-lg font-semibold text-white">{pkg.name}</h3>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-violet-300">
+                    {row.serviceTitle ?? "General plan"}
+                  </p>
+                  <h3 className="mt-1 text-lg font-semibold text-white">{pkg.name}</h3>
                   <p className="mt-1 text-sm text-zinc-400">{pkg.tagline}</p>
                   <div className="mt-5 flex items-baseline gap-2">
                     <span className="text-3xl font-bold text-white">
@@ -98,7 +103,7 @@ export default async function PricingPage() {
             })}
           </div>
         </section>
-      ))}
+      )}
 
       <div className="brand-card mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
         <div>
