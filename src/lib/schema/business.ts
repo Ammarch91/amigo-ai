@@ -1,0 +1,397 @@
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+export const services = pgTable(
+  "services",
+  {
+    id: serial("id").primaryKey(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    shortDescription: text("short_description").notNull().default(""),
+    description: text("description").notNull().default(""),
+    icon: text("icon").notNull().default("Bot"),
+    imageUrl: text("image_url"),
+    deliveryInfo: text("delivery_info").notNull().default(""),
+    allowCustomQuote: boolean("allow_custom_quote").notNull().default(true),
+    isPublished: boolean("is_published").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("services_slug_idx").on(t.slug)],
+);
+
+export const pricingPackages = pgTable(
+  "pricing_packages",
+  {
+    id: serial("id").primaryKey(),
+    serviceId: integer("service_id").references(() => services.id, {
+      onDelete: "cascade",
+    }),
+    name: text("name").notNull(),
+    slug: text("slug").notNull(),
+    tagline: text("tagline").notNull().default(""),
+    description: text("description").notNull().default(""),
+    billingType: text("billing_type").notNull().default("one_time"),
+    setupPriceCents: integer("setup_price_cents").notNull().default(0),
+    priceCents: integer("price_cents").notNull().default(0),
+    billingInterval: text("billing_interval"),
+    currency: text("currency").notNull().default("USD"),
+    features: jsonb("features").$type<string[]>().notNull().default([]),
+    limitations: jsonb("limitations").$type<string[]>().notNull().default([]),
+    deliveryDays: integer("delivery_days"),
+    isPublished: boolean("is_published").notNull().default(true),
+    isFeatured: boolean("is_featured").notNull().default(false),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("pricing_packages_slug_idx").on(t.slug)],
+);
+
+export const customerProfiles = pgTable(
+  "customer_profiles",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull().unique(),
+    businessName: text("business_name"),
+    country: text("country"),
+    websiteUrl: text("website_url"),
+    phone: text("phone"),
+    internalNotes: text("internal_notes"),
+    accountStatus: text("account_status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: serial("id").primaryKey(),
+    orderNumber: text("order_number").notNull(),
+    userId: text("user_id"),
+    guestEmail: text("guest_email").notNull(),
+    customerName: text("customer_name").notNull(),
+    businessName: text("business_name"),
+    country: text("country"),
+    websiteUrl: text("website_url"),
+    serviceId: integer("service_id").references(() => services.id, {
+      onDelete: "set null",
+    }),
+    packageId: integer("package_id").references(() => pricingPackages.id, {
+      onDelete: "set null",
+    }),
+    paymentType: text("payment_type").notNull().default("one_time"),
+    setupAmountCents: integer("setup_amount_cents").notNull().default(0),
+    recurringAmountCents: integer("recurring_amount_cents").notNull().default(0),
+    billingInterval: text("billing_interval"),
+    quotedAmountCents: integer("quoted_amount_cents"),
+    currency: text("currency").notNull().default("USD"),
+    requirements: text("requirements").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    internalNotes: text("internal_notes"),
+    status: text("status").notNull().default("new"),
+    confirmedAmountCents: integer("confirmed_amount_cents"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("orders_order_number_idx").on(t.orderNumber),
+    index("orders_user_idx").on(t.userId),
+    index("orders_status_idx").on(t.status),
+    index("orders_created_idx").on(t.createdAt),
+  ],
+);
+
+export const orderEvents = pgTable(
+  "order_events",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    actorId: text("actor_id"),
+    actorRole: text("actor_role").notNull().default("system"),
+    type: text("type").notNull(),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status"),
+    message: text("message").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("order_events_order_idx").on(t.orderId)],
+);
+
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: serial("id").primaryKey(),
+    invoiceNumber: text("invoice_number").notNull(),
+    userId: text("user_id"),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    subscriptionId: integer("subscription_id"),
+    status: text("status").notNull().default("draft"),
+    currency: text("currency").notNull().default("USD"),
+    billingName: text("billing_name").notNull().default(""),
+    billingEmail: text("billing_email").notNull().default(""),
+    billingAddress: text("billing_address").notNull().default(""),
+    issueDate: date("issue_date").notNull(),
+    dueDate: date("due_date").notNull(),
+    subtotalCents: integer("subtotal_cents").notNull().default(0),
+    taxRateBps: integer("tax_rate_bps").notNull().default(0),
+    taxCents: integer("tax_cents").notNull().default(0),
+    totalCents: integer("total_cents").notNull().default(0),
+    notes: text("notes").notNull().default(""),
+    paymentInstructions: text("payment_instructions").notNull().default(""),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("invoices_number_idx").on(t.invoiceNumber),
+    index("invoices_user_idx").on(t.userId),
+    index("invoices_status_idx").on(t.status),
+  ],
+);
+
+export const invoiceItems = pgTable(
+  "invoice_items",
+  {
+    id: serial("id").primaryKey(),
+    invoiceId: integer("invoice_id")
+      .notNull()
+      .references(() => invoices.id, { onDelete: "cascade" }),
+    description: text("description").notNull(),
+    quantity: integer("quantity").notNull().default(1),
+    unitPriceCents: integer("unit_price_cents").notNull().default(0),
+    amountCents: integer("amount_cents").notNull().default(0),
+    serviceId: integer("service_id").references(() => services.id, { onDelete: "set null" }),
+    packageId: integer("package_id").references(() => pricingPackages.id, { onDelete: "set null" }),
+  },
+  (t) => [index("invoice_items_invoice_idx").on(t.invoiceId)],
+);
+
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    subscriptionNumber: text("subscription_number").notNull(),
+    userId: text("user_id").notNull(),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    packageId: integer("package_id").references(() => pricingPackages.id, { onDelete: "set null" }),
+    serviceId: integer("service_id").references(() => services.id, { onDelete: "set null" }),
+    amountCents: integer("amount_cents").notNull().default(0),
+    currency: text("currency").notNull().default("USD"),
+    billingInterval: text("billing_interval").notNull().default("month"),
+    collectionMode: text("collection_mode").notNull().default("manual_invoiced"),
+    status: text("status").notNull().default("active"),
+    startDate: date("start_date").notNull(),
+    lastBilledDate: date("last_billed_date"),
+    nextBillingDate: date("next_billing_date"),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("subscriptions_number_idx").on(t.subscriptionNumber),
+    index("subscriptions_user_idx").on(t.userId),
+    index("subscriptions_status_idx").on(t.status),
+  ],
+);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: serial("id").primaryKey(),
+    transactionId: text("transaction_id").notNull(),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    invoiceId: integer("invoice_id").references(() => invoices.id, { onDelete: "set null" }),
+    subscriptionId: integer("subscription_id").references(() => subscriptions.id, {
+      onDelete: "set null",
+    }),
+    userId: text("user_id"),
+    amountCents: integer("amount_cents").notNull().default(0),
+    currency: text("currency").notNull().default("USD"),
+    provider: text("provider").notNull().default("payoneer"),
+    paymentType: text("payment_type").notNull().default("one_time"),
+    paymentReference: text("payment_reference"),
+    method: text("method"),
+    status: text("status").notNull().default("pending"),
+    verificationSource: text("verification_source"),
+    verifiedBy: text("verified_by"),
+    verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    notes: text("notes").notNull().default(""),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("payments_transaction_idx").on(t.transactionId),
+    index("payments_order_idx").on(t.orderId),
+    index("payments_user_idx").on(t.userId),
+    index("payments_status_idx").on(t.status),
+    index("payments_paid_at_idx").on(t.paidAt),
+  ],
+);
+
+export const paymentVerifications = pgTable(
+  "payment_verifications",
+  {
+    id: serial("id").primaryKey(),
+    paymentId: integer("payment_id")
+      .notNull()
+      .references(() => payments.id, { onDelete: "cascade" }),
+    source: text("source").notNull(),
+    reference: text("reference"),
+    notes: text("notes").notNull().default(""),
+    verifiedBy: text("verified_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("payment_verifications_payment_idx").on(t.paymentId)],
+);
+
+export const projects = pgTable(
+  "projects",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    customerId: text("customer_id").notNull(),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    serviceId: integer("service_id").references(() => services.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("not_started"),
+    progress: integer("progress").notNull().default(0),
+    deadline: date("deadline"),
+    internalNotes: text("internal_notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("projects_customer_idx").on(t.customerId)],
+);
+
+export const projectMilestones = pgTable(
+  "project_milestones",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    status: text("status").notNull().default("pending"),
+    dueDate: date("due_date"),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("project_milestones_project_idx").on(t.projectId)],
+);
+
+export const supportTickets = pgTable(
+  "support_tickets",
+  {
+    id: serial("id").primaryKey(),
+    ticketNumber: text("ticket_number").notNull(),
+    userId: text("user_id").notNull(),
+    subject: text("subject").notNull(),
+    category: text("category").notNull().default("general"),
+    status: text("status").notNull().default("open"),
+    priority: text("priority").notNull().default("normal"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("support_tickets_number_idx").on(t.ticketNumber),
+    index("support_tickets_user_idx").on(t.userId),
+  ],
+);
+
+export const supportMessages = pgTable(
+  "support_messages",
+  {
+    id: serial("id").primaryKey(),
+    ticketId: integer("ticket_id")
+      .notNull()
+      .references(() => supportTickets.id, { onDelete: "cascade" }),
+    authorId: text("author_id"),
+    authorRole: text("author_role").notNull().default("customer"),
+    body: text("body").notNull(),
+    isInternal: boolean("is_internal").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("support_messages_ticket_idx").on(t.ticketId)],
+);
+
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id"),
+    audience: text("audience").notNull().default("customer"),
+    type: text("type").notNull(),
+    title: text("title").notNull(),
+    body: text("body").notNull().default(""),
+    link: text("link"),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("notifications_user_idx").on(t.userId)],
+);
+
+export const settings = pgTable(
+  "settings",
+  {
+    key: text("key").primaryKey(),
+    value: jsonb("value").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+);
+
+export const auditLogs = pgTable(
+  "audit_logs",
+  {
+    id: serial("id").primaryKey(),
+    actorId: text("actor_id"),
+    actorRole: text("actor_role").notNull().default("system"),
+    action: text("action").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    ip: text("ip"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_logs_entity_idx").on(t.entityType, t.entityId)],
+);
+
+export const webhookEvents = pgTable(
+  "webhook_events",
+  {
+    id: serial("id").primaryKey(),
+    provider: text("provider").notNull().default("payoneer"),
+    eventId: text("event_id").notNull(),
+    type: text("type").notNull(),
+    payload: jsonb("payload").notNull().default({}),
+    processedAt: timestamp("processed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("webhook_events_event_idx").on(t.provider, t.eventId)],
+);
+
+export const onboardingChecklist = pgTable("onboarding_checklist", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  step: text("step").notNull(),
+  completed: boolean("completed").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+});

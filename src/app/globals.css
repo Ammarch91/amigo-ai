@@ -43,6 +43,17 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+
+:root {
+  --brand-purple: #8b5cf6;
+  --brand-purple-soft: #a78bfa;
+  --brand-violet-deep: #5b21b6;
+  --brand-bg: #05040a;
+  --brand-surface: #0b0913;
+  --brand-surface-2: #12101c;
+  --brand-border: rgba(168, 85, 247, 0.18);
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
@@ -124,4 +135,37 @@
 /* Hide Next.js error overlay portal */
 nextjs-portal {
   display: none !important;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-color: var(--brand-bg);
+    color: #e9e5f5;
+  }
+  ::selection {
+    background: rgba(139, 92, 246, 0.35);
+  }
+}
+
+@layer components {
+  .brand-gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(120deg, #c4b5fd 0%, #8b5cf6 45%, #d946ef 100%);
+  }
+  .brand-card {
+    @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl;
+    background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.08), rgba(255, 255, 255, 0.01));
+  }
+  .brand-grid {
+    background-image: linear-gradient(rgba(139, 92, 246, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139, 92, 246, 0.09) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .brand-glow {
+    box-shadow: 0 0 60px -18px rgba(139, 92, 246, 0.65);
+  }
 }
