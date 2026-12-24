@@ -109,8 +109,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="brand-grid relative overflow-hidden border-b border-white/10">
-        <div className="pointer-events-none absolute left-1/2 top-[-18rem] h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[130px]" />
+      <section className="relative overflow-hidden border-b border-white/10">
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-sm text-violet-200">
