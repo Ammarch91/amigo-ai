@@ -6,6 +6,7 @@ import { useState } from "react";
 import {
   Bell,
   Bot,
+  CalendarClock,
   ChevronDown,
   CreditCard,
   FileText,
@@ -33,6 +34,7 @@ const nav = [
   { href: "/admin/invoices", label: "Invoices", icon: Receipt },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/bookings", label: "Bookings", icon: CalendarClock },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/services", label: "Services", icon: Package },
   { href: "/admin/packages", label: "Pricing packages", icon: Package },

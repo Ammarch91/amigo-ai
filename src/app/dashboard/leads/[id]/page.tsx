@@ -7,6 +7,8 @@ import { getSession } from "@/lib/session";
 import { PageHeader, StatusBadge } from "@/components/ui-blocks";
 import { LeadStatusForm } from "@/components/leads/lead-status-form";
 import { LeadTranscript } from "@/components/leads/lead-transcript";
+import { LeadBookings } from "@/components/leads/lead-bookings";
+import { listBookingsForLead } from "@/lib/google";
 import type { LeadTranscriptMessage } from "@/lib/leads";
 import { formatDateTime } from "@/lib/format";
 
@@ -40,6 +42,7 @@ export default async function DashboardLeadDetailPage({
   const row = rows[0];
   if (!row) notFound();
   const { lead } = row;
+  const leadBookings = await listBookingsForLead(lead.id);
 
   return (
     <div>
@@ -97,6 +100,11 @@ export default async function DashboardLeadDetailPage({
               </div>
             </dl>
           </div>
+
+          <LeadBookings
+            bookings={leadBookings}
+            manageHref={`/dashboard/projects/${row.projectId}`}
+          />
 
           <div className="brand-card p-6">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">

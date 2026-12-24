@@ -4,7 +4,6 @@ import {
   getConnection,
   getOwnedProject,
   getProjectSettings,
-  getRecentBookings,
   googleConfigured,
   googleRedirectUri,
   hasRequiredGoogleScopes,
@@ -25,10 +24,9 @@ export async function GET(req: Request) {
     const project = await getOwnedProject(projectId.data, auth.session.user.id);
     if (!project) return fail("Project not found.", 404);
 
-    const [connection, settings, recentBookings] = await Promise.all([
+    const [connection, settings] = await Promise.all([
       getConnection(auth.session.user.id),
       getProjectSettings(project.id),
-      getRecentBookings(project.id, 5),
     ]);
 
     return ok({
@@ -43,14 +41,6 @@ export async function GET(req: Request) {
           }
         : { connected: false },
       settings: serializeGoogleSettings(settings),
-      bookings: recentBookings.map((booking) => ({
-        id: booking.id,
-        name: booking.name,
-        email: booking.email,
-        startAt: booking.startAt,
-        endAt: booking.endAt,
-        status: booking.status,
-      })),
     });
   } catch (err) {
     return handleError(err);

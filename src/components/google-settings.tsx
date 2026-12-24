@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { BookingManager } from "@/components/booking-manager";
 import {
   CalendarClock,
   Check,
@@ -34,7 +35,6 @@ type GoogleStatus = {
     workdayStartHour: number;
     workdayEndHour: number;
   };
-  bookings: { id: number; name: string; email: string; startAt: string; status: string }[];
 };
 
 const inputClass =
@@ -570,26 +570,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
         </button>
       </div>
 
-      {status.bookings.length > 0 ? (
-        <div className="brand-card p-6">
-          <h3 className="text-sm font-semibold text-white">Upcoming bookings</h3>
-          <ul className="mt-3 divide-y divide-white/5">
-            {status.bookings.map((booking) => (
-              <li key={booking.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                <span className="text-zinc-300">
-                  {booking.name} <span className="text-zinc-500">· {booking.email}</span>
-                </span>
-                <span className="text-xs text-zinc-400">
-                  {new Intl.DateTimeFormat("en-GB", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }).format(new Date(booking.startAt))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <BookingManager projectId={projectId} />
     </section>
   );
 }

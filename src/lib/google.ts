@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, eq, gt, gte, lt, lte } from "drizzle-orm";
+import { and, desc, eq, gt, gte, lt, lte } from "drizzle-orm";
 import { db } from "./db";
 import {
   bookings,
@@ -7,6 +7,7 @@ import {
   leads,
   projectGoogleSettings,
   projects,
+  user as users,
 } from "./schema";
 import { decryptSecret, encryptSecret } from "./crypto";
 import { appUrl } from "./app-url";
@@ -749,6 +750,211 @@ export async function dispatchGoogleLeadNotifications(input: {
       console.error("[google] lead notification failed", result.reason);
     }
   }
+}
+
+
+export type BookingRow = typeof bookings.$inferSelect;
+
+export function serializeBooking(row: BookingRow) {
+  return {
+    id: row.id,
+    projectId: row.projectId,
+    leadId: row.leadId,
+    name: row.name,
+    email: row.email,
+    notes: row.notes,
+    startAt: row.startAt,
+    endAt: row.endAt,
+    timezone: row.timezone,
+    status: row.status,
+    createdAt: row.createdAt,
+  };
+}
+
+export async function listProjectBookings(projectId: number, limit = 60) {
+  return db
+    .select()
+    .from(bookings)
+    .where(eq(bookings.projectId, projectId))
+    .orderBy(desc(bookings.startAt))
+    .limit(limit);
+}
+
+export async function listBookingsForLead(leadId: number) {
+  return db
+    .select()
+    .from(bookings)
+    .where(eq(bookings.leadId, leadId))
+    .orderBy(desc(bookings.startAt))
+    .limit(10);
+}
+
+export async function listAllBookings(limit = 100) {
+  return db
+    .select({
+      booking: bookings,
+      projectTitle: projects.title,
+      customerEmail: users.email,
+    })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .leftJoin(users, eq(projects.customerId, users.id))
+    .orderBy(desc(bookings.startAt))
+    .limit(limit);
+}
+
+export async function listAllBookingsGrouped() {
+  const rows = await listAllBookings();
+  const now = Date.now();
+  const upcoming = rows
+    .filter((row) => row.booking.status === "confirmed" && row.booking.startAt.getTime() >= now)
+    .sort((a, b) => a.booking.startAt.getTime() - b.booking.startAt.getTime());
+  const history = rows.filter(
+    (row) => row.booking.status !== "confirmed" || row.booking.startAt.getTime() < now,
+  );
+  return { rows, upcoming, history };
+}
+
+export async function getOwnedBooking(bookingId: number, projectId: number, userId: string) {
+  const rows = await db
+    .select({ booking: bookings })
+    .from(bookings)
+    .innerJoin(projects, eq(bookings.projectId, projects.id))
+    .where(
+      and(
+        eq(bookings.id, bookingId),
+        eq(bookings.projectId, projectId),
+        eq(projects.customerId, userId),
+      ),
+    )
+    .limit(1);
+  return rows[0]?.booking ?? null;
+}
+
+export async function getBookingById(bookingId: number) {
+  const rows = await db.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
+  return rows[0] ?? null;
+}
+
+async function deleteCalendarEvent(input: { accessToken: string; eventId: string }) {
+  const res = await fetch(
+    `${CALENDAR_ENDPOINT}/calendars/primary/events/${encodeURIComponent(input.eventId)}?sendUpdates=all`,
+    {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${input.accessToken}` },
+    },
+  );
+  if (res.status === 404 || res.status === 410) return false;
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`Google Calendar delete failed (${res.status}): ${detail.slice(0, 200)}`);
+  }
+  return true;
+}
+
+async function updateCalendarEvent(input: {
+  accessToken: string;
+  eventId: string;
+  timeZone: string;
+  startAt: Date;
+  endAt: Date;
+}) {
+  const res = await fetch(
+    `${CALENDAR_ENDPOINT}/calendars/primary/events/${encodeURIComponent(input.eventId)}?sendUpdates=all`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${input.accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        start: { dateTime: input.startAt.toISOString(), timeZone: input.timeZone },
+        end: { dateTime: input.endAt.toISOString(), timeZone: input.timeZone },
+      }),
+    },
+  );
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`Google Calendar update failed (${res.status}): ${detail.slice(0, 200)}`);
+  }
+  return true;
+}
+
+export async function cancelBookingRow(row: BookingRow) {
+  if (row.status === "cancelled") return { calendarSynced: false, alreadyCancelled: true };
+
+  const ownerRows = await db
+    .select({ customerId: projects.customerId })
+    .from(projects)
+    .where(eq(projects.id, row.projectId))
+    .limit(1);
+  const token = ownerRows[0] ? await getAccessToken(ownerRows[0].customerId) : null;
+
+  let calendarSynced = false;
+  if (token && row.googleEventId) {
+    try {
+      calendarSynced = await deleteCalendarEvent({
+        accessToken: token.accessToken,
+        eventId: row.googleEventId,
+      });
+    } catch (err) {
+      console.error("[google] failed to delete calendar event", err);
+    }
+  }
+
+  await db.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, row.id));
+  return { calendarSynced, alreadyCancelled: false };
+}
+
+export async function rescheduleBookingRow(row: BookingRow, startAt: Date) {
+  if (row.status === "cancelled") return { ok: false as const, reason: "cancelled" };
+
+  const settings = await findProjectSettings(row.projectId);
+  if (!settings?.bookingEnabled) return { ok: false as const, reason: "booking_disabled" };
+
+  const availability = await getProjectAvailability(row.projectId);
+  if (!availability.ok) return { ok: false as const, reason: availability.reason };
+
+  const offered = availability.slots.some(
+    (slot) => new Date(slot.start).getTime() === startAt.getTime(),
+  );
+  if (!offered) return { ok: false as const, reason: "slot_unavailable" };
+
+  const timeZone = isValidTimeZone(settings.timezone) ? settings.timezone : "UTC";
+  const endAt = new Date(startAt.getTime() + settings.durationMinutes * 60 * 1000);
+
+  const ownerRows = await db
+    .select({ customerId: projects.customerId, title: projects.title })
+    .from(projects)
+    .where(eq(projects.id, row.projectId))
+    .limit(1);
+  const project = ownerRows[0];
+  const token = project ? await getAccessToken(project.customerId) : null;
+  if (!token) return { ok: false as const, reason: "not_connected" };
+
+  let eventId = row.googleEventId;
+  if (eventId) {
+    await updateCalendarEvent({ accessToken: token.accessToken, eventId, timeZone, startAt, endAt });
+  } else {
+    eventId = await createCalendarEvent({
+      accessToken: token.accessToken,
+      timeZone,
+      startAt,
+      endAt,
+      summary: `Call with ${row.name} — ${project.title}`,
+      description: row.notes,
+      attendeeEmail: row.email,
+      attendeeName: row.name,
+    });
+  }
+
+  const [updated] = await db
+    .update(bookings)
+    .set({ startAt, endAt, timezone: timeZone, googleEventId: eventId, status: "confirmed" })
+    .where(eq(bookings.id, row.id))
+    .returning();
+
+  return { ok: true as const, booking: updated! };
 }
 
 export async function getRecentBookings(projectId: number, limit = 10) {
