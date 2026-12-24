@@ -6,6 +6,7 @@ import type { AgentData } from "@/lib/agent-types";
 import { AgentBuilder } from "@/components/agent-builder";
 import { AgentTestChat } from "@/components/agent-test-chat";
 import { IntegrationSettings } from "@/components/integration-settings";
+import { GoogleSettings } from "@/components/google-settings";
 
 function tabClass(active: boolean) {
   return `inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition sm:flex-none ${
@@ -21,14 +22,16 @@ export function AgentWorkspace({
   initialAgent,
   defaultBusinessName = "",
   webhookApiBase,
+  initialTab = "builder",
 }: {
   apiBase: string;
   projectId: number;
   initialAgent: AgentData | null;
   defaultBusinessName?: string;
   webhookApiBase?: string;
+  initialTab?: "builder" | "sandbox" | "integrations";
 }) {
-  const [tab, setTab] = useState<"builder" | "sandbox" | "integrations">("builder");
+  const [tab, setTab] = useState<"builder" | "sandbox" | "integrations">(initialTab);
   const [agentStatus, setAgentStatus] = useState<string | null>(initialAgent?.status ?? null);
   const [sandboxReload, setSandboxReload] = useState(0);
 
@@ -119,7 +122,10 @@ export function AgentWorkspace({
           aria-labelledby="agent-integrations-tab"
           hidden={tab !== "integrations"}
         >
-          <IntegrationSettings apiBase={webhookApiBase} />
+          <div className="space-y-6">
+            <GoogleSettings projectId={projectId} />
+            <IntegrationSettings apiBase={webhookApiBase} />
+          </div>
         </div>
       ) : null}
     </section>

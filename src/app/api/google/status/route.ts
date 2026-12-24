@@ -1,0 +1,58 @@
+import { z } from "zod";
+import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
+import {
+  getConnection,
+  getOwnedProject,
+  getProjectSettings,
+  getRecentBookings,
+  googleConfigured,
+  googleRedirectUri,
+  hasRequiredGoogleScopes,
+  serializeGoogleSettings,
+} from "@/lib/google";
+
+export async function GET(req: Request) {
+  const auth = await requireCustomerSession();
+  if ("error" in auth) return auth.error;
+  try {
+    const projectId = z.coerce
+      .number()
+      .int()
+      .positive()
+      .safeParse(new URL(req.url).searchParams.get("projectId"));
+    if (!projectId.success) return fail("Invalid project.", 400);
+
+    const project = await getOwnedProject(projectId.data, auth.session.user.id);
+    if (!project) return fail("Project not found.", 404);
+
+    const [connection, settings, recentBookings] = await Promise.all([
+      getConnection(auth.session.user.id),
+      getProjectSettings(project.id),
+      getRecentBookings(project.id, 5),
+    ]);
+
+    return ok({
+      configured: googleConfigured(),
+      redirectUri: googleRedirectUri(req),
+      connection: connection
+        ? {
+            connected: true,
+            email: connection.email,
+            scopeReady: hasRequiredGoogleScopes(connection.scope),
+            connectedAt: connection.createdAt,
+          }
+        : { connected: false },
+      settings: serializeGoogleSettings(settings),
+      bookings: recentBookings.map((booking) => ({
+        id: booking.id,
+        name: booking.name,
+        email: booking.email,
+        startAt: booking.startAt,
+        endAt: booking.endAt,
+        status: booking.status,
+      })),
+    });
+  } catch (err) {
+    return handleError(err);
+  }
+}

@@ -7,6 +7,7 @@ import { fail, guardRateLimit, ok } from "@/lib/api";
 import { notify, notifyAdmins } from "@/lib/notifications";
 import { audit } from "@/lib/audit";
 import { dispatchProjectWebhooks } from "@/lib/webhooks";
+import { dispatchGoogleLeadNotifications } from "@/lib/google";
 import { appUrl } from "@/lib/app-url";
 
 const schema = z.object({
@@ -104,6 +105,19 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
     ]);
 
     after(async () => {
+      try {
+        await dispatchGoogleLeadNotifications({
+          projectId,
+          leadId: lead.id,
+          name: lead.name,
+          email: lead.email,
+          phone: lead.phone,
+          message: lead.message,
+          source: lead.source,
+        });
+      } catch (err) {
+        console.error("[google] lead notification dispatch failed", err);
+      }
       try {
         await dispatchProjectWebhooks({
           projectId,

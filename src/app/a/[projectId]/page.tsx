@@ -5,6 +5,7 @@ import { Bot } from "lucide-react";
 import { db } from "@/lib/db";
 import { agents, projects } from "@/lib/schema";
 import { PublicAgentChat } from "@/components/public-agent-chat";
+import { findProjectSettings, googleConfigured } from "@/lib/google";
 
 export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
@@ -45,6 +46,10 @@ export default async function PublicAgentPage({
 
   const { agent } = row;
   const available = agent.status === "ready";
+  const bookingEnabled =
+    available && googleConfigured()
+      ? Boolean((await findProjectSettings(id))?.bookingEnabled)
+      : false;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#05040a] text-white">
@@ -81,6 +86,7 @@ export default async function PublicAgentPage({
             </div>
             <PublicAgentChat
               projectId={id}
+              bookingEnabled={bookingEnabled}
               agent={{
                 name: agent.name,
                 businessName: agent.businessName,

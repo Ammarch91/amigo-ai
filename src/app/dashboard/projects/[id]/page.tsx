@@ -13,10 +13,13 @@ export const metadata = { title: "Project details" };
 
 export default async function DashboardProjectPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ google?: string }>;
 }) {
   const { id } = await params;
+  const query = await searchParams;
   const projectId = Number(id);
   if (!Number.isFinite(projectId)) notFound();
 
@@ -107,6 +110,7 @@ export default async function DashboardProjectPage({
           webhookApiBase={`/api/account/projects/${project.id}/webhooks`}
           projectId={project.id}
           initialAgent={agent}
+          initialTab={query.google ? "integrations" : "builder"}
         />
       </div>
     </div>

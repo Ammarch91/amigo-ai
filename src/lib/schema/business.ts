@@ -516,3 +516,65 @@ export const onboardingChecklist = pgTable("onboarding_checklist", {
   completed: boolean("completed").notNull().default(false),
   sortOrder: integer("sort_order").notNull().default(0),
 });
+
+export const googleConnections = pgTable(
+  "google_connections",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    email: text("email").notNull().default(""),
+    accessToken: text("access_token").notNull(),
+    refreshToken: text("refresh_token").notNull().default(""),
+    tokenExpiry: timestamp("token_expiry", { withTimezone: true }),
+    scope: text("scope").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("google_connections_user_idx").on(t.userId)],
+);
+
+export const projectGoogleSettings = pgTable(
+  "project_google_settings",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    bookingEnabled: boolean("booking_enabled").notNull().default(false),
+    notifyEnabled: boolean("notify_enabled").notNull().default(false),
+    notifyEmail: text("notify_email").notNull().default(""),
+    sheetId: text("sheet_id").notNull().default(""),
+    timezone: text("timezone").notNull().default("UTC"),
+    durationMinutes: integer("duration_minutes").notNull().default(30),
+    windowDays: integer("window_days").notNull().default(14),
+    workdayStartHour: integer("workday_start_hour").notNull().default(9),
+    workdayEndHour: integer("workday_end_hour").notNull().default(17),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("project_google_settings_project_idx").on(t.projectId)],
+);
+
+export const bookings = pgTable(
+  "bookings",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    leadId: integer("lead_id").references(() => leads.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    notes: text("notes").notNull().default(""),
+    startAt: timestamp("start_at", { withTimezone: true }).notNull(),
+    endAt: timestamp("end_at", { withTimezone: true }).notNull(),
+    timezone: text("timezone").notNull().default("UTC"),
+    googleEventId: text("google_event_id").notNull().default(""),
+    status: text("status").notNull().default("confirmed"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("bookings_project_idx").on(t.projectId),
+    index("bookings_start_idx").on(t.startAt),
+  ],
+);
