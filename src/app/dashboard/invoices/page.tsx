@@ -1,21 +1,36 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { invoices, orders } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "My invoices" };
 
-export default async function MyInvoicesPage() {
+export default async function MyInvoicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const session = await getSession();
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const where = eq(invoices.userId, session!.user.id);
+  const [countRow] = await db.select({ count: sql<string>`count(*)` }).from(invoices).where(where);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+
   const rows = await db
     .select({ invoice: invoices, orderNumber: orders.orderNumber })
     .from(invoices)
     .leftJoin(orders, eq(invoices.orderId, orders.id))
-    .where(eq(invoices.userId, session!.user.id))
-    .orderBy(desc(invoices.createdAt));
+    .where(where)
+    .orderBy(desc(invoices.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   return (
     <div>
@@ -27,7 +42,8 @@ export default async function MyInvoicesPage() {
           description="Invoices are issued once we confirm your order scope and price."
         />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -74,6 +90,8 @@ export default async function MyInvoicesPage() {
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager page={current} total={total} basePath="/dashboard/invoices" />
         </div>
       )}
     </div>

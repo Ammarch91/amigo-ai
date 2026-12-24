@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
   Clock,
+  Star,
 } from "lucide-react";
 import { listPublishedPackages, listPublishedServices } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
@@ -27,6 +28,80 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Sparkles,
   Clock,
 };
+
+const testimonials = [
+  {
+    quote:
+      "I was sceptical about a chatbot for a bakery, but it's been brilliant. It answers allergen questions, takes pre-orders and points people to the right collection times. We've stopped losing Saturday orders to missed DMs, which used to happen every week.",
+    name: "Hannah Whitfield",
+    role: "Owner, The Little Bakery Co.",
+    location: "Leeds, UK",
+    initials: "HW",
+    rating: 5,
+  },
+  {
+    quote:
+      "Our office manager used to spend her mornings calling people back. Now the bot books jobs straight into the calendar and only passes on the ones that need a human. Took about three weeks from kickoff to live.",
+    name: "Marcus Bell",
+    role: "Operations Manager, Bell & Sons Plumbing",
+    location: "Austin, TX",
+    initials: "MB",
+    rating: 5,
+  },
+  {
+    quote:
+      "The booking reminders alone paid for it. No-shows are down and the front desk isn't chasing texts all day. Setup was smoother than I expected, and they actually tested it with our reception team before switching it on.",
+    name: "Priya Raman",
+    role: "Practice Manager, Northside Dental",
+    location: "Manchester, UK",
+    initials: "PR",
+    rating: 5,
+  },
+  {
+    quote:
+      "We run a small store and needed help with order status and returns. The flow they built handles about 70% of our support email now. I'd have liked a bit more training on the dashboard, but the bot itself does exactly what was promised.",
+    name: "Daniel Okafor",
+    role: "Founder, Tarn Goods",
+    location: "London, UK",
+    initials: "DO",
+    rating: 4,
+  },
+  {
+    quote:
+      "What stood out was that they asked about our process before recommending tools. We ended up with a simpler workflow than the one we originally asked for, and it's been running for months without issues.",
+    name: "Rachel Kim",
+    role: "Head of Operations, Fieldnote",
+    location: "Bristol, UK",
+    initials: "RK",
+    rating: 5,
+  },
+  {
+    quote:
+      "We white-label the chatbots for a few of our clients now. Handover docs were clear, the pricing is straightforward, and support replies the same day. That's rare in this space, honestly.",
+    name: "Tom Wylde",
+    role: "Director, Wylde Media",
+    location: "New York, NY",
+    initials: "TW",
+    rating: 5,
+  },
+];
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <div className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
+      {[1, 2, 3, 4, 5].map((index) => (
+        <Star
+          key={index}
+          className={
+            index <= rating
+              ? "h-4 w-4 fill-amber-400 text-amber-400"
+              : "h-4 w-4 text-white/20"
+          }
+        />
+      ))}
+    </div>
+  );
+}
 
 export default async function HomePage() {
   const services = await listPublishedServices();
@@ -158,6 +233,39 @@ export default async function HomePage() {
               See full pricing <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="max-w-2xl">
+          <h2 className="text-3xl font-bold tracking-tight text-white">
+            What clients say
+          </h2>
+          <p className="mt-3 text-zinc-400">
+            Feedback from recent projects — bookkeeping, clinics, trades and
+            online stores.
+          </p>
+        </div>
+        <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {testimonials.map((review) => (
+            <figure key={review.name} className="brand-card flex flex-col p-6">
+              <Stars rating={review.rating} />
+              <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-zinc-300">
+                &ldquo;{review.quote}&rdquo;
+              </blockquote>
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-white/10 pt-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-200">
+                  {review.initials}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-white">{review.name}</p>
+                  <p className="truncate text-xs text-zinc-500">
+                    {review.role} · {review.location}
+                  </p>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 

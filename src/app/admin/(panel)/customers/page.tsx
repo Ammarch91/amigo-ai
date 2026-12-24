@@ -4,16 +4,30 @@ import { db } from "@/lib/db";
 import { customerProfiles, orders, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Customers — Admin" };
 
 export default async function AdminCustomersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const q = params.q?.trim() ?? "";
+
+  const page = parsePage(params.page);
+  const where = q
+    ? sql`lower(${users.name}) like ${`%${q.toLowerCase()}%`} or lower(${users.email}) like ${`%${q.toLowerCase()}%`} or lower(coalesce(${customerProfiles.businessName}, '')) like ${`%${q.toLowerCase()}%`}`
+    : sql`${users.role} = 'customer' or ${users.role} is null`;
+  const [countRow] = await db
+    .select({ count: sql<string>`count(*)` })
+    .from(users)
+    .leftJoin(customerProfiles, eq(customerProfiles.userId, users.id))
+    .where(where);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
 
   const rows = await db
     .select({
@@ -23,13 +37,10 @@ export default async function AdminCustomersPage({
     })
     .from(users)
     .leftJoin(customerProfiles, eq(customerProfiles.userId, users.id))
-    .where(
-      q
-        ? sql`lower(${users.name}) like ${`%${q.toLowerCase()}%`} or lower(${users.email}) like ${`%${q.toLowerCase()}%`} or lower(coalesce(${customerProfiles.businessName}, '')) like ${`%${q.toLowerCase()}%`}`
-        : sql`${users.role} = 'customer' or ${users.role} is null`,
-    )
+    .where(where)
     .orderBy(desc(users.createdAt))
-    .limit(200);
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   return (
     <div>
@@ -50,7 +61,8 @@ export default async function AdminCustomersPage({
       {rows.length === 0 ? (
         <EmptyState title="No customers found" description="Try another search term." />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[800px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -82,6 +94,8 @@ export default async function AdminCustomersPage({
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager page={current} total={total} basePath="/admin/customers" query={{ q }} />
         </div>
       )}
     </div>

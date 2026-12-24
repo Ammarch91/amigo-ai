@@ -6,6 +6,7 @@ import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PaymentActions } from "@/components/admin/payment-actions";
 import { RecordPaymentForm } from "@/components/admin/record-payment-form";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Payments — Admin" };
 
@@ -14,7 +15,7 @@ const STATUSES = ["pending", "awaiting_verification", "processing", "paid", "fai
 export default async function AdminPaymentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; orderId?: string }>;
+  searchParams: Promise<{ status?: string; orderId?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const status = params.status && STATUSES.includes(params.status) ? params.status : null;
@@ -23,6 +24,13 @@ export default async function AdminPaymentsPage({
   const conditions = [];
   if (status) conditions.push(eq(payments.status, status));
   if (orderFilter && Number.isFinite(orderFilter)) conditions.push(eq(payments.orderId, orderFilter));
+
+  const page = parsePage(params.page);
+  const where = conditions.length ? and(...conditions) : undefined;
+  const [countRow] = await db.select({ count: sql<string>`count(*)` }).from(payments).where(where);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
 
   const [rows, orderOptions, invoiceOptions] = await Promise.all([
     db
@@ -37,9 +45,10 @@ export default async function AdminPaymentsPage({
       .leftJoin(orders, eq(payments.orderId, orders.id))
       .leftJoin(invoices, eq(payments.invoiceId, invoices.id))
       .leftJoin(users, eq(payments.userId, users.id))
-      .where(conditions.length ? and(...conditions) : undefined)
+      .where(where)
       .orderBy(desc(payments.createdAt))
-      .limit(300),
+      .limit(PAGE_SIZE)
+      .offset((current - 1) * PAGE_SIZE),
     db
       .select({ id: orders.id, orderNumber: orders.orderNumber, customerName: orders.customerName })
       .from(orders)
@@ -124,7 +133,8 @@ export default async function AdminPaymentsPage({
           description="Issue an invoice on an order to create the first payment request."
         />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[1200px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -189,6 +199,13 @@ export default async function AdminPaymentsPage({
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager
+            page={current}
+            total={total}
+            basePath="/admin/payments"
+            query={{ status: status ?? "", orderId: orderFilter ? String(orderFilter) : "" }}
+          />
         </div>
       )}
     </div>

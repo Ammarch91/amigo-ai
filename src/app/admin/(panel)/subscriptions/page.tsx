@@ -1,13 +1,25 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { subscriptions, pricingPackages, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { SubscriptionActions } from "@/components/admin/subscription-actions";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Subscriptions — Admin" };
 
-export default async function AdminSubscriptionsPage() {
+export default async function AdminSubscriptionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const [countRow] = await db.select({ count: sql<string>`count(*)` }).from(subscriptions);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+
   const rows = await db
     .select({
       sub: subscriptions,
@@ -18,7 +30,9 @@ export default async function AdminSubscriptionsPage() {
     .from(subscriptions)
     .leftJoin(users, eq(subscriptions.userId, users.id))
     .leftJoin(pricingPackages, eq(subscriptions.packageId, pricingPackages.id))
-    .orderBy(desc(subscriptions.createdAt));
+    .orderBy(desc(subscriptions.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   return (
     <div>
@@ -39,7 +53,8 @@ export default async function AdminSubscriptionsPage() {
           description="Create a recurring schedule from a paid recurring order to start tracking billing."
         />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -75,6 +90,8 @@ export default async function AdminSubscriptionsPage() {
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager page={current} total={total} basePath="/admin/subscriptions" />
         </div>
       )}
     </div>

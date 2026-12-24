@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { orders, services, pricingPackages, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Orders — Admin" };
 
@@ -22,7 +23,7 @@ const STATUSES = [
 export default async function AdminOrdersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const status = params.status && STATUSES.includes(params.status) ? params.status : null;
@@ -37,6 +38,16 @@ export default async function AdminOrdersPage({
     );
   }
 
+  const page = parsePage(params.page);
+  const where = conditions.length ? and(...conditions) : undefined;
+  const [countRow] = await db
+    .select({ count: sql<string>`count(*)` })
+    .from(orders)
+    .where(where);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+
   const rows = await db
     .select({
       order: orders,
@@ -48,9 +59,10 @@ export default async function AdminOrdersPage({
     .leftJoin(services, eq(orders.serviceId, services.id))
     .leftJoin(pricingPackages, eq(orders.packageId, pricingPackages.id))
     .leftJoin(users, eq(orders.userId, users.id))
-    .where(conditions.length ? and(...conditions) : undefined)
+    .where(where)
     .orderBy(desc(orders.createdAt))
-    .limit(200);
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   return (
     <div>
@@ -84,7 +96,8 @@ export default async function AdminOrdersPage({
       {rows.length === 0 ? (
         <EmptyState title="No orders found" description="Try a different search or status filter." />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -122,6 +135,8 @@ export default async function AdminOrdersPage({
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager page={current} total={total} basePath="/admin/orders" query={{ status: status ?? "", q }} />
         </div>
       )}
     </div>

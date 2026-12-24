@@ -1,21 +1,35 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { projects, services, user as users, orders } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
 import { ProjectForm } from "@/components/admin/project-form";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Projects — Admin" };
 
-export default async function AdminProjectsPage() {
+export default async function AdminProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const [countRow] = await db.select({ count: sql<string>`count(*)` }).from(projects);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+
   const [rows, customers, serviceRows, orderRows] = await Promise.all([
     db
       .select({ project: projects, customerName: users.name, customerEmail: users.email, serviceTitle: services.title })
       .from(projects)
       .leftJoin(users, eq(projects.customerId, users.id))
       .leftJoin(services, eq(projects.serviceId, services.id))
-      .orderBy(desc(projects.createdAt)),
+      .orderBy(desc(projects.createdAt))
+      .limit(PAGE_SIZE)
+      .offset((current - 1) * PAGE_SIZE),
     db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
     db.select().from(services).orderBy(services.sortOrder),
     db
@@ -41,7 +55,8 @@ export default async function AdminProjectsPage() {
       {rows.length === 0 ? (
         <EmptyState title="No projects yet" description="Create a project from a paid order or directly here." />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -73,6 +88,8 @@ export default async function AdminProjectsPage() {
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager page={current} total={total} basePath="/admin/projects" />
         </div>
       )}
     </div>

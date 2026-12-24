@@ -1,14 +1,26 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { invoices, orders, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { InvoiceCreateForm } from "@/components/admin/invoice-create-form";
+import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Invoices — Admin" };
 
-export default async function AdminInvoicesPage() {
+export default async function AdminInvoicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const [countRow] = await db.select({ count: sql<string>`count(*)` }).from(invoices);
+  const total = Number(countRow?.count ?? 0);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+
   const [rows, customers, orderOptions] = await Promise.all([
     db
       .select({
@@ -20,7 +32,9 @@ export default async function AdminInvoicesPage() {
       .from(invoices)
       .leftJoin(orders, eq(invoices.orderId, orders.id))
       .leftJoin(users, eq(invoices.userId, users.id))
-      .orderBy(desc(invoices.createdAt)),
+      .orderBy(desc(invoices.createdAt))
+      .limit(PAGE_SIZE)
+      .offset((current - 1) * PAGE_SIZE),
     db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
     db.select({ id: orders.id, orderNumber: orders.orderNumber, customerName: orders.customerName }).from(orders).orderBy(desc(orders.createdAt)).limit(100),
   ]);
@@ -41,7 +55,8 @@ export default async function AdminInvoicesPage() {
       {rows.length === 0 ? (
         <EmptyState title="No invoices yet" description="Create an invoice or issue one from an order." />
       ) : (
-        <div className="brand-card overflow-x-auto">
+        <div className="brand-card">
+          <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
@@ -81,6 +96,8 @@ export default async function AdminInvoicesPage() {
               ))}
             </tbody>
           </table>
+          </div>
+          <Pager page={current} total={total} basePath="/admin/invoices" />
         </div>
       )}
     </div>
