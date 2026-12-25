@@ -13,7 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const nav = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/dashboard/plan", label: "My plan", icon: BadgeCheck },
+    { href: "/dashboard/plan", label: plan.hasAccess ? "My plan" : "Upgrade", icon: BadgeCheck },
     { href: "/dashboard/orders", label: "My orders", icon: FileText },
     { href: "/dashboard/projects", label: "My projects", icon: FolderKanban },
     { href: "/dashboard/templates", label: "Templates", icon: Sparkles },
