@@ -50,6 +50,13 @@
       "when": 1798178706902,
       "tag": "0006_fancy_hairball",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798179525237,
+      "tag": "0007_peaceful_hawkeye",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { fail, guardRateLimit, ok } from "@/lib/api";
 import { serializeAgent } from "@/lib/agents";
 import { buildAgentSystemPrompt } from "@/lib/agent-prompt";
 import { AiConfigError, AiProviderError, chatCompletion } from "@/lib/ai";
+import { recordChatExchange } from "@/lib/conversations";
 
 const schema = z.object({
   messages: z
@@ -17,6 +18,7 @@ const schema = z.object({
     )
     .min(1)
     .max(30),
+  sessionId: z.string().trim().max(80).optional(),
 });
 
 async function projectIdFrom(context: { params: Promise<{ projectId: string }> }) {
@@ -57,6 +59,19 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
       { role: "system", content: buildAgentSystemPrompt(agent) },
       ...messages.map((message) => ({ role: message.role, content: message.content })),
     ]);
+
+    try {
+      await recordChatExchange({
+        projectId,
+        agentId: agent.id,
+        greeting: agent.greeting,
+        sessionId: parsed.data.sessionId ?? null,
+        history: messages,
+        reply: result.content,
+      });
+    } catch (persistError) {
+      console.error("[public-agent-chat] could not save conversation", persistError);
+    }
 
     return ok({ reply: result.content });
   } catch (err) {

@@ -30,6 +30,13 @@ const brandGradient = {
     "linear-gradient(120deg, var(--brand-from, #7c3aed), var(--brand-to, #d946ef))",
 } as const;
 
+function newSessionId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
 const brandTint = {
   backgroundColor: "color-mix(in srgb, var(--brand-from, #7c3aed) 16%, transparent)",
   color: "var(--brand-from, #a78bfa)",
@@ -62,6 +69,14 @@ export function PublicAgentChat({
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const sessionIdRef = useRef<string | null>(null);
+
+  function getSessionId() {
+    if (!sessionIdRef.current) {
+      sessionIdRef.current = newSessionId();
+    }
+    return sessionIdRef.current;
+  }
 
   const greeting = agent.greeting.trim() || `Hi! I'm ${agent.name || "your assistant"}. How can I help?`;
   const starters = agent.conversationQuestions.map((q) => q.trim()).filter(Boolean).slice(0, 4);
@@ -87,7 +102,7 @@ export function PublicAgentChat({
       const res = await fetch(`/api/public/agents/${projectId}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: history, sessionId: getSessionId() }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "The assistant could not reply.");
@@ -107,6 +122,7 @@ export function PublicAgentChat({
     setMessages([]);
     setInput("");
     setChatError(null);
+    sessionIdRef.current = null;
   }
 
   async function submitLead(e: React.FormEvent) {
@@ -140,6 +156,7 @@ export function PublicAgentChat({
           phone: leadPhone.trim(),
           message: leadMessage.trim(),
           transcript,
+          sessionId: getSessionId(),
         }),
       });
       const json = await res.json();

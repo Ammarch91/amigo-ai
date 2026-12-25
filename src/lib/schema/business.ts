@@ -602,3 +602,43 @@ export const workspaceSettings = pgTable(
     index("workspace_settings_domain_idx").on(t.customDomain),
   ],
 );
+
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    agentId: integer("agent_id").references(() => agents.id, { onDelete: "set null" }),
+    sessionId: text("session_id").notNull(),
+    visitorName: text("visitor_name").notNull().default(""),
+    visitorEmail: text("visitor_email").notNull().default(""),
+    leadId: integer("lead_id").references(() => leads.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("open"),
+    greetingStored: boolean("greeting_stored").notNull().default(false),
+    messageCount: integer("message_count").notNull().default(0),
+    lastMessagePreview: text("last_message_preview").notNull().default(""),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("conversations_session_idx").on(t.projectId, t.sessionId),
+    index("conversations_project_idx").on(t.projectId),
+    index("conversations_last_idx").on(t.lastMessageAt),
+  ],
+);
+
+export const conversationMessages = pgTable(
+  "conversation_messages",
+  {
+    id: serial("id").primaryKey(),
+    conversationId: integer("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    content: text("content").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("conversation_messages_conversation_idx").on(t.conversationId)],
+);

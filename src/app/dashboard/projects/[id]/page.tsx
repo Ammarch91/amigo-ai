@@ -4,10 +4,12 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { projectMilestones, projects, services } from "@/lib/schema";
 import { getSession } from "@/lib/session";
-import { PageHeader, StatusBadge } from "@/components/ui-blocks";
+import { PageHeader, StatCard, StatusBadge } from "@/components/ui-blocks";
 import { AgentWorkspace } from "@/components/agent-workspace";
 import { getAgentByProject, serializeAgent } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
+import { getProjectAnalytics } from "@/lib/conversations";
+import { AnalyticsBars } from "@/components/analytics-bars";
 
 export const metadata = { title: "Project details" };
 
@@ -34,13 +36,14 @@ export default async function DashboardProjectPage({
   if (!row) notFound();
   const { project } = row;
 
-  const [milestones, agentRow] = await Promise.all([
+  const [milestones, agentRow, analytics] = await Promise.all([
     db
       .select()
       .from(projectMilestones)
       .where(eq(projectMilestones.projectId, project.id))
       .orderBy(asc(projectMilestones.sortOrder)),
     getAgentByProject(project.id),
+    getProjectAnalytics(project.id),
   ]);
   const agent = agentRow ? serializeAgent(agentRow) : null;
 
@@ -103,6 +106,37 @@ export default async function DashboardProjectPage({
           </div>
         )}
       </div>
+
+      <section className="mt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+            Assistant activity
+          </h2>
+          <Link
+            href={`/dashboard/conversations?project=${project.id}`}
+            className="text-xs text-violet-300 hover:text-violet-200"
+          >
+            View conversations →
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            label="Conversations"
+            value={String(analytics.conversations)}
+            hint={`${analytics.messages} messages`}
+          />
+          <StatCard label="Leads captured" value={String(analytics.leads)} />
+          <StatCard
+            label="Conversion"
+            value={`${analytics.conversionRate}%`}
+            hint={`${analytics.converted} of ${analytics.conversations} chats`}
+          />
+          <StatCard label="Bookings" value={String(analytics.bookings)} hint="Confirmed calls" />
+        </div>
+        <div className="mt-4">
+          <AnalyticsBars daily={analytics.daily} />
+        </div>
+      </section>
 
       <div className="mt-6">
         <AgentWorkspace

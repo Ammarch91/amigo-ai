@@ -8,6 +8,7 @@ import { notify, notifyAdmins } from "@/lib/notifications";
 import { audit } from "@/lib/audit";
 import { dispatchProjectWebhooks } from "@/lib/webhooks";
 import { dispatchGoogleLeadNotifications } from "@/lib/google";
+import { linkConversationToLead } from "@/lib/conversations";
 import { appUrl } from "@/lib/app-url";
 
 const schema = z.object({
@@ -29,6 +30,7 @@ const schema = z.object({
     )
     .max(30)
     .default([]),
+  sessionId: z.string().trim().max(80).optional(),
 });
 
 async function projectIdFrom(context: { params: Promise<{ projectId: string }> }) {
@@ -79,6 +81,18 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
       .returning();
 
     if (!lead) return fail("Could not save your details. Please try again.", 500);
+
+    try {
+      await linkConversationToLead({
+        projectId,
+        sessionId: input.sessionId ?? null,
+        leadId: lead.id,
+        name: lead.name,
+        email: lead.email,
+      });
+    } catch (linkError) {
+      console.error("[public-agent-leads] could not link conversation", linkError);
+    }
 
     await Promise.all([
       notifyAdmins({
