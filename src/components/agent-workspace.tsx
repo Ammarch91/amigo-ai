@@ -91,6 +91,7 @@ export function AgentWorkspace({
       >
         <AgentBuilder
           apiBase={apiBase}
+          projectId={projectId}
           initialAgent={initialAgent}
           defaultBusinessName={defaultBusinessName}
           statusOverride={agentStatus}

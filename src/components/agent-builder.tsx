@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -56,12 +57,14 @@ function agentInputFrom(agent: AgentData | null, defaultBusinessName = ""): Agen
 
 export function AgentBuilder({
   apiBase,
+  projectId,
   initialAgent,
   defaultBusinessName = "",
   statusOverride,
   onSaved,
 }: {
   apiBase: string;
+  projectId?: number;
   initialAgent: AgentData | null;
   defaultBusinessName?: string;
   statusOverride?: string | null;
@@ -275,9 +278,19 @@ export function AgentBuilder({
       </div>
 
       <div className="brand-card p-5 sm:p-6">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-violet-300" />
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Start from a template</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-violet-300" />
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Start from a template</h3>
+          </div>
+          {projectId && !apiBase.startsWith("/api/admin") ? (
+            <Link
+              href={`/dashboard/templates?project=${projectId}`}
+              className="text-xs text-violet-300 transition hover:text-violet-200"
+            >
+              Browse all templates →
+            </Link>
+          ) : null}
         </div>
         <p className="mt-1.5 text-sm text-zinc-500">Load a proven starting point, then tailor it to your business.</p>
         <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
