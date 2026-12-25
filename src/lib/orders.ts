@@ -23,6 +23,7 @@ export type CreateOrderInput = {
   serviceId: number | null;
   packageId: number | null;
   paymentType: "one_time" | "recurring" | "custom_quote";
+  billingCycle?: "monthly" | "yearly";
   requirements: string;
   notes?: string | null;
 };
@@ -47,17 +48,30 @@ export async function createOrder(input: CreateOrderInput) {
   }
 
   const paymentType = input.paymentType;
-  const setupAmountCents =
-    paymentType === "recurring" && pkg ? pkg.setupPriceCents : pkg?.setupPriceCents ?? 0;
-  const recurringAmountCents = paymentType === "recurring" && pkg ? pkg.priceCents : 0;
-  const oneTimeAmountCents = paymentType === "one_time" && pkg ? pkg.priceCents : 0;
+  const cycle = input.billingCycle === "yearly" ? "yearly" : "monthly";
 
-  // For one-time orders the total sits in setupAmountCents so the summary math
-  // is identical across billing types.
+  const monthlyCents = pkg
+    ? pkg.monthlyPriceCents > 0
+      ? pkg.monthlyPriceCents
+      : pkg.priceCents
+    : 0;
+  const yearlyCents = pkg
+    ? pkg.yearlyPriceCents > 0
+      ? pkg.yearlyPriceCents
+      : monthlyCents * 12
+    : 0;
+  const periodCents = paymentType === "recurring" ? (cycle === "yearly" ? yearlyCents : monthlyCents) : 0;
+
+  // First payment covers any setup fee plus the first billing period. For
+  // one-time orders it is simply the package price. The interval is always
+  // tracked so recurring invoices can roll over correctly.
   const chargedNowCents =
-    paymentType === "one_time"
-      ? oneTimeAmountCents + (pkg?.setupPriceCents ?? 0) - (pkg?.setupPriceCents ?? 0)
-      : setupAmountCents;
+    paymentType === "recurring"
+      ? (pkg?.setupPriceCents ?? 0) + periodCents
+      : paymentType === "one_time"
+        ? (pkg?.priceCents ?? 0) + (pkg?.setupPriceCents ?? 0)
+        : 0;
+  const recurringAmountCents = periodCents;
 
   const number = makeOrderNumber(settings.orderPrefix || "BF");
 
@@ -76,7 +90,7 @@ export async function createOrder(input: CreateOrderInput) {
       paymentType,
       setupAmountCents: chargedNowCents,
       recurringAmountCents,
-      billingInterval: paymentType === "recurring" ? pkg?.billingInterval ?? "month" : null,
+      billingInterval: paymentType === "recurring" ? (cycle === "yearly" ? "year" : "month") : null,
       currency: pkg?.currency ?? settings.defaultCurrency,
       requirements: input.requirements,
       notes: input.notes ?? "",

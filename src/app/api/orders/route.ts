@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { eq } from "drizzle-orm";
-import { user as users, customerProfiles } from "@/lib/schema";
+import { and, eq, isNull } from "drizzle-orm";
+import { user as users, customerProfiles, pricingPackages } from "@/lib/schema";
 import { fail, guardRateLimit, handleError, ok } from "@/lib/api";
 import { createOrder } from "@/lib/orders";
 import { getSession } from "@/lib/session";
@@ -15,6 +15,7 @@ const schema = z.object({
   serviceId: z.number().int().positive().nullable().optional(),
   packageId: z.number().int().positive().nullable().optional(),
   paymentType: z.enum(["one_time", "recurring", "custom_quote"]),
+  billingCycle: z.enum(["monthly", "yearly"]).optional(),
   requirements: z.string().trim().min(10).max(8000),
   notes: z.string().trim().max(4000).optional().or(z.literal("")),
 });
@@ -34,6 +35,26 @@ export async function POST(req: Request) {
       });
     }
     const data = parsed.data;
+
+    if (data.paymentType !== "custom_quote") {
+      if (!data.packageId) {
+        return fail("Choose a plan to continue.", 422, {
+          issues: [{ path: "packageId", message: "Choose a plan to continue." }],
+        });
+      }
+      const plan = await db
+        .select({ id: pricingPackages.id })
+        .from(pricingPackages)
+        .where(
+          and(
+            eq(pricingPackages.id, data.packageId),
+            eq(pricingPackages.isPublished, true),
+            isNull(pricingPackages.serviceId),
+          ),
+        )
+        .limit(1);
+      if (!plan[0]) return fail("Selected plan is not available.", 422);
+    }
 
     const session = await getSession();
     let userId = session?.user?.id ?? null;
@@ -57,6 +78,7 @@ export async function POST(req: Request) {
       serviceId: data.serviceId ?? null,
       packageId: data.packageId ?? null,
       paymentType: data.paymentType,
+      billingCycle: data.billingCycle ?? "monthly",
       requirements: data.requirements,
       notes: data.notes || "",
     });

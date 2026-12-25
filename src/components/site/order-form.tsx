@@ -1,9 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { formatMoney } from "@/lib/format";
+import {
+  planPriceCents,
+  planSavingsPercent,
+  type BillingCycle,
+  type PublicPricingPlan,
+} from "@/lib/pricing";
+import { BillingToggle } from "./billing-toggle";
 
 type Service = {
   id: number;
@@ -12,52 +21,25 @@ type Service = {
   shortDescription: string;
 };
 
-type Package = {
-  id: number;
-  name: string;
-  slug: string;
-  tagline: string;
-  billingType: string;
-  setupPriceCents: number;
-  priceCents: number;
-  billingInterval: string | null;
-  currency: string;
-  features: string[];
-  limitations: string[];
-  serviceId: number | null;
-  serviceTitle?: string | null;
-};
-
-function money(cents: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100);
-}
-
 export function OrderForm({
   services,
-  packages,
+  plans,
   defaultServiceId,
-  defaultPackageId,
-  defaultPaymentType,
+  defaultPlanId,
+  defaultBilling,
 }: {
   services: Service[];
-  packages: Package[];
+  plans: PublicPricingPlan[];
   defaultServiceId?: number | null;
-  defaultPackageId?: number | null;
-  defaultPaymentType?: "one_time" | "recurring" | "custom_quote";
+  defaultPlanId?: number | null;
+  defaultBilling?: BillingCycle;
 }) {
   const router = useRouter();
-  const params = useSearchParams();
 
   const [step, setStep] = useState(1);
   const [serviceId, setServiceId] = useState<number | null>(defaultServiceId ?? null);
-  const [packageId, setPackageId] = useState<number | null>(defaultPackageId ?? null);
-  const [paymentType, setPaymentType] = useState<"one_time" | "recurring" | "custom_quote">(
-    defaultPaymentType ?? "one_time",
-  );
+  const [planId, setPlanId] = useState<number | null>(defaultPlanId ?? null);
+  const [billing, setBilling] = useState<BillingCycle>(defaultBilling ?? "monthly");
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -75,22 +57,18 @@ export function OrderForm({
     () => services.find((s) => s.id === serviceId) ?? null,
     [services, serviceId],
   );
-  const selectedPackage = useMemo(
-    () => packages.find((p) => p.id === packageId) ?? null,
-    [packages, packageId],
+  const selectedPlan = useMemo(
+    () => plans.find((p) => p.id === planId) ?? null,
+    [plans, planId],
   );
 
-  const currency = selectedPackage?.currency ?? "USD";
-  const dueNow =
-    paymentType === "recurring"
-      ? selectedPackage?.setupPriceCents ?? 0
-      : paymentType === "one_time"
-        ? (selectedPackage?.priceCents ?? 0) + (selectedPackage?.setupPriceCents ?? 0)
-        : 0;
-  const recurring = paymentType === "recurring" ? selectedPackage?.priceCents ?? 0 : 0;
-  const availablePackages = packages.filter(
-    (p) => p.serviceId === null || p.serviceId === serviceId,
-  );
+  const maxSavings = Math.max(0, ...plans.map(planSavingsPercent));
+  const currency = selectedPlan?.currency ?? "USD";
+  const setupCents = selectedPlan?.setupPriceCents ?? 0;
+  const periodCents = selectedPlan ? planPriceCents(selectedPlan, billing) : 0;
+  const dueNow = periodCents + setupCents;
+  const recurring = periodCents;
+  const periodLabel = billing === "yearly" ? "year" : "month";
 
   function set(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -102,23 +80,14 @@ export function OrderForm({
     });
   }
 
-  function validateStepOne() {
+  function validatePlanStep() {
     const next: Record<string, string> = {};
-    if (!serviceId) next.serviceId = "Choose the service you need.";
+    if (!planId) next.planId = "Choose a plan to continue.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
-  function validatePackageStep() {
-    const next: Record<string, string> = {};
-    if (paymentType !== "custom_quote" && !packageId) {
-      next.packageId = "Choose a package, or request a custom quotation.";
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  }
-
-  function validateStepTwo() {
+  function validateDetailsStep() {
     const next: Record<string, string> = {};
     if (form.customerName.trim().length < 2) next.customerName = "Enter your full name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
@@ -130,7 +99,7 @@ export function OrderForm({
   }
 
   async function submit() {
-    if (!validateStepTwo()) return;
+    if (!validateDetailsStep()) return;
     setSubmitting(true);
     try {
       const res = await fetch("/api/orders", {
@@ -139,8 +108,9 @@ export function OrderForm({
         body: JSON.stringify({
           ...form,
           serviceId,
-          packageId: paymentType === "custom_quote" ? null : packageId,
-          paymentType,
+          packageId: planId,
+          paymentType: "recurring",
+          billingCycle: billing,
         }),
       });
       const json = await res.json();
@@ -165,7 +135,7 @@ export function OrderForm({
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <div className="brand-card p-6 sm:p-8">
         <ol className="mb-8 flex items-center gap-3 text-sm">
-          {["Service", "Package", "Details"].map((label, index) => {
+          {["Plan", "Focus", "Details"].map((label, index) => {
             const n = index + 1;
             return (
               <li key={label} className="flex items-center gap-3">
@@ -187,16 +157,120 @@ export function OrderForm({
 
         {step === 1 && (
           <div>
-            <h2 className="text-xl font-semibold text-white">Which service do you need?</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold text-white">Choose your plan</h2>
+              <BillingToggle value={billing} onChange={setBilling} maxSavings={maxSavings} />
+            </div>
+
+            {plans.length === 0 ? (
+              <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
+                Plans are being updated. In the meantime,{" "}
+                <Link
+                  href="/request-quote"
+                  className="font-medium text-violet-300 underline underline-offset-2"
+                >
+                  request a custom quote
+                </Link>{" "}
+                and we will price it for you.
+              </p>
+            ) : (
+              <>
+                <div className="mt-5 grid gap-3 lg:grid-cols-3">
+                  {plans.map((plan) => {
+                    const selected = planId === plan.id;
+                    const price = planPriceCents(plan, billing);
+                    return (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        onClick={() => {
+                          setPlanId(plan.id);
+                          setErrors({});
+                        }}
+                        className={`flex flex-col rounded-xl border p-4 text-left transition ${
+                          selected
+                            ? "border-violet-500 bg-violet-500/10"
+                            : "border-white/10 hover:border-white/25"
+                        }`}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-medium text-white">{plan.name}</span>
+                          {plan.isFeatured && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-violet-200">
+                              <Sparkles className="h-3 w-3" aria-hidden="true" /> Popular
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-2 flex items-baseline gap-1">
+                          <span className="text-2xl font-bold text-white">
+                            {formatMoney(price, plan.currency)}
+                          </span>
+                          <span className="text-xs text-zinc-400">/{periodLabel}</span>
+                        </span>
+                        <span className="mt-1 text-xs leading-relaxed text-zinc-400">
+                          {plan.description}
+                        </span>
+                        {plan.features.length > 0 && (
+                          <span className="mt-3 block space-y-1.5 text-xs text-zinc-300">
+                            {plan.features.slice(0, 4).map((feature) => (
+                              <span key={feature} className="flex items-start gap-2">
+                                <Check
+                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-400"
+                                  aria-hidden="true"
+                                />
+                                <span>{feature}</span>
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+                  Billed {billing === "yearly" ? "annually" : "monthly"}. Plans are invoiced
+                  manually via Payoneer — nothing is charged automatically. Need something
+                  custom?{" "}
+                  <Link
+                    href="/request-quote"
+                    className="font-medium text-violet-300 underline underline-offset-2"
+                  >
+                    Request a quote
+                  </Link>
+                  .
+                </p>
+                {errors.planId && <p className="mt-3 text-sm text-red-400">{errors.planId}</p>}
+              </>
+            )}
+          </div>
+        )}
+
+        {step === 2 && (
+          <div>
+            <h2 className="text-xl font-semibold text-white">Where should we focus?</h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Pick the main area you want to automate, or let our team recommend the best fit.
+            </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setServiceId(null)}
+                className={`rounded-xl border p-4 text-left transition ${
+                  serviceId === null
+                    ? "border-violet-500 bg-violet-500/10"
+                    : "border-white/10 hover:border-white/25"
+                }`}
+              >
+                <span className="block text-sm font-medium text-white">Not sure yet</span>
+                <span className="mt-1 block text-xs leading-relaxed text-zinc-400">
+                  We will review your requirements and suggest the best starting point.
+                </span>
+              </button>
               {services.map((service) => (
                 <button
                   key={service.id}
                   type="button"
-                  onClick={() => {
-                    setServiceId(service.id);
-                    setPackageId(null);
-                  }}
+                  onClick={() => setServiceId(service.id)}
                   className={`rounded-xl border p-4 text-left transition ${
                     serviceId === service.id
                       ? "border-violet-500 bg-violet-500/10"
@@ -210,103 +284,6 @@ export function OrderForm({
                 </button>
               ))}
             </div>
-            {errors.serviceId && (
-              <p className="mt-3 text-sm text-red-400">{errors.serviceId}</p>
-            )}
-          </div>
-        )}
-
-        {step === 2 && (
-          <div>
-            <h2 className="text-xl font-semibold text-white">Choose how you want to pay</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              {(
-                [
-                  { value: "one_time", label: "One-time", hint: "Pay once for the build" },
-                  { value: "recurring", label: "Monthly", hint: "Setup + monthly plan" },
-                  { value: "custom_quote", label: "Custom quote", hint: "We price it for you" },
-                ] as const
-              ).map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => {
-                    setPaymentType(option.value);
-                    if (option.value === "custom_quote") setPackageId(null);
-                  }}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    paymentType === option.value
-                      ? "border-violet-500 bg-violet-500/10"
-                      : "border-white/10 hover:border-white/25"
-                  }`}
-                >
-                  <span className="block text-sm font-medium text-white">{option.label}</span>
-                  <span className="mt-1 block text-xs text-zinc-400">{option.hint}</span>
-                </button>
-              ))}
-            </div>
-
-            {paymentType !== "custom_quote" && (
-              <div className="mt-7">
-                <h3 className="text-sm font-medium text-zinc-300">Available packages</h3>
-                <div className="mt-3 space-y-3">
-                  {availablePackages.map((pkg) => (
-                      <button
-                        key={pkg.id}
-                        type="button"
-                        onClick={() => setPackageId(pkg.id)}
-                        className={`w-full rounded-xl border p-4 text-left transition ${
-                          packageId === pkg.id
-                            ? "border-violet-500 bg-violet-500/10"
-                            : "border-white/10 hover:border-white/25"
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-medium text-white">{pkg.name}</span>
-                          <span className="text-sm text-violet-300">
-                            {pkg.billingType === "recurring"
-                              ? `${money(pkg.priceCents, pkg.currency)} /${pkg.billingInterval ?? "month"}`
-                              : `${money(pkg.priceCents, pkg.currency)} one-time`}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-zinc-400">{pkg.tagline}</p>
-                        {pkg.setupPriceCents > 0 && (
-                          <p className="mt-1 text-xs text-zinc-500">
-                            Includes {money(pkg.setupPriceCents, pkg.currency)} setup
-                          </p>
-                        )}
-                      </button>
-                    ))}
-                </div>
-                {availablePackages.length === 0 && (
-                  <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
-                    No fixed packages are listed for this service yet. Choose{" "}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPaymentType("custom_quote");
-                        setPackageId(null);
-                        setErrors({});
-                      }}
-                      className="font-medium text-violet-300 underline underline-offset-2"
-                    >
-                      Custom quote
-                    </button>{" "}
-                    and we will price it for you.
-                  </p>
-                )}
-                {errors.packageId && (
-                  <p className="mt-3 text-sm text-red-400">{errors.packageId}</p>
-                )}
-              </div>
-            )}
-
-            {paymentType === "custom_quote" && (
-              <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
-                We will review your requirements and reply with a fixed price,
-                timeline and payment request. No payment is taken now.
-              </p>
-            )}
           </div>
         )}
 
@@ -401,12 +378,13 @@ export function OrderForm({
             <button
               type="button"
               onClick={() => {
-                if (step === 1 ? validateStepOne() : validatePackageStep()) {
+                if (step === 1 ? validatePlanStep() : true) {
                   setErrors({});
                   setStep((s) => s + 1);
                 }
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+              disabled={plans.length === 0 && step === 1}
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
             >
               Continue <ArrowRight className="h-4 w-4" />
             </button>
@@ -414,7 +392,7 @@ export function OrderForm({
             <button
               type="button"
               onClick={submit}
-              disabled={submitting}
+              disabled={submitting || !selectedPlan}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
             >
               {submitting ? (
@@ -435,39 +413,44 @@ export function OrderForm({
         </h2>
         <dl className="mt-5 space-y-3 text-sm">
           <div className="flex justify-between gap-4">
-            <dt className="text-zinc-400">Service</dt>
-            <dd className="text-right text-white">{selectedService?.title ?? "—"}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-zinc-400">Package</dt>
+            <dt className="text-zinc-400">Plan</dt>
             <dd className="text-right text-white">
-              {paymentType === "custom_quote" ? "Custom quotation" : selectedPackage?.name ?? "Not selected yet"}
+              {selectedPlan?.name ?? "Not selected yet"}
             </dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-zinc-400">Billing</dt>
             <dd className="text-right text-white">
-              {paymentType === "recurring"
-                ? `Recurring (${selectedPackage?.billingInterval ?? "monthly"})`
-                : paymentType === "one_time"
-                  ? "One-time"
-                  : "To be quoted"}
+              {billing === "yearly" ? "Yearly (manually invoiced)" : "Monthly (manually invoiced)"}
             </dd>
           </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-zinc-400">Focus</dt>
+            <dd className="text-right text-white">
+              {selectedService?.title ?? "Not sure yet"}
+            </dd>
+          </div>
+          {setupCents > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-zinc-400">One-time setup</dt>
+              <dd className="text-right text-white">{formatMoney(setupCents, currency)}</dd>
+            </div>
+          )}
           <div className="flex justify-between gap-4 border-t border-white/10 pt-3">
             <dt className="text-zinc-400">Due after approval</dt>
-            <dd className="text-right text-white">{money(dueNow, currency)}</dd>
+            <dd className="text-right text-white">{formatMoney(dueNow, currency)}</dd>
           </div>
           {recurring > 0 && (
             <div className="flex justify-between gap-4">
-              <dt className="text-zinc-400">Then per month</dt>
-              <dd className="text-right text-white">{money(recurring, currency)}</dd>
+              <dt className="text-zinc-400">Then per {periodLabel}</dt>
+              <dd className="text-right text-white">{formatMoney(recurring, currency)}</dd>
             </div>
           )}
         </dl>
         <p className="mt-5 rounded-lg border border-white/10 bg-white/[0.02] p-3 text-xs leading-relaxed text-zinc-500">
           Payment is requested by our team after the scope is confirmed. You will
-          receive a Payoneer payment reference and instructions.
+          receive a Payoneer payment reference and instructions. Plans are invoiced
+          manually — nothing is charged automatically.
         </p>
       </aside>
     </div>

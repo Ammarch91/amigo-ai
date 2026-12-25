@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Check, Minus } from "lucide-react";
-import { getPackagesForService, getServiceBySlug } from "@/lib/catalog";
-import { formatMoney } from "@/lib/format";
+import { ArrowRight } from "lucide-react";
+import { getServiceBySlug } from "@/lib/catalog";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,8 +16,6 @@ export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
   const service = await getServiceBySlug(slug);
   if (!service || !service.isPublished) notFound();
-
-  const packages = await getPackagesForService(service.id);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -41,66 +38,21 @@ export default async function ServiceDetailPage({ params }: Props) {
         </div>
       )}
 
-      {packages.length > 0 && (
-        <section className="mt-14">
-          <h2 className="text-2xl font-bold tracking-tight text-white">Pricing</h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {packages.map((pkg) => (
-              <div
-                key={pkg.id}
-                className={`brand-card p-6 ${pkg.isFeatured ? "border-violet-500/50" : ""}`}
-              >
-                <h3 className="text-lg font-semibold text-white">{pkg.name}</h3>
-                <p className="mt-1 text-sm text-zinc-400">{pkg.tagline}</p>
-                <div className="mt-5 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-white">
-                    {formatMoney(pkg.priceCents, pkg.currency)}
-                  </span>
-                  <span className="text-sm text-zinc-400">
-                    {pkg.billingType === "recurring"
-                      ? `/${pkg.billingInterval ?? "month"}`
-                      : "one-time"}
-                  </span>
-                </div>
-                {pkg.setupPriceCents > 0 && (
-                  <p className="mt-1 text-sm text-zinc-500">
-                    Plus {formatMoney(pkg.setupPriceCents, pkg.currency)} setup
-                  </p>
-                )}
-
-                {pkg.features.length > 0 && (
-                  <ul className="mt-5 space-y-2 text-sm text-zinc-300">
-                    {pkg.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {pkg.limitations.length > 0 && (
-                  <ul className="mt-4 space-y-2 text-sm text-zinc-500">
-                    {pkg.limitations.map((limitation) => (
-                      <li key={limitation} className="flex items-start gap-2">
-                        <Minus className="mt-0.5 h-4 w-4 shrink-0" />
-                        <span>{limitation}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                <Link
-                  href={`/order?package=${pkg.slug}`}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-                >
-                  Order now <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <div className="brand-card mt-12 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-lg font-semibold text-white">Included in every plan</h2>
+          <p className="mt-1 text-sm text-zinc-400">
+            This service is available across our three complete packages. Compare
+            monthly and yearly pricing to find the right fit.
+          </p>
+        </div>
+        <Link
+          href="/pricing"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+        >
+          View plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
 
       {service.allowCustomQuote && (
         <div className="brand-card mt-12 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">

@@ -45,6 +45,8 @@ export const pricingPackages = pgTable(
     billingType: text("billing_type").notNull().default("one_time"),
     setupPriceCents: integer("setup_price_cents").notNull().default(0),
     priceCents: integer("price_cents").notNull().default(0),
+    monthlyPriceCents: integer("monthly_price_cents").notNull().default(0),
+    yearlyPriceCents: integer("yearly_price_cents").notNull().default(0),
     billingInterval: text("billing_interval"),
     currency: text("currency").notNull().default("USD"),
     features: jsonb("features").$type<string[]>().notNull().default([]),

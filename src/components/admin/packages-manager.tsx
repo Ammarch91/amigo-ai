@@ -4,42 +4,35 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { formatMoney } from "@/lib/format";
 
-type Package = {
+type Plan = {
   id: number;
-  serviceId: number | null;
   name: string;
   slug: string;
   tagline: string;
   description: string;
-  billingType: string;
   setupPriceCents: number;
-  priceCents: number;
-  billingInterval: string | null;
+  monthlyPriceCents: number;
+  yearlyPriceCents: number;
   currency: string;
   features: string[];
-  limitations: string[];
   deliveryDays: number | null;
   isPublished: boolean;
   isFeatured: boolean;
   sortOrder: number;
 };
 
-type ServiceOption = { id: number; title: string };
-
 type FormState = {
-  serviceId: string;
   name: string;
   slug: string;
   tagline: string;
   description: string;
-  billingType: string;
   setupPrice: string;
-  price: string;
-  billingInterval: string;
+  monthlyPrice: string;
+  yearlyPrice: string;
   currency: string;
   features: string;
-  limitations: string;
   deliveryDays: string;
   isPublished: boolean;
   isFeatured: boolean;
@@ -47,18 +40,15 @@ type FormState = {
 };
 
 const empty: FormState = {
-  serviceId: "",
   name: "",
   slug: "",
   tagline: "",
   description: "",
-  billingType: "one_time",
   setupPrice: "0",
-  price: "0",
-  billingInterval: "month",
+  monthlyPrice: "0",
+  yearlyPrice: "0",
   currency: "USD",
   features: "",
-  limitations: "",
   deliveryDays: "",
   isPublished: true,
   isFeatured: false,
@@ -76,15 +66,9 @@ function linesToArray(value: string) {
     .filter(Boolean);
 }
 
-export function PackagesManager({
-  packages,
-  services,
-}: {
-  packages: Package[];
-  services: ServiceOption[];
-}) {
+export function PackagesManager({ packages }: { packages: Plan[] }) {
   const router = useRouter();
-  const [editing, setEditing] = useState<Package | "new" | null>(null);
+  const [editing, setEditing] = useState<Plan | "new" | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(empty);
@@ -103,29 +87,26 @@ export function PackagesManager({
     };
   }, [editing]);
 
-  function open(pkg: Package | "new") {
-    setEditing(pkg);
+  function open(plan: Plan | "new") {
+    setEditing(plan);
     setError(null);
-    if (pkg === "new") {
+    if (plan === "new") {
       setForm({ ...empty, sortOrder: String(packages.length * 10) });
     } else {
       setForm({
-        serviceId: pkg.serviceId ? String(pkg.serviceId) : "",
-        name: pkg.name,
-        slug: pkg.slug,
-        tagline: pkg.tagline,
-        description: pkg.description,
-        billingType: pkg.billingType,
-        setupPrice: centsToDollars(pkg.setupPriceCents),
-        price: centsToDollars(pkg.priceCents),
-        billingInterval: pkg.billingInterval ?? "month",
-        currency: pkg.currency,
-        features: pkg.features.join("\n"),
-        limitations: pkg.limitations.join("\n"),
-        deliveryDays: pkg.deliveryDays ? String(pkg.deliveryDays) : "",
-        isPublished: pkg.isPublished,
-        isFeatured: pkg.isFeatured,
-        sortOrder: String(pkg.sortOrder),
+        name: plan.name,
+        slug: plan.slug,
+        tagline: plan.tagline,
+        description: plan.description,
+        setupPrice: centsToDollars(plan.setupPriceCents),
+        monthlyPrice: centsToDollars(plan.monthlyPriceCents),
+        yearlyPrice: centsToDollars(plan.yearlyPriceCents),
+        currency: plan.currency,
+        features: plan.features.join("\n"),
+        deliveryDays: plan.deliveryDays ? String(plan.deliveryDays) : "",
+        isPublished: plan.isPublished,
+        isFeatured: plan.isFeatured,
+        sortOrder: String(plan.sortOrder),
       });
     }
   }
@@ -136,18 +117,15 @@ export function PackagesManager({
     setPending(true);
     try {
       const payload = {
-        serviceId: form.serviceId ? Number(form.serviceId) : null,
         name: form.name,
         slug: form.slug,
         tagline: form.tagline,
         description: form.description,
-        billingType: form.billingType,
         setupPriceCents: Math.round((Number(form.setupPrice) || 0) * 100),
-        priceCents: Math.round((Number(form.price) || 0) * 100),
-        billingInterval: form.billingType === "recurring" ? form.billingInterval : null,
+        monthlyPriceCents: Math.round((Number(form.monthlyPrice) || 0) * 100),
+        yearlyPriceCents: Math.round((Number(form.yearlyPrice) || 0) * 100),
         currency: form.currency.toUpperCase(),
         features: linesToArray(form.features),
-        limitations: linesToArray(form.limitations),
         deliveryDays: form.deliveryDays ? Number(form.deliveryDays) : null,
         isPublished: form.isPublished,
         isFeatured: form.isFeatured,
@@ -156,42 +134,46 @@ export function PackagesManager({
       const res = await fetch("/api/admin/packages", {
         method: editing === "new" ? "POST" : "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editing === "new" ? payload : { id: (editing as Package).id, ...payload }),
+        body: JSON.stringify(editing === "new" ? payload : { id: (editing as Plan).id, ...payload }),
       });
       const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not save package.");
-      toast.success(editing === "new" ? "Package created" : "Package updated");
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not save plan.");
+      toast.success(editing === "new" ? "Plan created" : "Plan updated");
       setEditing(null);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save package.");
+      setError(err instanceof Error ? err.message : "Could not save plan.");
     } finally {
       setPending(false);
     }
   }
 
-  async function archive(pkg: Package) {
-    if (!confirm(`Archive "${pkg.name}"? It will be hidden from the public pricing page.`)) return;
+  async function archive(plan: Plan) {
+    if (!confirm(`Archive "${plan.name}"? It will be hidden from the public pricing page.`)) return;
     try {
-      const res = await fetch(`/api/admin/packages?id=${pkg.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/packages?id=${plan.id}`, { method: "DELETE" });
       const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not archive package.");
-      toast.success("Package archived");
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not archive plan.");
+      toast.success("Plan archived");
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not archive package.");
+      toast.error(err instanceof Error ? err.message : "Could not archive plan.");
     }
   }
 
   return (
     <div>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs leading-relaxed text-zinc-500">
+          The public pricing section shows the first three published plans, ordered by
+          sort order.
+        </p>
         <button
           type="button"
           onClick={() => open("new")}
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
         >
-          <Plus className="h-4 w-4" /> Add package
+          <Plus className="h-4 w-4" /> Add plan
         </button>
       </div>
 
@@ -200,7 +182,7 @@ export function PackagesManager({
           className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={editing === "new" ? "New pricing package" : `Edit ${(editing as Package).name}`}
+          aria-label={editing === "new" ? "New pricing plan" : `Edit ${(editing as Plan).name}`}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setEditing(null);
           }}
@@ -208,7 +190,7 @@ export function PackagesManager({
           <div className="brand-card my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-base font-semibold text-white">
-                {editing === "new" ? "New pricing package" : `Edit ${(editing as Package).name}`}
+                {editing === "new" ? "New pricing plan" : `Edit ${(editing as Plan).name}`}
               </h2>
               <button
                 type="button"
@@ -223,7 +205,7 @@ export function PackagesManager({
             <form onSubmit={save} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
-                <Field label="Slug" value={form.slug} onChange={(v) => setForm({ ...form, slug: v })} required placeholder="business" />
+                <Field label="Slug" value={form.slug} onChange={(v) => setForm({ ...form, slug: v })} required placeholder="growth" />
                 <div className="sm:col-span-2">
                   <Field label="Tagline" value={form.tagline} onChange={(v) => setForm({ ...form, tagline: v })} />
                 </div>
@@ -231,46 +213,21 @@ export function PackagesManager({
                   <label htmlFor="pk-desc" className="mb-1.5 block text-sm text-zinc-300">Description</label>
                   <textarea id="pk-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
                 </div>
-                <div>
-                  <label htmlFor="pk-service" className="mb-1.5 block text-sm text-zinc-300">Service</label>
-                  <select id="pk-service" value={form.serviceId} onChange={(e) => setForm({ ...form, serviceId: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white">
-                    <option value="">No specific service</option>
-                    {services.map((s) => (
-                      <option key={s.id} value={s.id}>{s.title}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="pk-billing" className="mb-1.5 block text-sm text-zinc-300">Billing type</label>
-                  <select id="pk-billing" value={form.billingType} onChange={(e) => setForm({ ...form, billingType: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white">
-                    <option value="one_time">One-time</option>
-                    <option value="recurring">Recurring (manually invoiced)</option>
-                    <option value="custom_quote">Custom quote</option>
-                  </select>
-                </div>
+                <Field label="Monthly price (USD)" value={form.monthlyPrice} onChange={(v) => setForm({ ...form, monthlyPrice: v })} type="number" required />
+                <Field label="Yearly price (USD)" value={form.yearlyPrice} onChange={(v) => setForm({ ...form, yearlyPrice: v })} type="number" required />
                 <Field label="Setup price (USD)" value={form.setupPrice} onChange={(v) => setForm({ ...form, setupPrice: v })} type="number" />
-                <Field label="Recurring price (USD)" value={form.price} onChange={(v) => setForm({ ...form, price: v })} type="number" />
-                {form.billingType === "recurring" && (
-                  <div>
-                    <label htmlFor="pk-interval" className="mb-1.5 block text-sm text-zinc-300">Billing interval</label>
-                    <select id="pk-interval" value={form.billingInterval} onChange={(e) => setForm({ ...form, billingInterval: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white">
-                      <option value="month">Monthly</option>
-                      <option value="year">Yearly</option>
-                    </select>
-                  </div>
-                )}
                 <Field label="Currency" value={form.currency} onChange={(v) => setForm({ ...form, currency: v })} />
                 <Field label="Delivery days" value={form.deliveryDays} onChange={(v) => setForm({ ...form, deliveryDays: v })} type="number" />
+                <Field label="Sort order" type="number" value={form.sortOrder} onChange={(v) => setForm({ ...form, sortOrder: v })} />
                 <div className="sm:col-span-2">
                   <label htmlFor="pk-features" className="mb-1.5 block text-sm text-zinc-300">Features (one per line)</label>
-                  <textarea id="pk-features" rows={4} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
+                  <textarea id="pk-features" rows={5} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
                 </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="pk-limitations" className="mb-1.5 block text-sm text-zinc-300">Limitations (one per line)</label>
-                  <textarea id="pk-limitations" rows={3} value={form.limitations} onChange={(e) => setForm({ ...form, limitations: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
-                </div>
-                <Field label="Sort order" type="number" value={form.sortOrder} onChange={(v) => setForm({ ...form, sortOrder: v })} />
               </div>
+              <p className="text-xs leading-relaxed text-zinc-500">
+                Monthly and yearly prices are shown separately on the pricing cards. Both
+                cycles are invoiced manually via Payoneer.
+              </p>
               <div className="flex flex-wrap gap-5 text-sm text-zinc-300">
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} />
@@ -285,7 +242,7 @@ export function PackagesManager({
               <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
                 <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white">Cancel</button>
                 <button type="submit" disabled={pending} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">
-                  {pending && <Loader2 className="h-4 w-4 animate-spin" />} Save package
+                  {pending && <Loader2 className="h-4 w-4 animate-spin" />} Save plan
                 </button>
               </div>
             </form>
@@ -293,35 +250,43 @@ export function PackagesManager({
         </div>
       )}
 
+      {packages.length === 0 && (
+        <div className="brand-card p-8 text-center text-sm text-zinc-400">
+          No plans yet. Add a plan to publish it on the pricing page.
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {packages.map((pkg) => (
-          <div key={pkg.id} className="brand-card flex h-full flex-col justify-between gap-4 p-5">
+        {packages.map((plan) => (
+          <div key={plan.id} className="brand-card flex h-full flex-col justify-between gap-4 p-5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="font-medium text-white">{pkg.name}</p>
-                {pkg.isFeatured && (
+                <p className="font-medium text-white">{plan.name}</p>
+                {plan.isFeatured && (
                   <span className="rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] uppercase text-violet-300">featured</span>
                 )}
               </div>
               <p className="mt-1 break-words text-xs text-zinc-500">
-                {pkg.slug} · {pkg.billingType.replace(/_/g, " ")}
-                {pkg.billingType === "recurring" && pkg.priceCents > 0
-                  ? ` · $${(pkg.priceCents / 100).toFixed(0)}/${pkg.billingInterval ?? "month"}`
+                {plan.slug} · {formatMoney(plan.monthlyPriceCents, plan.currency)}/mo ·{" "}
+                {formatMoney(plan.yearlyPriceCents, plan.currency)}/yr
+                {plan.setupPriceCents > 0
+                  ? ` · ${formatMoney(plan.setupPriceCents, plan.currency)} setup`
                   : ""}
-                {pkg.setupPriceCents > 0 ? ` · $${(pkg.setupPriceCents / 100).toFixed(0)} setup` : ""}
               </p>
-              <p className="mt-2 max-w-xl text-sm text-zinc-400">{pkg.tagline}</p>
+              <p className="mt-2 max-w-xl text-sm text-zinc-400">
+                {plan.description || plan.tagline}
+              </p>
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-3">
-              <span className={`rounded-full border px-2.5 py-0.5 text-xs ${pkg.isPublished ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300" : "border-zinc-500/30 bg-zinc-500/15 text-zinc-300"}`}>
-                {pkg.isPublished ? "published" : "draft"}
+              <span className={`rounded-full border px-2.5 py-0.5 text-xs ${plan.isPublished ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300" : "border-zinc-500/30 bg-zinc-500/15 text-zinc-300"}`}>
+                {plan.isPublished ? "published" : "draft"}
               </span>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => open(pkg)} className="rounded-lg border border-white/15 p-2 text-zinc-300" aria-label={`Edit ${pkg.name}`}>
+                <button type="button" onClick={() => open(plan)} className="rounded-lg border border-white/15 p-2 text-zinc-300" aria-label={`Edit ${plan.name}`}>
                   <Pencil className="h-4 w-4" />
                 </button>
-                {pkg.isPublished && (
-                  <button type="button" onClick={() => archive(pkg)} className="rounded-lg border border-red-500/30 p-2 text-red-300" aria-label={`Archive ${pkg.name}`}>
+                {plan.isPublished && (
+                  <button type="button" onClick={() => archive(plan)} className="rounded-lg border border-red-500/30 p-2 text-red-300" aria-label={`Archive ${plan.name}`}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 )}

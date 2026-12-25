@@ -13,7 +13,7 @@
  */
 import "dotenv/config";
 import { randomUUID } from "crypto";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "./db";
 import {
@@ -144,111 +144,70 @@ const SERVICE_SEED = [
 const PACKAGE_SEED = [
   {
     slug: "starter",
-    serviceSlug: "ai-customer-support-chatbots",
     name: "Starter",
     tagline: "For small teams getting started with AI.",
-    description: "A single AI support assistant trained on your core knowledge.",
-    billingType: "recurring" as const,
-    setupPriceCents: 4900,
-    priceCents: 1900,
-    billingInterval: "month",
-    features: ["1 AI assistant", "Up to 500 conversations/month", "Knowledge base training", "Email support"],
-    limitations: ["No custom integrations", "One website"],
+    description:
+      "For small teams launching their first AI assistant. Answer customers, capture leads and book appointments — without a technical team.",
+    monthlyPriceCents: 2900,
+    yearlyPriceCents: 29000,
+    setupPriceCents: 0,
+    features: [
+      "1 AI assistant",
+      "500 conversations per month",
+      "Train on your website and documents",
+      "Lead capture with email notifications",
+      "Google Calendar booking",
+      "Email support, replies within 1 business day",
+    ],
+    limitations: [],
     deliveryDays: 7,
     isFeatured: false,
     sortOrder: 10,
   },
   {
-    slug: "business",
-    serviceSlug: "lead-generation",
-    name: "Business",
-    tagline: "For growing teams automating real revenue.",
-    description: "Multi-channel automation with CRM sync and lead qualification.",
-    billingType: "recurring" as const,
-    setupPriceCents: 14900,
-    priceCents: 3900,
-    billingInterval: "month",
+    slug: "growth",
+    name: "Growth",
+    tagline: "For growing teams automating leads and bookings.",
+    description:
+      "For growing businesses that want more conversations, qualified leads and booked appointments — with the integrations and priority support to match.",
+    monthlyPriceCents: 7900,
+    yearlyPriceCents: 79000,
+    setupPriceCents: 0,
     features: [
       "Up to 3 AI assistants",
-      "Up to 2,500 conversations/month",
-      "CRM + calendar integration",
-      "Lead qualification & routing",
+      "2,500 conversations per month",
+      "Everything in Starter",
+      "Lead qualification and routing",
+      "Gmail, Google Sheets and webhook integrations",
       "Priority support",
     ],
-    limitations: ["Custom integrations quoted separately"],
+    limitations: [],
     deliveryDays: 10,
     isFeatured: true,
     sortOrder: 20,
   },
   {
-    slug: "premium",
-    serviceSlug: "ongoing-management",
-    name: "Premium",
-    tagline: "Done-for-you AI operations and tuning.",
-    description: "Everything in Business plus proactive management and reporting.",
-    billingType: "recurring" as const,
-    setupPriceCents: 29900,
-    priceCents: 7900,
-    billingInterval: "month",
+    slug: "scale",
+    name: "Scale",
+    tagline: "For established teams running multiple journeys.",
+    description:
+      "For established businesses running multiple customer journeys. Custom integrations, white-label branding and a dedicated manager for your AI operations.",
+    monthlyPriceCents: 19900,
+    yearlyPriceCents: 199000,
+    setupPriceCents: 0,
     features: [
-      "Unlimited assistants",
-      "Up to 10,000 conversations/month",
-      "Custom integrations",
-      "Monthly performance reporting",
-      "Dedicated success manager",
+      "Unlimited AI assistants",
+      "10,000 conversations per month",
+      "Everything in Growth",
+      "Custom integrations and workflows",
+      "White-label domain and branding",
+      "Advanced analytics and monthly reporting",
+      "Dedicated account manager",
     ],
     limitations: [],
     deliveryDays: 14,
     isFeatured: false,
     sortOrder: 30,
-  },
-  {
-    slug: "custom-chatbot",
-    serviceSlug: "custom-chatbot-development",
-    name: "Custom Chatbot Build",
-    tagline: "A bespoke chatbot engineered around your business.",
-    description: "One-time build of a fully custom assistant with integrations.",
-    billingType: "one_time" as const,
-    setupPriceCents: 249000,
-    priceCents: 0,
-    billingInterval: null,
-    features: ["Custom conversational flows", "Brand voice tuning", "2 integrations included", "30-day support"],
-    limitations: ["Ongoing hosting separate"],
-    deliveryDays: 21,
-    isFeatured: false,
-    sortOrder: 40,
-  },
-  {
-    slug: "workflow-automation-build",
-    serviceSlug: "workflow-automation",
-    name: "Workflow Automation Build",
-    tagline: "Automate a core process end-to-end.",
-    description: "One-time delivery of an automated workflow across your tools.",
-    billingType: "one_time" as const,
-    setupPriceCents: 199000,
-    priceCents: 0,
-    billingInterval: null,
-    features: ["Process mapping", "Up to 5 automated steps", "Error handling & alerts", "Handover documentation"],
-    limitations: ["Extra steps quoted separately"],
-    deliveryDays: 14,
-    isFeatured: false,
-    sortOrder: 50,
-  },
-  {
-    slug: "crm-integration",
-    serviceSlug: "crm-automation",
-    name: "CRM Automation Setup",
-    tagline: "Clean pipeline, automated follow-ups.",
-    description: "One-time CRM automation build with enrichment and routing.",
-    billingType: "one_time" as const,
-    setupPriceCents: 349000,
-    priceCents: 0,
-    billingInterval: null,
-    features: ["CRM audit", "Lead scoring & routing", "Automated follow-ups", "Team training"],
-    limitations: ["CRM licences not included"],
-    deliveryDays: 18,
-    isFeatured: false,
-    sortOrder: 60,
   },
 ];
 
@@ -295,15 +254,17 @@ async function seedServicesAndPackages() {
     const [row] = await db
       .insert(pricingPackages)
       .values({
-        serviceId: serviceIds.get(p.serviceSlug) ?? null,
+        serviceId: null,
         name: p.name,
         slug: p.slug,
         tagline: p.tagline,
         description: p.description,
-        billingType: p.billingType,
+        billingType: "recurring",
         setupPriceCents: p.setupPriceCents,
-        priceCents: p.priceCents,
-        billingInterval: p.billingInterval,
+        priceCents: p.monthlyPriceCents,
+        monthlyPriceCents: p.monthlyPriceCents,
+        yearlyPriceCents: p.yearlyPriceCents,
+        billingInterval: "month",
         currency: "USD",
         features: p.features,
         limitations: p.limitations,
@@ -315,16 +276,20 @@ async function seedServicesAndPackages() {
       .onConflictDoUpdate({
         target: pricingPackages.slug,
         set: {
+          serviceId: null,
           name: p.name,
           tagline: p.tagline,
           description: p.description,
-          billingType: p.billingType,
+          billingType: "recurring",
           setupPriceCents: p.setupPriceCents,
-          priceCents: p.priceCents,
-          billingInterval: p.billingInterval,
+          priceCents: p.monthlyPriceCents,
+          monthlyPriceCents: p.monthlyPriceCents,
+          yearlyPriceCents: p.yearlyPriceCents,
+          billingInterval: "month",
           features: p.features,
           limitations: p.limitations,
           deliveryDays: p.deliveryDays,
+          isPublished: true,
           isFeatured: p.isFeatured,
           sortOrder: p.sortOrder,
           updatedAt: new Date(),
@@ -333,6 +298,13 @@ async function seedServicesAndPackages() {
       .returning({ id: pricingPackages.id });
     if (row) packageIds.set(p.slug, row.id);
   }
+
+  // Keep legacy service-specific packages for order history, but hide them
+  // from the public pricing pages and the pricing manager.
+  await db
+    .update(pricingPackages)
+    .set({ isPublished: false, updatedAt: new Date() })
+    .where(isNotNull(pricingPackages.serviceId));
 
   return { serviceIds, packageIds };
 }
@@ -454,17 +426,16 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
     country: "Spain",
   });
 
-  const businessPkg = ids.packageIds.get("business");
+  const growthPkg = ids.packageIds.get("growth");
   const starterPkg = ids.packageIds.get("starter");
-  const customPkg = ids.packageIds.get("custom-chatbot");
-  const workflowPkg = ids.packageIds.get("workflow-automation-build");
+  const scalePkg = ids.packageIds.get("scale");
 
   const leadService = ids.serviceIds.get("lead-generation");
   const supportService = ids.serviceIds.get("ai-customer-support-chatbots");
   const customService = ids.serviceIds.get("custom-chatbot-development");
   const workflowService = ids.serviceIds.get("workflow-automation");
 
-  // ---------- Order 1: Alice / Business (recurring, completed) ----------
+  // ---------- Order 1: Alice / Growth (recurring, completed) ----------
   const [order1] = await db
     .insert(orders)
     .values({
@@ -475,15 +446,15 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       businessName: "Acme Co",
       country: "United States",
       serviceId: leadService ?? null,
-      packageId: businessPkg ?? null,
+      packageId: growthPkg ?? null,
       paymentType: "recurring",
-      setupAmountCents: 14900,
-      recurringAmountCents: 3900,
+      setupAmountCents: 7900,
+      recurringAmountCents: 7900,
       billingInterval: "month",
       currency: "USD",
       requirements: "We want AI lead qualification wired into HubSpot with routing to two sales reps.",
       status: "completed",
-      confirmedAmountCents: 14900,
+      confirmedAmountCents: 7900,
       createdAt: daysAgo(40),
     })
     .returning({ id: orders.id });
@@ -498,9 +469,9 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
     billingEmail: "alice@example.com",
     issueDate: dateStr(daysAgo(39)),
     dueDate: dateStr(daysAgo(32)),
-    subtotalCents: 14900,
-    totalCents: 14900,
-    notes: "Setup fee for Business plan.",
+    subtotalCents: 7900,
+    totalCents: 7900,
+    notes: "First month for Growth plan.",
     paidAt: daysAgo(34),
     createdAt: daysAgo(39),
   });
@@ -511,10 +482,10 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       transactionId: "TXN-SEED-0001",
       orderId: order1!.id,
       userId: alice,
-      amountCents: 14900,
+      amountCents: 7900,
       currency: "USD",
       provider: "payoneer",
-      paymentType: "one_time",
+      paymentType: "recurring",
       paymentReference: "BF-900001",
       status: "paid",
       verificationSource: "manual",
@@ -530,9 +501,9 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       subscriptionNumber: "BF-SUB-2026-90001",
       userId: alice,
       orderId: order1!.id,
-      packageId: businessPkg ?? null,
+      packageId: growthPkg ?? null,
       serviceId: leadService ?? null,
-      amountCents: 3900,
+      amountCents: 7900,
       currency: "USD",
       billingInterval: "month",
       collectionMode: "manual_invoiced",
@@ -555,8 +526,8 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
     billingEmail: "alice@example.com",
     issueDate: dateStr(daysAgo(6)),
     dueDate: dateStr(daysAgo(1)),
-    subtotalCents: 3900,
-    totalCents: 3900,
+    subtotalCents: 7900,
+    totalCents: 7900,
     notes: "Monthly subscription — manually invoiced.",
     paidAt: daysAgo(3),
     createdAt: daysAgo(6),
@@ -569,7 +540,7 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       orderId: order1!.id,
       subscriptionId: sub1!.id,
       userId: alice,
-      amountCents: 3900,
+      amountCents: 7900,
       currency: "USD",
       provider: "payoneer",
       paymentType: "recurring",
@@ -595,13 +566,13 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       serviceId: supportService ?? null,
       packageId: starterPkg ?? null,
       paymentType: "recurring",
-      setupAmountCents: 4900,
-      recurringAmountCents: 1900,
+      setupAmountCents: 2900,
+      recurringAmountCents: 2900,
       billingInterval: "month",
       currency: "USD",
       requirements: "Support chatbot for our product pages, trained on shipping and returns policy.",
       status: "in_progress",
-      confirmedAmountCents: 4900,
+      confirmedAmountCents: 2900,
       createdAt: daysAgo(9),
     })
     .returning({ id: orders.id });
@@ -618,9 +589,9 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       billingEmail: "bob@example.com",
       issueDate: dateStr(daysAgo(7)),
       dueDate: dateStr(daysAgo(-7)),
-      subtotalCents: 4900,
-      totalCents: 4900,
-      notes: "Setup fee for Starter plan.",
+      subtotalCents: 2900,
+      totalCents: 2900,
+      notes: "First month for Starter plan.",
       createdAt: daysAgo(7),
     })
     .returning({ id: invoices.id });
@@ -632,10 +603,10 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       orderId: order2!.id,
       invoiceId: invoice2!.id,
       userId: bob,
-      amountCents: 4900,
+      amountCents: 2900,
       currency: "USD",
       provider: "payoneer",
-      paymentType: "one_time",
+      paymentType: "recurring",
       paymentReference: "BF-900003",
       status: "awaiting_verification",
       notes: "Customer says they paid — awaiting manual verification in Payoneer.",
@@ -643,7 +614,7 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
     })
     .onConflictDoNothing();
 
-  // ---------- Order 3: Carol / Custom chatbot (one-time, completed) ----------
+  // ---------- Order 3: Carol / Scale (annual, completed) ----------
   const [order3] = await db
     .insert(orders)
     .values({
@@ -654,14 +625,15 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       businessName: "Cedar Clinic",
       country: "Spain",
       serviceId: customService ?? null,
-      packageId: customPkg ?? null,
-      paymentType: "one_time",
-      setupAmountCents: 249000,
-      recurringAmountCents: 0,
+      packageId: scalePkg ?? null,
+      paymentType: "recurring",
+      setupAmountCents: 199000,
+      recurringAmountCents: 199000,
+      billingInterval: "year",
       currency: "USD",
       requirements: "Appointment booking chatbot for a dental clinic, Spanish and English.",
       status: "completed",
-      confirmedAmountCents: 249000,
+      confirmedAmountCents: 199000,
       createdAt: daysAgo(60),
     })
     .returning({ id: orders.id });
@@ -678,9 +650,9 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       billingEmail: "carol@example.com",
       issueDate: dateStr(daysAgo(58)),
       dueDate: dateStr(daysAgo(51)),
-      subtotalCents: 249000,
-      totalCents: 249000,
-      notes: "Custom chatbot build.",
+      subtotalCents: 199000,
+      totalCents: 199000,
+      notes: "Annual Scale plan.",
       paidAt: daysAgo(55),
       createdAt: daysAgo(58),
     })
@@ -688,12 +660,12 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
 
   await db.insert(invoiceItems).values({
     invoiceId: invoice3!.id,
-    description: "Custom chatbot build",
+    description: "Scale plan — annual billing",
     quantity: 1,
-    unitPriceCents: 249000,
-    amountCents: 249000,
+    unitPriceCents: 199000,
+    amountCents: 199000,
     serviceId: customService ?? null,
-    packageId: customPkg ?? null,
+    packageId: scalePkg ?? null,
   });
 
   await db
@@ -703,10 +675,10 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       orderId: order3!.id,
       invoiceId: invoice3!.id,
       userId: carol,
-      amountCents: 249000,
+      amountCents: 199000,
       currency: "USD",
       provider: "payoneer",
-      paymentType: "one_time",
+      paymentType: "recurring",
       paymentReference: "BF-900004",
       status: "paid",
       verificationSource: "manual",
@@ -716,7 +688,7 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
     })
     .onConflictDoNothing();
 
-  // ---------- Order 4: Alice / Workflow (awaiting payment) ----------
+  // ---------- Order 4: Alice / Growth (awaiting payment) ----------
   const [order4] = await db
     .insert(orders)
     .values({
@@ -727,14 +699,15 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       businessName: "Acme Co",
       country: "United States",
       serviceId: workflowService ?? null,
-      packageId: workflowPkg ?? null,
-      paymentType: "one_time",
-      setupAmountCents: 199000,
-      recurringAmountCents: 0,
+      packageId: growthPkg ?? null,
+      paymentType: "recurring",
+      setupAmountCents: 7900,
+      recurringAmountCents: 7900,
+      billingInterval: "month",
       currency: "USD",
       requirements: "Automate invoice approvals between finance and ops.",
       status: "awaiting_payment",
-      confirmedAmountCents: 199000,
+      confirmedAmountCents: 7900,
       createdAt: daysAgo(4),
     })
     .returning({ id: orders.id });
@@ -751,9 +724,9 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
       billingEmail: "alice@example.com",
       issueDate: dateStr(daysAgo(3)),
       dueDate: dateStr(daysAgo(-11)),
-      subtotalCents: 199000,
-      totalCents: 199000,
-      notes: "Workflow automation build.",
+      subtotalCents: 7900,
+      totalCents: 7900,
+      notes: "Monthly Growth plan.",
       createdAt: daysAgo(3),
     });
 

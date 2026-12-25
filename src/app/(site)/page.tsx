@@ -15,9 +15,9 @@ import {
   Clock,
   Star,
 } from "lucide-react";
-import { listPublishedPackages, listPublishedServices } from "@/lib/catalog";
-import { formatMoney } from "@/lib/format";
+import { listPublishedPlans, listPublishedServices } from "@/lib/catalog";
 import { findVerifiedWorkspaceByDomain, getFirstReadyProject } from "@/lib/workspace";
+import { PricingPlans } from "@/components/site/pricing-plans";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Bot,
@@ -115,7 +115,7 @@ export default async function HomePage() {
   }
 
   const services = await listPublishedServices();
-  const packages = await listPublishedPackages();
+  const plans = await listPublishedPlans();
 
   return (
     <div>
@@ -188,58 +188,31 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-white/[0.02]">
+      <section id="pricing" className="scroll-mt-20 border-y border-white/10 bg-white/[0.02]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight text-white">
-              Simple pricing, no surprises
+          <div className="mx-auto max-w-2xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+              Plans &amp; pricing
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
+              Three packages. One simple choice.
             </h2>
             <p className="mt-3 text-zinc-400">
-              One-time project pricing and monthly management plans. Prices are
-              managed by our team and shown here live.
+              Complete AI automation packages with clear features and no hidden
+              extras. Switch between monthly and yearly billing to compare.
             </p>
           </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {packages.slice(0, 3).map((row) => (
-              <div
-                key={row.package.id}
-                className={`brand-card p-6 ${row.package.isFeatured ? "border-violet-500/50" : ""}`}
-              >
-                {row.package.isFeatured && (
-                  <span className="mb-3 inline-block rounded-full bg-violet-500/15 px-3 py-1 text-xs font-medium text-violet-200">
-                    Most popular
-                  </span>
-                )}
-                <h3 className="text-lg font-semibold text-white">{row.package.name}</h3>
-                <p className="mt-1 text-sm text-zinc-400">{row.package.tagline}</p>
-                <div className="mt-5 flex items-baseline gap-2">
-                  <span className="text-3xl font-bold text-white">
-                    {formatMoney(row.package.priceCents, row.package.currency)}
-                  </span>
-                  <span className="text-sm text-zinc-400">
-                    /{row.package.billingInterval ?? "one-time"}
-                  </span>
-                </div>
-                {row.package.setupPriceCents > 0 && (
-                  <p className="mt-1 text-sm text-zinc-500">
-                    Plus {formatMoney(row.package.setupPriceCents, row.package.currency)} setup
-                  </p>
-                )}
-                <Link
-                  href={`/order?package=${row.package.slug}`}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-                >
-                  Order this package
-                </Link>
-              </div>
-            ))}
+
+          <div className="mt-12">
+            <PricingPlans plans={plans} />
           </div>
-          <div className="mt-10">
+
+          <div className="mt-10 text-center">
             <Link
               href="/pricing"
-              className="inline-flex items-center gap-2 text-sm text-violet-300 hover:text-violet-200"
+              className="inline-flex items-center gap-2 text-sm text-violet-300 transition hover:text-violet-200"
             >
-              See full pricing <ArrowRight className="h-4 w-4" />
+              Compare plans in detail <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

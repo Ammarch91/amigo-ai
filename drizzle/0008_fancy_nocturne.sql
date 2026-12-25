@@ -1,0 +1,2 @@
+ALTER TABLE "pricing_packages" ADD COLUMN "monthly_price_cents" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "pricing_packages" ADD COLUMN "yearly_price_cents" integer DEFAULT 0 NOT NULL;

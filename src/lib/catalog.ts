@@ -1,6 +1,7 @@
-import { asc, eq, and, or, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "./db";
-import { pricingPackages, services, user as users } from "./schema";
+import { pricingPackages, services } from "./schema";
+import type { PublicPricingPlan } from "./pricing";
 
 export async function listPublishedServices() {
   return db
@@ -10,65 +11,36 @@ export async function listPublishedServices() {
     .orderBy(asc(services.sortOrder), asc(services.id));
 }
 
-export async function listPublishedPackages(serviceId?: number) {
-  const condition = serviceId
-    ? and(eq(pricingPackages.isPublished, true), eq(pricingPackages.serviceId, serviceId))
-    : eq(pricingPackages.isPublished, true);
-
+export async function listPublishedPlans(): Promise<PublicPricingPlan[]> {
   const rows = await db
-    .select({
-      package: pricingPackages,
-      serviceTitle: services.title,
-    })
+    .select()
     .from(pricingPackages)
-    .leftJoin(services, eq(pricingPackages.serviceId, services.id))
-    .where(condition);
+    .where(
+      and(eq(pricingPackages.isPublished, true), isNull(pricingPackages.serviceId)),
+    )
+    .orderBy(asc(pricingPackages.sortOrder), asc(pricingPackages.id))
+    .limit(3);
 
-  return rows.sort((a, b) => {
-    if (a.serviceTitle !== b.serviceTitle) {
-      return (a.serviceTitle ?? "").localeCompare(b.serviceTitle ?? "");
-    }
-    return a.package.sortOrder - b.package.sortOrder;
+  return rows.map((pkg) => {
+    const monthly = pkg.monthlyPriceCents > 0 ? pkg.monthlyPriceCents : pkg.priceCents;
+    const yearly = pkg.yearlyPriceCents > 0 ? pkg.yearlyPriceCents : monthly * 12;
+    return {
+      id: pkg.id,
+      slug: pkg.slug,
+      name: pkg.name,
+      description: pkg.description || pkg.tagline,
+      monthlyPriceCents: monthly,
+      yearlyPriceCents: yearly,
+      setupPriceCents: pkg.setupPriceCents,
+      currency: pkg.currency,
+      features: pkg.features,
+      deliveryDays: pkg.deliveryDays,
+      isFeatured: pkg.isFeatured,
+    };
   });
 }
 
 export async function getServiceBySlug(slug: string) {
   const rows = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
   return rows[0] ?? null;
-}
-
-export async function getPackagesForService(serviceId: number) {
-  return db
-    .select()
-    .from(pricingPackages)
-    .where(
-      and(eq(pricingPackages.serviceId, serviceId), eq(pricingPackages.isPublished, true)),
-    )
-    .orderBy(asc(pricingPackages.sortOrder));
-}
-
-export async function getGlobalPackages() {
-  return db
-    .select()
-    .from(pricingPackages)
-    .where(and(isNull(pricingPackages.serviceId), eq(pricingPackages.isPublished, true)))
-    .orderBy(asc(pricingPackages.sortOrder));
-}
-
-export async function findUserByEmail(email: string) {
-  const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
-  return rows[0] ?? null;
-}
-
-export async function searchServices(term: string) {
-  return db
-    .select()
-    .from(services)
-    .where(
-      and(
-        eq(services.isPublished, true),
-        or(eq(services.title, term), eq(services.slug, term)),
-      ),
-    )
-    .limit(1);
 }
