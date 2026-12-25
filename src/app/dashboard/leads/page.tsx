@@ -9,6 +9,7 @@ import { EmptyState, PageHeader, StatusBadge } from "@/components/ui-blocks";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 import { LEAD_STATUSES, isValidLeadStatus } from "@/lib/leads";
 import { formatDateTime } from "@/lib/format";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 export const metadata = { title: "Leads" };
 
@@ -19,6 +20,9 @@ export default async function DashboardLeadsPage({
 }) {
   const session = await getSession();
   if (!session?.user) redirect("/auth/sign-in");
+
+  const plan = await getUserPlan(session.user.id);
+  const canExport = hasPlanFeature(plan, "leadExport");
 
   const params = await searchParams;
   const status = params.status && isValidLeadStatus(params.status) ? params.status : null;
@@ -75,14 +79,33 @@ export default async function DashboardLeadsPage({
         title="Leads"
         description="People who shared their details through your published agents."
         action={
-          <a
-            href={exportHref}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white transition hover:bg-white/5"
-          >
-            <Download className="h-4 w-4" /> Export CSV
-          </a>
+          canExport ? (
+            <a
+              href={exportHref}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white transition hover:bg-white/5"
+            >
+              <Download className="h-4 w-4" /> Export CSV
+            </a>
+          ) : (
+            <Link
+              href="/dashboard/plan"
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-sm text-violet-200 transition hover:bg-violet-500/15"
+            >
+              <Download className="h-4 w-4" /> Upgrade to export
+            </Link>
+          )
         }
       />
+
+      {!canExport ? (
+        <p className="mb-5 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-zinc-400">
+          CSV lead export isn&apos;t included in your current plan.{" "}
+          <Link href="/dashboard/plan" className="text-violet-300 hover:text-violet-200">
+            See plans
+          </Link>{" "}
+          to unlock it.
+        </p>
+      ) : null}
 
       <form className="mb-5 flex flex-wrap items-center gap-3" action="/dashboard/leads">
         <label htmlFor="my-lead-search" className="sr-only">

@@ -5,12 +5,13 @@ import { getSession } from "@/lib/session";
 import { PageHeader } from "@/components/ui-blocks";
 import { WorkspaceBrandingForm } from "@/components/workspace-branding-form";
 import { getOrCreateWorkspace, serializeWorkspace } from "@/lib/workspace";
+import { getUserPlan } from "@/lib/plans";
 
 export const metadata = { title: "Workspace branding" };
 
 export default async function DashboardWorkspacePage() {
   const session = await getSession();
-  const [workspace, rows] = await Promise.all([
+  const [workspace, rows, plan] = await Promise.all([
     getOrCreateWorkspace(session!.user.id),
     db
       .select({ id: projects.id, title: projects.title, agentStatus: agents.status })
@@ -18,6 +19,7 @@ export default async function DashboardWorkspacePage() {
       .leftJoin(agents, eq(agents.projectId, projects.id))
       .where(eq(projects.customerId, session!.user.id))
       .orderBy(desc(projects.createdAt)),
+    getUserPlan(session!.user.id),
   ]);
 
   const data = serializeWorkspace(workspace);
@@ -35,6 +37,12 @@ export default async function DashboardWorkspacePage() {
           title: row.title,
           ready: row.agentStatus === "ready",
         }))}
+        plan={{
+          hasAccess: plan.hasAccess,
+          planName: plan.planName,
+          whiteLabel: plan.hasAccess && plan.features.whiteLabel,
+          customDomain: plan.hasAccess && plan.features.customDomain,
+        }}
       />
     </div>
   );

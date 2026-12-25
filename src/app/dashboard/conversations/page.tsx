@@ -7,6 +7,8 @@ import { EmptyState, PageHeader } from "@/components/ui-blocks";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 import { listConversationsForUser } from "@/lib/conversations";
 import { formatDateTime } from "@/lib/format";
+import { getMonthlyConversationCount, getUserPlan } from "@/lib/plans";
+import { Progress } from "@/components/ui/progress";
 
 export const metadata = { title: "Conversations" };
 
@@ -18,6 +20,12 @@ export default async function DashboardConversationsPage({
   const params = await searchParams;
   const session = await getSession();
   const userId = session!.user.id;
+
+  const [plan, conversationCount] = await Promise.all([
+    getUserPlan(userId),
+    getMonthlyConversationCount(userId),
+  ]);
+  const conversationLimit = plan.hasAccess ? plan.limits.monthlyConversations : 0;
 
   const projectRows = await db
     .select({ id: projects.id, title: projects.title })
@@ -41,6 +49,46 @@ export default async function DashboardConversationsPage({
         title="Conversations"
         description="Every chat with your published assistants — including visitors who never left their details."
       />
+
+      <div className="mb-6 brand-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-white">Conversations this month</p>
+            {plan.hasAccess ? (
+              <p className="mt-1 text-sm text-zinc-400">
+                {conversationLimit === null
+                  ? `${conversationCount.toLocaleString()} used · Unlimited on your plan`
+                  : `${conversationCount.toLocaleString()} of ${conversationLimit.toLocaleString()} used on ${plan.planName}`}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-zinc-400">
+                No active plan — assistants aren&apos;t accepting new conversations.
+              </p>
+            )}
+          </div>
+          <Link
+            href="/dashboard/plan"
+            className="shrink-0 text-xs text-violet-300 hover:text-violet-200"
+          >
+            {!plan.hasAccess
+              ? "See plans"
+              : conversationLimit !== null && conversationCount >= conversationLimit
+                ? "Upgrade"
+                : "Manage plan"}
+          </Link>
+        </div>
+        {plan.hasAccess && conversationLimit !== null ? (
+          <Progress
+            value={
+              conversationLimit > 0
+                ? Math.min(100, Math.round((conversationCount / conversationLimit) * 100))
+                : 100
+            }
+            className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-violet-500 [&>[data-slot=progress-indicator]]:to-fuchsia-500"
+          />
+        ) : null}
+        <p className="mt-2 text-xs text-zinc-500">Resets on the 1st of each month.</p>
+      </div>
 
       {projectRows.length > 1 ? (
         <div className="mb-5 flex flex-wrap gap-2">

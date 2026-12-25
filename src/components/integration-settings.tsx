@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import {
   Check,
@@ -38,7 +39,13 @@ type WebhookRecord = {
   deliveries: Delivery[];
 };
 
-type ListData = { webhooks: WebhookRecord[]; max: number };
+type ListData = {
+  webhooks: WebhookRecord[];
+  max: number;
+  unlimited: boolean;
+  featureEnabled: boolean;
+  planName: string;
+};
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500";
@@ -211,7 +218,10 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
     void patchWebhook(webhook, { rotateSecret: true }, "Signing secret rotated");
   }
 
-  const atLimit = Boolean(data && data.webhooks.length >= data.max);
+  const webhooksEnabled = data?.featureEnabled !== false;
+  const atLimit = Boolean(
+    data && data.featureEnabled && !data.unlimited && data.webhooks.length >= data.max,
+  );
 
   return (
     <div className="space-y-5">
@@ -226,8 +236,26 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
               Send every new lead to your CRM, automation tool or messaging relay
               with a signed HTTP request.
             </p>
+            {data ? (
+              <p className="mt-1.5 text-xs text-zinc-500">
+                {!data.featureEnabled
+                  ? `Webhooks aren't included in your ${data.planName} plan.`
+                  : data.unlimited
+                    ? `Unlimited webhooks on ${data.planName}.`
+                    : `${data.webhooks.length} of ${data.max} webhooks used on ${data.planName}.`}
+              </p>
+            ) : null}
           </div>
         </div>
+
+        {data && !data.featureEnabled ? (
+          <p className="mt-4 rounded-xl border border-violet-500/25 bg-violet-500/10 px-4 py-3 text-sm text-violet-200">
+            Outbound webhooks aren&apos;t included in your current plan.{" "}
+            <Link href="/dashboard/plan" className="underline hover:text-white">
+              Upgrade to unlock
+            </Link>
+          </p>
+        ) : null}
 
         <form onSubmit={createWebhook} className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
           <div className="grid gap-3">
@@ -243,6 +271,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
                 onChange={(event) => setUrl(event.target.value)}
                 placeholder="https://example.com/hooks/botflow"
                 className={inputClass}
+                disabled={!webhooksEnabled}
               />
             </div>
             <div>
@@ -256,13 +285,14 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
                 placeholder="CRM intake"
                 maxLength={120}
                 className={inputClass}
+                disabled={!webhooksEnabled}
               />
             </div>
           </div>
           <div className="flex items-end">
             <button
               type="submit"
-              disabled={creating || atLimit}
+              disabled={creating || atLimit || !webhooksEnabled}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
@@ -272,7 +302,11 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
         </form>
         {atLimit ? (
           <p className="mt-3 text-sm text-amber-300/90">
-            You have reached the limit of {data?.max} webhooks for this project.
+            You have reached the limit of {data?.max} webhook
+            {data?.max === 1 ? "" : "s"} for this project.{" "}
+            <Link href="/dashboard/plan" className="underline hover:text-amber-200">
+              Upgrade for more
+            </Link>
           </p>
         ) : null}
 

@@ -5,11 +5,18 @@ import { projectMilestones, projects, services } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { PageHeader, StatusBadge, EmptyState, Card } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
+import { getAssistantCount, getUserPlan } from "@/lib/plans";
+import { Progress } from "@/components/ui/progress";
 
 export const metadata = { title: "My projects" };
 
 export default async function MyProjectsPage() {
   const session = await getSession();
+  const [plan, assistantCount] = await Promise.all([
+    getUserPlan(session!.user.id),
+    getAssistantCount(session!.user.id),
+  ]);
+  const assistantLimit = plan.hasAccess ? plan.limits.maxAssistants : 0;
   const rows = await db
     .select({ project: projects, serviceTitle: services.title })
     .from(projects)
@@ -29,6 +36,41 @@ export default async function MyProjectsPage() {
   return (
     <div>
       <PageHeader title="My projects" description="Track the progress of every build we are delivering for you." />
+
+      <div className="mb-6 brand-card p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-white">Published assistants</p>
+            {plan.hasAccess ? (
+              <p className="mt-1 text-sm text-zinc-400">
+                {assistantLimit === null
+                  ? `${assistantCount} used · Unlimited on your plan`
+                  : `${assistantCount} of ${assistantLimit} used on ${plan.planName}`}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-zinc-400">
+                No active plan — choose a plan to publish assistants.
+              </p>
+            )}
+          </div>
+          <Link
+            href="/dashboard/plan"
+            className="shrink-0 text-xs text-violet-300 hover:text-violet-200"
+          >
+            {!plan.hasAccess
+              ? "See plans"
+              : assistantLimit !== null && assistantCount >= assistantLimit
+                ? "Upgrade"
+                : "Manage plan"}
+          </Link>
+        </div>
+        {plan.hasAccess && assistantLimit !== null ? (
+          <Progress
+            value={assistantLimit > 0 ? Math.min(100, Math.round((assistantCount / assistantLimit) * 100)) : 100}
+            className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-violet-500 [&>[data-slot=progress-indicator]]:to-fuchsia-500"
+          />
+        ) : null}
+      </div>
 
       {rows.length === 0 ? (
         <EmptyState

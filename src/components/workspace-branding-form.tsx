@@ -39,10 +39,12 @@ function Toggle({
   checked,
   onChange,
   label,
+  disabled,
 }: {
   checked: boolean;
   onChange: (value: boolean) => void;
   label: string;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -50,8 +52,9 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition ${
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${
         checked ? "border-violet-400/60 bg-violet-500/70" : "border-white/15 bg-white/10"
       }`}
     >
@@ -67,9 +70,11 @@ function Toggle({
 export function WorkspaceBrandingForm({
   initialWorkspace,
   projects,
+  plan,
 }: {
   initialWorkspace: Workspace;
   projects: ProjectLink[];
+  plan: { hasAccess: boolean; planName: string; whiteLabel: boolean; customDomain: boolean };
 }) {
   const [form, setForm] = useState(initialWorkspace);
   const [saving, setSaving] = useState(false);
@@ -107,8 +112,8 @@ export function WorkspaceBrandingForm({
           accentColor: form.accentColor,
           supportEmail: form.supportEmail,
           chatFooterNote: form.chatFooterNote,
-          hideBranding: form.hideBranding,
-          customDomain: form.customDomain,
+          hideBranding: plan.whiteLabel ? form.hideBranding : false,
+          customDomain: plan.customDomain ? form.customDomain : "",
         }),
       });
       const json = await res.json();
@@ -264,11 +269,20 @@ export function WorkspaceBrandingForm({
                 <p className="mt-0.5 text-xs text-zinc-500">
                   Removes “Powered by BotFlow AI” from your public chat footer.
                 </p>
+                {!plan.whiteLabel ? (
+                  <p className="mt-1 text-xs text-violet-300">
+                    White-label branding isn&apos;t included in your plan.{" "}
+                    <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                      Upgrade to unlock
+                    </Link>
+                  </p>
+                ) : null}
               </div>
               <Toggle
-                checked={form.hideBranding}
+                checked={plan.whiteLabel && form.hideBranding}
                 onChange={(value) => update("hideBranding", value)}
                 label="Hide BotFlow branding"
+                disabled={!plan.whiteLabel}
               />
             </div>
           </section>
@@ -292,17 +306,26 @@ export function WorkspaceBrandingForm({
               </label>
               <input
                 id="brand-domain"
-                value={form.customDomain}
+                value={plan.customDomain ? form.customDomain : ""}
                 onChange={(event) => update("customDomain", event.target.value)}
                 placeholder="chat.yourbrand.com"
                 className={inputClass}
+                disabled={!plan.customDomain}
               />
               <p className="mt-1.5 text-xs text-zinc-500">
                 Save first, then add the DNS records below and verify.
               </p>
+              {!plan.customDomain ? (
+                <p className="mt-2 text-xs text-violet-300">
+                  Custom domains aren&apos;t included in your plan.{" "}
+                  <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                    Upgrade to unlock
+                  </Link>
+                </p>
+              ) : null}
             </div>
 
-            {form.customDomain && form.domainToken ? (
+            {plan.customDomain && form.customDomain && form.domainToken ? (
               <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-black/20 p-4 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   {form.domainVerifiedAt ? (
@@ -352,7 +375,7 @@ export function WorkspaceBrandingForm({
                 <button
                   type="button"
                   onClick={() => void verifyDomain()}
-                  disabled={verifying || Boolean(form.domainVerifiedAt)}
+                  disabled={verifying || Boolean(form.domainVerifiedAt) || !plan.customDomain}
                   className="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-50"
                 >
                   {verifying ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { BookingManager } from "@/components/booking-manager";
 import {
@@ -34,6 +35,11 @@ type GoogleStatus = {
     windowDays: number;
     workdayStartHour: number;
     workdayEndHour: number;
+  };
+  plan: {
+    hasAccess: boolean;
+    planName: string;
+    features: { calendarBooking: boolean; gmailSheets: boolean };
   };
 };
 
@@ -169,10 +175,22 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
     if (!form) return;
     setSaving(true);
     try {
+      const allowBooking = Boolean(
+        status?.plan?.hasAccess && status.plan.features.calendarBooking,
+      );
+      const allowGmail = Boolean(
+        status?.plan?.hasAccess && status.plan.features.gmailSheets,
+      );
+      const payload = {
+        ...form,
+        bookingEnabled: allowBooking ? form.bookingEnabled : false,
+        notifyEnabled: allowGmail ? form.notifyEnabled : false,
+        sheetId: allowGmail ? form.sheetId : "",
+      };
       const res = await fetch(`/api/account/projects/${projectId}/google`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not save Google settings.");
@@ -257,6 +275,8 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
   }
 
   const connected = status.connection.connected;
+  const canBook = status.plan.hasAccess && status.plan.features.calendarBooking;
+  const canGmail = status.plan.hasAccess && status.plan.features.gmailSheets;
 
   return (
     <section className="space-y-5">
@@ -384,12 +404,20 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
               </div>
             </div>
             <Toggle
-              checked={form.bookingEnabled}
+              checked={canBook && form.bookingEnabled}
               onChange={(value) => update("bookingEnabled", value)}
               label="Enable calendar booking"
-              disabled={!connected}
+              disabled={!connected || !canBook}
             />
           </div>
+          {!canBook ? (
+            <p className="mt-3 text-xs text-violet-300">
+              Calendar booking isn&apos;t included in your plan.{" "}
+              <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                Upgrade to unlock
+              </Link>
+            </p>
+          ) : null}
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -498,12 +526,20 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
               </div>
             </div>
             <Toggle
-              checked={form.notifyEnabled}
+              checked={canGmail && form.notifyEnabled}
               onChange={(value) => update("notifyEnabled", value)}
               label="Enable lead notifications"
-              disabled={!connected}
+              disabled={!connected || !canGmail}
             />
           </div>
+          {!canGmail ? (
+            <p className="mt-3 text-xs text-violet-300">
+              Gmail and Google Sheets notifications aren&apos;t included in your plan.{" "}
+              <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                Upgrade to unlock
+              </Link>
+            </p>
+          ) : null}
 
           <div className="mt-4 grid gap-3">
             <div>
@@ -513,10 +549,11 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
               <input
                 id="google-notify-email"
                 type="email"
-                value={form.notifyEmail}
+                value={canGmail ? form.notifyEmail : ""}
                 onChange={(event) => update("notifyEmail", event.target.value)}
                 className={inputClass}
                 placeholder="sales@yourbusiness.com"
+                disabled={!canGmail}
               />
             </div>
             <div>
@@ -525,10 +562,11 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
               </label>
               <input
                 id="google-sheet"
-                value={form.sheetId}
+                value={canGmail ? form.sheetId : ""}
                 onChange={(event) => update("sheetId", event.target.value)}
                 className={inputClass}
                 placeholder="1AbC… from the sheet URL"
+                disabled={!canGmail}
               />
               <p className="mt-1.5 flex items-center gap-1.5 text-xs text-zinc-500">
                 <Table2 className="h-3.5 w-3.5" /> Rows are appended to Sheet1. Share the sheet

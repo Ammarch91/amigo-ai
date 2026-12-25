@@ -8,7 +8,6 @@ import {
   Check,
   CircleAlert,
   Loader2,
-  RotateCcw,
   Sparkles,
 } from "lucide-react";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -381,7 +380,7 @@ export function PlanOverview({
 
         {current.grandfather ? (
           <p className="mt-3 text-xs text-zinc-500">
-            You're on a legacy plan, so your current limits stay unlocked.
+            You&apos;re on a legacy plan, so your current limits stay unlocked.
           </p>
         ) : null}
       </section>
@@ -442,7 +441,7 @@ export function PlanOverview({
           </div>
           {hasSubscription ? (
             <p className="text-xs text-zinc-500">
-              You're billed {cycle === "yearly" ? "yearly" : "monthly"} on this subscription.
+              You&apos;re billed {cycle === "yearly" ? "yearly" : "monthly"} on this subscription.
             </p>
           ) : (
             <BillingToggle value={cycleState} onChange={setCycleState} maxSavings={maxSavings} />

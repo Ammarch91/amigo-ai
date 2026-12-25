@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, LayoutDashboard, FileText, FolderKanban, Inbox, MessagesSquare, CreditCard, Receipt, Repeat, LifeBuoy, Settings, Sparkles, Palette, LogOut } from "lucide-react";
+import { Bot, LayoutDashboard, FileText, FolderKanban, Inbox, MessagesSquare, CreditCard, Receipt, Repeat, LifeBuoy, Settings, Sparkles, Palette, BadgeCheck } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
+import { getUserPlan } from "@/lib/plans";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
   if (!session?.user) redirect("/auth/sign-in");
 
+  const plan = await getUserPlan(session.user.id);
+
   const nav = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { href: "/dashboard/plan", label: "My plan", icon: BadgeCheck },
     { href: "/dashboard/orders", label: "My orders", icon: FileText },
     { href: "/dashboard/projects", label: "My projects", icon: FolderKanban },
     { href: "/dashboard/templates", label: "Templates", icon: Sparkles },
@@ -36,6 +40,19 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </span>
           </Link>
           <div className="flex items-center gap-3">
+            <Link
+              href="/dashboard/plan"
+              className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white sm:inline-flex"
+              title="View your plan"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  plan.hasAccess ? "bg-emerald-400" : "bg-zinc-500"
+                }`}
+                aria-hidden="true"
+              />
+              {plan.hasAccess ? plan.planName : "No active plan"}
+            </Link>
             <span className="hidden text-sm text-zinc-400 sm:inline">{session.user.email}</span>
             <SignOutButton />
           </div>
