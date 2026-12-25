@@ -43,6 +43,13 @@
       "when": 1798139772478,
       "tag": "0005_stale_stellaris",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798178706902,
+      "tag": "0006_fancy_hairball",
+      "breakpoints": true
     }
   ]
 }

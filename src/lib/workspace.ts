@@ -1,0 +1,178 @@
+import { randomBytes } from "node:crypto";
+import { resolveTxt } from "node:dns/promises";
+import { and, eq, isNotNull, ne } from "drizzle-orm";
+import { db } from "./db";
+import { agents, projects, workspaceSettings } from "./schema";
+
+export const DEFAULT_PRIMARY_COLOR = "#7c3aed";
+export const DEFAULT_ACCENT_COLOR = "#d946ef";
+
+export type WorkspaceRow = typeof workspaceSettings.$inferSelect;
+
+export type WorkspaceBranding = {
+  brandName: string;
+  logoUrl: string;
+  primaryColor: string;
+  accentColor: string;
+  supportEmail: string;
+  chatFooterNote: string;
+  hideBranding: boolean;
+};
+
+export type WorkspaceData = WorkspaceBranding & {
+  customDomain: string;
+  domainToken: string;
+  domainVerifiedAt: string | null;
+};
+
+export function defaultBranding(): WorkspaceBranding {
+  return {
+    brandName: "",
+    logoUrl: "",
+    primaryColor: DEFAULT_PRIMARY_COLOR,
+    accentColor: DEFAULT_ACCENT_COLOR,
+    supportEmail: "",
+    chatFooterNote: "",
+    hideBranding: false,
+  };
+}
+
+export function defaultWorkspaceData(): WorkspaceData {
+  return {
+    ...defaultBranding(),
+    customDomain: "",
+    domainToken: "",
+    domainVerifiedAt: null,
+  };
+}
+
+export function serializeWorkspace(row: WorkspaceRow | null): WorkspaceData {
+  if (!row) return defaultWorkspaceData();
+  return {
+    brandName: row.brandName,
+    logoUrl: row.logoUrl,
+    primaryColor: row.primaryColor || DEFAULT_PRIMARY_COLOR,
+    accentColor: row.accentColor || DEFAULT_ACCENT_COLOR,
+    supportEmail: row.supportEmail,
+    chatFooterNote: row.chatFooterNote,
+    hideBranding: row.hideBranding,
+    customDomain: row.customDomain,
+    domainToken: row.domainToken,
+    domainVerifiedAt: row.domainVerifiedAt ? row.domainVerifiedAt.toISOString() : null,
+  };
+}
+
+export function brandingFromRow(row: WorkspaceRow | null): WorkspaceBranding {
+  const data = serializeWorkspace(row);
+  return {
+    brandName: data.brandName,
+    logoUrl: data.logoUrl,
+    primaryColor: data.primaryColor,
+    accentColor: data.accentColor,
+    supportEmail: data.supportEmail,
+    chatFooterNote: data.chatFooterNote,
+    hideBranding: data.hideBranding,
+  };
+}
+
+export async function getWorkspace(userId: string) {
+  const rows = await db
+    .select()
+    .from(workspaceSettings)
+    .where(eq(workspaceSettings.userId, userId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getOrCreateWorkspace(userId: string) {
+  const existing = await getWorkspace(userId);
+  if (existing) return existing;
+  await db.insert(workspaceSettings).values({ userId }).onConflictDoNothing();
+  return (await getWorkspace(userId))!;
+}
+
+export async function getBrandingForProject(projectId: number): Promise<WorkspaceBranding> {
+  const rows = await db
+    .select({ workspace: workspaceSettings })
+    .from(projects)
+    .leftJoin(workspaceSettings, eq(workspaceSettings.userId, projects.customerId))
+    .where(eq(projects.id, projectId))
+    .limit(1);
+  return brandingFromRow(rows[0]?.workspace ?? null);
+}
+
+export function isValidHexColor(value: string) {
+  return /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+export function normalizeDomain(input: string) {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .replace(/:\d+$/, "")
+    .replace(/\.$/, "")
+    .replace(/^www\./, "");
+}
+
+export function isValidDomain(domain: string) {
+  if (!domain || domain.length > 253) return false;
+  if (domain === "localhost" || domain.endsWith(".local")) return false;
+  return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(domain);
+}
+
+export function normalizeHost(host: string | null | undefined) {
+  if (!host) return "";
+  return host.split(",")[0]!.trim().toLowerCase().replace(/:\d+$/, "");
+}
+
+export function newDomainToken() {
+  return `botflow-verify=${randomBytes(16).toString("hex")}`;
+}
+
+export async function domainTakenByOther(domain: string, userId: string) {
+  const rows = await db
+    .select({ id: workspaceSettings.id })
+    .from(workspaceSettings)
+    .where(and(eq(workspaceSettings.customDomain, domain), ne(workspaceSettings.userId, userId)))
+    .limit(1);
+  return Boolean(rows[0]);
+}
+
+export async function findVerifiedWorkspaceByDomain(host: string) {
+  const domain = normalizeHost(host);
+  if (!isValidDomain(domain)) return null;
+  const rows = await db
+    .select()
+    .from(workspaceSettings)
+    .where(
+      and(
+        eq(workspaceSettings.customDomain, domain),
+        isNotNull(workspaceSettings.domainVerifiedAt),
+      ),
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getFirstReadyProject(userId: string) {
+  const rows = await db
+    .select({ id: projects.id })
+    .from(projects)
+    .innerJoin(agents, eq(agents.projectId, projects.id))
+    .where(and(eq(projects.customerId, userId), eq(agents.status, "ready")))
+    .limit(1);
+  return rows[0]?.id ?? null;
+}
+
+export async function verifyDomainToken(domain: string, token: string) {
+  const host = `_botflow-verify.${domain}`;
+  try {
+    const records = await resolveTxt(host);
+    const flat = records.map((chunks) => chunks.join(""));
+    return flat.some((record) => record.includes(token));
+  } catch {
+    return false;
+  }
+}

@@ -578,3 +578,27 @@ export const bookings = pgTable(
     index("bookings_start_idx").on(t.startAt),
   ],
 );
+
+export const workspaceSettings = pgTable(
+  "workspace_settings",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    brandName: text("brand_name").notNull().default(""),
+    logoUrl: text("logo_url").notNull().default(""),
+    primaryColor: text("primary_color").notNull().default("#7c3aed"),
+    accentColor: text("accent_color").notNull().default("#d946ef"),
+    supportEmail: text("support_email").notNull().default(""),
+    chatFooterNote: text("chat_footer_note").notNull().default(""),
+    hideBranding: boolean("hide_branding").notNull().default(false),
+    customDomain: text("custom_domain").notNull().default(""),
+    domainToken: text("domain_token").notNull().default(""),
+    domainVerifiedAt: timestamp("domain_verified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("workspace_settings_user_idx").on(t.userId),
+    index("workspace_settings_domain_idx").on(t.customDomain),
+  ],
+);

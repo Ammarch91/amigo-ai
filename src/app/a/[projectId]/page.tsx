@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -6,6 +7,7 @@ import { db } from "@/lib/db";
 import { agents, projects } from "@/lib/schema";
 import { PublicAgentChat } from "@/components/public-agent-chat";
 import { findProjectSettings, googleConfigured } from "@/lib/google";
+import { getBrandingForProject } from "@/lib/workspace";
 
 export async function generateMetadata({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
@@ -46,22 +48,58 @@ export default async function PublicAgentPage({
 
   const { agent } = row;
   const available = agent.status === "ready";
-  const bookingEnabled =
+  const [branding, bookingEnabled] = await Promise.all([
+    getBrandingForProject(id),
     available && googleConfigured()
-      ? Boolean((await findProjectSettings(id))?.bookingEnabled)
-      : false;
+      ? findProjectSettings(id).then((settings) => Boolean(settings?.bookingEnabled))
+      : Promise.resolve(false),
+  ]);
+  const brandLabel = branding.brandName.trim() || "BotFlow AI";
+  const brandInitial = brandLabel.slice(0, 1).toUpperCase();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#05040a] text-white">
+    <div
+      className="flex min-h-screen flex-col bg-[#05040a] text-white"
+      style={
+        {
+          "--brand-from": branding.primaryColor,
+          "--brand-to": branding.accentColor,
+        } as React.CSSProperties
+      }
+    >
       <header className="border-b border-white/10">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600">
-              <Bot className="h-4 w-4 text-white" />
-            </span>
-            <span className="text-sm font-semibold text-white">
-              BotFlow <span className="brand-gradient-text">AI</span>
-            </span>
+            {branding.logoUrl ? (
+              <Image
+                src={branding.logoUrl}
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-lg object-cover"
+              />
+            ) : branding.brandName.trim() ? (
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(135deg, var(--brand-from, #7c3aed), var(--brand-to, #d946ef))",
+                }}
+              >
+                {brandInitial}
+              </span>
+            ) : (
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600">
+                <Bot className="h-4 w-4 text-white" />
+              </span>
+            )}
+            {branding.brandName.trim() ? (
+              <span className="truncate text-sm font-semibold text-white">{brandLabel}</span>
+            ) : (
+              <span className="text-sm font-semibold text-white">
+                BotFlow <span className="brand-gradient-text">AI</span>
+              </span>
+            )}
           </Link>
           {available && (
             <span className="max-w-[55%] truncate text-xs text-zinc-400">
@@ -106,8 +144,21 @@ export default async function PublicAgentPage({
         )}
       </main>
 
-      <footer className="border-t border-white/10 py-5 text-center text-xs text-zinc-600">
-        Powered by BotFlow AI
+      <footer className="border-t border-white/10 px-4 py-5 text-center text-xs text-zinc-600">
+        {branding.chatFooterNote.trim() ? (
+          <p className="mx-auto mb-2 max-w-md text-zinc-500">{branding.chatFooterNote}</p>
+        ) : null}
+        {branding.supportEmail ? (
+          <p className="mb-2">
+            <a
+              href={`mailto:${branding.supportEmail}`}
+              className="text-violet-300 hover:text-violet-200"
+            >
+              {branding.supportEmail}
+            </a>
+          </p>
+        ) : null}
+        {branding.hideBranding ? <p>{brandLabel}</p> : <p>Powered by BotFlow AI</p>}
       </footer>
     </div>
   );

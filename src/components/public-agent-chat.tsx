@@ -25,6 +25,16 @@ type PublicAgent = {
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none disabled:opacity-60";
 
+const brandGradient = {
+  backgroundImage:
+    "linear-gradient(120deg, var(--brand-from, #7c3aed), var(--brand-to, #d946ef))",
+} as const;
+
+const brandTint = {
+  backgroundColor: "color-mix(in srgb, var(--brand-from, #7c3aed) 16%, transparent)",
+  color: "var(--brand-from, #a78bfa)",
+} as const;
+
 export function PublicAgentChat({
   projectId,
   agent,
@@ -161,7 +171,8 @@ export function PublicAgentChat({
         className="max-h-[60vh] min-h-56 space-y-3 overflow-y-auto rounded-xl border border-white/10 bg-black/20 p-4"
       >
         <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+              style={brandTint}>
             <Bot className="h-4 w-4" />
           </span>
           <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">
@@ -172,7 +183,8 @@ export function PublicAgentChat({
         {messages.map((message, index) =>
           message.role === "user" ? (
             <div key={index} className="flex items-start justify-end gap-2.5">
-              <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2.5 text-sm leading-relaxed text-white">
+              <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm leading-relaxed text-white"
+                style={brandGradient}>
                 {message.content}
               </div>
               <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
@@ -181,7 +193,8 @@ export function PublicAgentChat({
             </div>
           ) : (
             <div key={index} className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+              style={brandTint}>
                 <Bot className="h-4 w-4" />
               </span>
               <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">
@@ -193,7 +206,8 @@ export function PublicAgentChat({
 
         {sending && (
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+              style={brandTint}>
               <Bot className="h-4 w-4" />
             </span>
             <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-400">
@@ -364,7 +378,8 @@ export function PublicAgentChat({
           <button
             type="submit"
             disabled={leadPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            style={brandGradient}
           >
             {leadPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -399,7 +414,8 @@ export function PublicAgentChat({
         <button
           type="submit"
           disabled={sending || !input.trim()}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          style={brandGradient}
         >
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           <span className="hidden sm:inline">{sending ? "Sending…" : "Send"}</span>
@@ -644,7 +660,8 @@ function BookingPanel({
             type="button"
             onClick={() => void confirmBooking()}
             disabled={!selected || pending}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            style={brandGradient}
           >
             {pending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

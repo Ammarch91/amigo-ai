@@ -1,0 +1,135 @@
+import { z } from "zod";
+import { eq } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { workspaceSettings } from "@/lib/schema";
+import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
+import { audit } from "@/lib/audit";
+import {
+  DEFAULT_ACCENT_COLOR,
+  DEFAULT_PRIMARY_COLOR,
+  domainTakenByOther,
+  getOrCreateWorkspace,
+  isValidDomain,
+  isValidHexColor,
+  newDomainToken,
+  normalizeDomain,
+  serializeWorkspace,
+} from "@/lib/workspace";
+
+const schema = z.object({
+  brandName: z.string().trim().max(80).optional(),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine(
+      (value) => value === "" || /^https?:\/\/[^\s]+$/i.test(value),
+      "Enter a full image URL starting with https://.",
+    )
+    .optional(),
+  primaryColor: z.string().trim().optional(),
+  accentColor: z.string().trim().optional(),
+  supportEmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(200)
+    .refine(
+      (value) => value === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+      "Enter a valid support email.",
+    )
+    .optional(),
+  chatFooterNote: z.string().trim().max(200).optional(),
+  hideBranding: z.boolean().optional(),
+  customDomain: z.string().trim().max(253).optional(),
+});
+
+export async function GET() {
+  const auth = await requireCustomerSession();
+  if ("error" in auth) return auth.error;
+  try {
+    const workspace = await getOrCreateWorkspace(auth.session.user.id);
+    return ok({ workspace: serializeWorkspace(workspace) });
+  } catch (err) {
+    return handleError(err);
+  }
+}
+
+export async function PATCH(req: Request) {
+  const auth = await requireCustomerSession();
+  if ("error" in auth) return auth.error;
+  try {
+    const parsed = schema.safeParse(await req.json());
+    if (!parsed.success) {
+      return fail(parsed.error.issues[0]?.message ?? "Check the workspace settings.", 422);
+    }
+    const input = parsed.data;
+
+    if (input.primaryColor !== undefined && !isValidHexColor(input.primaryColor)) {
+      return fail("Primary colour must be a hex value like #7c3aed.", 422);
+    }
+    if (input.accentColor !== undefined && !isValidHexColor(input.accentColor)) {
+      return fail("Accent colour must be a hex value like #d946ef.", 422);
+    }
+
+    const current = await getOrCreateWorkspace(auth.session.user.id);
+
+    let domainPatch: Partial<{
+      customDomain: string;
+      domainToken: string;
+      domainVerifiedAt: Date | null;
+    }> = {};
+    if (input.customDomain !== undefined) {
+      const domain = normalizeDomain(input.customDomain);
+      if (domain === "") {
+        domainPatch = { customDomain: "", domainToken: "", domainVerifiedAt: null };
+      } else if (!isValidDomain(domain)) {
+        return fail("Enter a valid domain like chat.yourbrand.com.", 422);
+      } else {
+        if (await domainTakenByOther(domain, auth.session.user.id)) {
+          return fail("That domain is already connected to another workspace.", 409);
+        }
+        if (domain !== current.customDomain) {
+          domainPatch = {
+            customDomain: domain,
+            domainToken: newDomainToken(),
+            domainVerifiedAt: null,
+          };
+        }
+      }
+    }
+
+    const [updated] = await db
+      .update(workspaceSettings)
+      .set({
+        ...(input.brandName !== undefined ? { brandName: input.brandName } : {}),
+        ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl } : {}),
+        ...(input.primaryColor !== undefined
+          ? { primaryColor: input.primaryColor || DEFAULT_PRIMARY_COLOR }
+          : {}),
+        ...(input.accentColor !== undefined
+          ? { accentColor: input.accentColor || DEFAULT_ACCENT_COLOR }
+          : {}),
+        ...(input.supportEmail !== undefined ? { supportEmail: input.supportEmail } : {}),
+        ...(input.chatFooterNote !== undefined ? { chatFooterNote: input.chatFooterNote } : {}),
+        ...(input.hideBranding !== undefined ? { hideBranding: input.hideBranding } : {}),
+        ...domainPatch,
+        updatedAt: new Date(),
+      })
+      .where(eq(workspaceSettings.id, current.id))
+      .returning();
+
+    await audit({
+      actorId: auth.session.user.id,
+      actorRole: "customer",
+      action: "workspace.update",
+      entityType: "workspace",
+      entityId: current.id,
+      metadata: { keys: Object.keys(input) },
+    });
+
+    return ok({ workspace: serializeWorkspace(updated!) });
+  } catch (err) {
+    return handleError(err);
+  }
+}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   Bot,
@@ -15,6 +17,7 @@ import {
 } from "lucide-react";
 import { listPublishedPackages, listPublishedServices } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
+import { findVerifiedWorkspaceByDomain, getFirstReadyProject } from "@/lib/workspace";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Bot,
@@ -104,6 +107,13 @@ function Stars({ rating }: { rating: number }) {
 }
 
 export default async function HomePage() {
+  const host = (await headers()).get("host");
+  const workspace = await findVerifiedWorkspaceByDomain(host ?? "");
+  if (workspace) {
+    const projectId = await getFirstReadyProject(workspace.userId);
+    if (projectId) redirect(`/a/${projectId}`);
+  }
+
   const services = await listPublishedServices();
   const packages = await listPublishedPackages();
 
