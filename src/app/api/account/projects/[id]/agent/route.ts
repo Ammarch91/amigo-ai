@@ -10,6 +10,7 @@ import {
   saveAgentForProject,
   serializeAgent,
 } from "@/lib/agents";
+import { checkAssistantPublish } from "@/lib/plans";
 
 async function projectIdFrom(context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -52,6 +53,11 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     const parsed = agentInputSchema.safeParse(await req.json());
     if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Please check the agent and try again.", 422);
+
+    if (parsed.data.status === "ready") {
+      const publish = await checkAssistantPublish(auth.session.user.id, projectId);
+      if (!publish.ok) return fail(publish.message, 402);
+    }
 
     const saved = await saveAgentForProject(projectId, parsed.data);
     await audit({

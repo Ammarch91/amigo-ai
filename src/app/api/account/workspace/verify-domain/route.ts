@@ -4,11 +4,17 @@ import { workspaceSettings } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { getOrCreateWorkspace, serializeWorkspace, verifyDomainToken } from "@/lib/workspace";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 export async function POST() {
   const auth = await requireCustomerSession();
   if ("error" in auth) return auth.error;
   try {
+    const plan = await getUserPlan(auth.session.user.id);
+    if (!hasPlanFeature(plan, "customDomain")) {
+      return fail("Custom domains are available on the Scale plan. Upgrade to verify your domain.", 402);
+    }
+
     const workspace = await getOrCreateWorkspace(auth.session.user.id);
     if (!workspace.customDomain || !workspace.domainToken) {
       return fail("Add a custom domain before verifying it.", 422);

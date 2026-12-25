@@ -36,7 +36,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     if (input.action === "cancel") {
       await db
         .update(subscriptions)
-        .set({ status: "cancelled", cancelledAt: now, updatedAt: now })
+        .set({ status: "cancelled", cancelledAt: now, accessEndsAt: null, updatedAt: now })
         .where(eq(subscriptions.id, subId));
       await db.insert(notifications).values({
         userId: sub.userId,
@@ -44,7 +44,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         type: "subscription_cancelled",
         title: "Subscription cancelled",
         body: `Your recurring plan ${sub.subscriptionNumber} has been cancelled.`,
-        link: "/dashboard/subscriptions",
+        link: "/dashboard/plan",
       });
       await logAdminAction(admin.id, "subscription.cancel", "subscription", subId);
       return ok({ cancelled: true });
@@ -54,7 +54,14 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       if (!input.status) return fail("Status is required.", 422);
       await db
         .update(subscriptions)
-        .set({ status: input.status, updatedAt: now })
+        .set({
+          status: input.status,
+          ...(input.status === "active"
+            ? { cancelledAt: null, accessEndsAt: null }
+            : {}),
+          ...(input.status === "cancelled" ? { accessEndsAt: null } : {}),
+          updatedAt: now,
+        })
         .where(eq(subscriptions.id, subId));
       await logAdminAction(admin.id, "subscription.set_status", "subscription", subId, { to: input.status });
       return ok({ updated: true });

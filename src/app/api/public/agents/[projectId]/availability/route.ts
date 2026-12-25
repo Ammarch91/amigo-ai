@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { agents } from "@/lib/schema";
 import { fail, ok } from "@/lib/api";
 import { getProjectAvailability } from "@/lib/google";
+import { getProjectOwnerPlan, hasPlanFeature } from "@/lib/plans";
 
 async function projectIdFrom(context: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await context.params;
@@ -22,6 +23,11 @@ export async function GET(_req: Request, context: { params: Promise<{ projectId:
       .where(and(eq(agents.projectId, projectId), eq(agents.status, "ready")))
       .limit(1);
     if (!published[0]) return fail("Booking isn't available for this chat.", 404);
+
+    const plan = await getProjectOwnerPlan(projectId);
+    if (!plan || !hasPlanFeature(plan, "calendarBooking")) {
+      return ok({ available: false, reason: "plan", slots: [] });
+    }
 
     const result = await getProjectAvailability(projectId);
     if (!result.ok) {

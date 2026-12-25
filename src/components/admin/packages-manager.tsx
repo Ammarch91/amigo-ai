@@ -17,6 +17,16 @@ type Plan = {
   yearlyPriceCents: number;
   currency: string;
   features: string[];
+  maxAssistants: number | null;
+  monthlyConversations: number | null;
+  maxWebhooks: number | null;
+  featureLeadExport: boolean;
+  featureCalendarBooking: boolean;
+  featureGmailSheets: boolean;
+  featureWebhooks: boolean;
+  featureWhiteLabel: boolean;
+  featureCustomDomain: boolean;
+  featureAdvancedAnalytics: boolean;
   deliveryDays: number | null;
   isPublished: boolean;
   isFeatured: boolean;
@@ -33,6 +43,16 @@ type FormState = {
   yearlyPrice: string;
   currency: string;
   features: string;
+  maxAssistants: string;
+  monthlyConversations: string;
+  maxWebhooks: string;
+  featureLeadExport: boolean;
+  featureCalendarBooking: boolean;
+  featureGmailSheets: boolean;
+  featureWebhooks: boolean;
+  featureWhiteLabel: boolean;
+  featureCustomDomain: boolean;
+  featureAdvancedAnalytics: boolean;
   deliveryDays: string;
   isPublished: boolean;
   isFeatured: boolean;
@@ -49,6 +69,16 @@ const empty: FormState = {
   yearlyPrice: "0",
   currency: "USD",
   features: "",
+  maxAssistants: "",
+  monthlyConversations: "",
+  maxWebhooks: "",
+  featureLeadExport: false,
+  featureCalendarBooking: false,
+  featureGmailSheets: false,
+  featureWebhooks: false,
+  featureWhiteLabel: false,
+  featureCustomDomain: false,
+  featureAdvancedAnalytics: false,
   deliveryDays: "",
   isPublished: true,
   isFeatured: false,
@@ -103,6 +133,17 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         yearlyPrice: centsToDollars(plan.yearlyPriceCents),
         currency: plan.currency,
         features: plan.features.join("\n"),
+        maxAssistants: plan.maxAssistants === null ? "" : String(plan.maxAssistants),
+        monthlyConversations:
+          plan.monthlyConversations === null ? "" : String(plan.monthlyConversations),
+        maxWebhooks: plan.maxWebhooks === null ? "" : String(plan.maxWebhooks),
+        featureLeadExport: plan.featureLeadExport,
+        featureCalendarBooking: plan.featureCalendarBooking,
+        featureGmailSheets: plan.featureGmailSheets,
+        featureWebhooks: plan.featureWebhooks,
+        featureWhiteLabel: plan.featureWhiteLabel,
+        featureCustomDomain: plan.featureCustomDomain,
+        featureAdvancedAnalytics: plan.featureAdvancedAnalytics,
         deliveryDays: plan.deliveryDays ? String(plan.deliveryDays) : "",
         isPublished: plan.isPublished,
         isFeatured: plan.isFeatured,
@@ -126,6 +167,17 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         yearlyPriceCents: Math.round((Number(form.yearlyPrice) || 0) * 100),
         currency: form.currency.toUpperCase(),
         features: linesToArray(form.features),
+        maxAssistants: form.maxAssistants.trim() === "" ? null : Number(form.maxAssistants),
+        monthlyConversations:
+          form.monthlyConversations.trim() === "" ? null : Number(form.monthlyConversations),
+        maxWebhooks: form.maxWebhooks.trim() === "" ? null : Number(form.maxWebhooks),
+        featureLeadExport: form.featureLeadExport,
+        featureCalendarBooking: form.featureCalendarBooking,
+        featureGmailSheets: form.featureGmailSheets,
+        featureWebhooks: form.featureWebhooks,
+        featureWhiteLabel: form.featureWhiteLabel,
+        featureCustomDomain: form.featureCustomDomain,
+        featureAdvancedAnalytics: form.featureAdvancedAnalytics,
         deliveryDays: form.deliveryDays ? Number(form.deliveryDays) : null,
         isPublished: form.isPublished,
         isFeatured: form.isFeatured,
@@ -224,6 +276,31 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                   <textarea id="pk-features" rows={5} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
                 </div>
               </div>
+
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <p className="text-sm font-medium text-white">Plan limits</p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Leave a limit blank for unlimited. Changes apply to existing subscriptions on this plan right away.
+                </p>
+                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                  <Field label="Max published assistants" value={form.maxAssistants} onChange={(v) => setForm({ ...form, maxAssistants: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Conversations per month" value={form.monthlyConversations} onChange={(v) => setForm({ ...form, monthlyConversations: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Webhooks per project" value={form.maxWebhooks} onChange={(v) => setForm({ ...form, maxWebhooks: v })} type="number" placeholder="Unlimited" />
+                </div>
+                <p className="mt-4 text-sm font-medium text-white">Included features</p>
+                <div className="mt-2 grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
+                  {FEATURE_FIELDS.map((feature) => (
+                    <label key={feature.key} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={form[feature.key]}
+                        onChange={(e) => setForm({ ...form, [feature.key]: e.target.checked })}
+                      />
+                      {feature.label}
+                    </label>
+                  ))}
+                </div>
+              </div>
               <p className="text-xs leading-relaxed text-zinc-500">
                 Monthly and yearly prices are shown separately on the pricing cards. Both
                 cycles are invoiced manually via Payoneer.
@@ -276,6 +353,15 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
               <p className="mt-2 max-w-xl text-sm text-zinc-400">
                 {plan.description || plan.tagline}
               </p>
+              <p className="mt-2 text-xs text-zinc-500">
+                {plan.maxAssistants === null ? "Unlimited" : plan.maxAssistants} assistant
+                {plan.maxAssistants === 1 ? "" : "s"} ·{" "}
+                {plan.monthlyConversations === null
+                  ? "Unlimited"
+                  : plan.monthlyConversations.toLocaleString()}{" "}
+                conversations/mo ·{" "}
+                {plan.maxWebhooks === null ? "Unlimited" : plan.maxWebhooks} webhooks
+              </p>
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-3">
               <span className={`rounded-full border px-2.5 py-0.5 text-xs ${plan.isPublished ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300" : "border-zinc-500/30 bg-zinc-500/15 text-zinc-300"}`}>
@@ -298,6 +384,26 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
     </div>
   );
 }
+
+const FEATURE_FIELDS: {
+  key:
+    | "featureLeadExport"
+    | "featureCalendarBooking"
+    | "featureGmailSheets"
+    | "featureWebhooks"
+    | "featureWhiteLabel"
+    | "featureCustomDomain"
+    | "featureAdvancedAnalytics";
+  label: string;
+}[] = [
+  { key: "featureLeadExport", label: "Lead export" },
+  { key: "featureCalendarBooking", label: "Calendar booking" },
+  { key: "featureGmailSheets", label: "Gmail & Google Sheets" },
+  { key: "featureWebhooks", label: "Webhooks" },
+  { key: "featureWhiteLabel", label: "White-label branding" },
+  { key: "featureCustomDomain", label: "Custom domain" },
+  { key: "featureAdvancedAnalytics", label: "Advanced analytics" },
+];
 
 function Field({
   label,

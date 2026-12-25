@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fail, guardRateLimit, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { getOwnedWebhook, deliverWebhook } from "@/lib/webhooks";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 async function idsFrom(context: { params: Promise<{ id: string; webhookId: string }> }) {
   const { id, webhookId } = await context.params;
@@ -22,6 +23,11 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
 
     const webhook = await getOwnedWebhook(ids.webhookId, ids.projectId, auth.session.user.id);
     if (!webhook) return fail("Webhook not found.", 404);
+
+    const plan = await getUserPlan(auth.session.user.id);
+    if (!hasPlanFeature(plan, "webhooks")) {
+      return fail("Webhooks are available on Growth and Scale plans. Upgrade to send test deliveries.", 402);
+    }
 
     const result = await deliverWebhook(webhook, "webhook.test", {
       event: "webhook.test",

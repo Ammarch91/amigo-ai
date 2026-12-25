@@ -11,6 +11,7 @@ import {
 } from "./schema";
 import { decryptSecret, encryptSecret } from "./crypto";
 import { appUrl } from "./app-url";
+import { getProjectOwnerPlan, hasPlanFeature } from "./plans";
 
 export const GOOGLE_SCOPES = [
   "openid",
@@ -463,6 +464,11 @@ export async function getProjectAvailability(projectId: number) {
   const owner = rows[0];
   if (!owner) return { ok: false as const, reason: "project_not_found" };
 
+  const plan = await getProjectOwnerPlan(projectId);
+  if (!plan || !hasPlanFeature(plan, "calendarBooking")) {
+    return { ok: false as const, reason: "plan_restricted" };
+  }
+
   const settings = await findProjectSettings(projectId);
   if (!settings?.bookingEnabled) return { ok: false as const, reason: "booking_disabled" };
   if (!googleConfigured()) return { ok: false as const, reason: "not_configured" };
@@ -686,6 +692,8 @@ export async function dispatchGoogleLeadNotifications(input: {
   source: string;
 }) {
   if (!googleConfigured()) return;
+  const plan = await getProjectOwnerPlan(input.projectId);
+  if (!plan || !hasPlanFeature(plan, "gmailSheets")) return;
   const settings = await findProjectSettings(input.projectId);
   if (!settings?.notifyEnabled) return;
 

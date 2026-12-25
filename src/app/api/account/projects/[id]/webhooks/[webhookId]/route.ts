@@ -10,6 +10,7 @@ import {
   serializeWebhook,
   validateWebhookUrl,
 } from "@/lib/webhooks";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 const patchSchema = z.object({
   url: z.string().trim().min(1).max(2048).optional(),
@@ -40,6 +41,13 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       return fail(parsed.error.issues[0]?.message ?? "Check the webhook details.", 422);
     }
     const input = parsed.data;
+
+    if (input.isActive === true) {
+      const plan = await getUserPlan(auth.session.user.id);
+      if (!hasPlanFeature(plan, "webhooks")) {
+        return fail("Webhooks are available on Growth and Scale plans. Upgrade to activate them.", 402);
+      }
+    }
 
     const updates: Partial<typeof projectWebhooks.$inferInsert> = {
       updatedAt: new Date(),

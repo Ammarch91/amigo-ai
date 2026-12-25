@@ -3,6 +3,7 @@ import { resolveTxt } from "node:dns/promises";
 import { and, eq, isNotNull, ne } from "drizzle-orm";
 import { db } from "./db";
 import { agents, projects, workspaceSettings } from "./schema";
+import { getUserPlan, hasPlanFeature } from "./plans";
 
 export const DEFAULT_PRIMARY_COLOR = "#7c3aed";
 export const DEFAULT_ACCENT_COLOR = "#d946ef";
@@ -93,12 +94,19 @@ export async function getOrCreateWorkspace(userId: string) {
 
 export async function getBrandingForProject(projectId: number): Promise<WorkspaceBranding> {
   const rows = await db
-    .select({ workspace: workspaceSettings })
+    .select({ workspace: workspaceSettings, customerId: projects.customerId })
     .from(projects)
     .leftJoin(workspaceSettings, eq(workspaceSettings.userId, projects.customerId))
     .where(eq(projects.id, projectId))
     .limit(1);
-  return brandingFromRow(rows[0]?.workspace ?? null);
+  const row = rows[0];
+  const branding = brandingFromRow(row?.workspace ?? null);
+  if (!row) return branding;
+  const plan = await getUserPlan(row.customerId);
+  return {
+    ...branding,
+    hideBranding: branding.hideBranding && hasPlanFeature(plan, "whiteLabel"),
+  };
 }
 
 export function isValidHexColor(value: string) {
@@ -153,7 +161,11 @@ export async function findVerifiedWorkspaceByDomain(host: string) {
       ),
     )
     .limit(1);
-  return rows[0] ?? null;
+  const row = rows[0];
+  if (!row) return null;
+  const plan = await getUserPlan(row.userId);
+  if (!hasPlanFeature(plan, "customDomain")) return null;
+  return row;
 }
 
 export async function getFirstReadyProject(userId: string) {

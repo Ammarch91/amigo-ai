@@ -7,6 +7,7 @@ import {
   googleConfigured,
   sendGmail,
 } from "@/lib/google";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 async function projectIdFrom(context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -24,6 +25,11 @@ export async function POST(_req: Request, context: { params: Promise<{ id: strin
     if (!projectId) return fail("Invalid project.", 400);
     const project = await getOwnedProject(projectId, auth.session.user.id);
     if (!project) return fail("Project not found.", 404);
+
+    const plan = await getUserPlan(auth.session.user.id);
+    if (!hasPlanFeature(plan, "gmailSheets")) {
+      return fail("Gmail and Google Sheets integrations require the Growth plan or higher.", 402);
+    }
 
     const token = await getAccessToken(auth.session.user.id);
     if (!token) return fail("Connect your Google account first.", 409);

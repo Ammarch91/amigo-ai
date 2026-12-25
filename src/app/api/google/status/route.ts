@@ -9,6 +9,7 @@ import {
   hasRequiredGoogleScopes,
   serializeGoogleSettings,
 } from "@/lib/google";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 export async function GET(req: Request) {
   const auth = await requireCustomerSession();
@@ -24,9 +25,10 @@ export async function GET(req: Request) {
     const project = await getOwnedProject(projectId.data, auth.session.user.id);
     if (!project) return fail("Project not found.", 404);
 
-    const [connection, settings] = await Promise.all([
+    const [connection, settings, plan] = await Promise.all([
       getConnection(auth.session.user.id),
       getProjectSettings(project.id),
+      getUserPlan(auth.session.user.id),
     ]);
 
     return ok({
@@ -41,6 +43,14 @@ export async function GET(req: Request) {
           }
         : { connected: false },
       settings: serializeGoogleSettings(settings),
+      plan: {
+        hasAccess: plan.hasAccess,
+        planName: plan.planName,
+        features: {
+          calendarBooking: hasPlanFeature(plan, "calendarBooking"),
+          gmailSheets: hasPlanFeature(plan, "gmailSheets"),
+        },
+      },
     });
   } catch (err) {
     return handleError(err);

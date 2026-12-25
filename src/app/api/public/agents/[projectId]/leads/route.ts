@@ -10,6 +10,7 @@ import { dispatchProjectWebhooks } from "@/lib/webhooks";
 import { dispatchGoogleLeadNotifications } from "@/lib/google";
 import { linkConversationToLead } from "@/lib/conversations";
 import { appUrl } from "@/lib/app-url";
+import { getUserPlan } from "@/lib/plans";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(120),
@@ -65,6 +66,11 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
       .limit(1);
     const row = rows[0];
     if (!row) return fail("This chat isn't available right now.", 404);
+
+    const plan = await getUserPlan(row.customerId);
+    if (!plan.hasAccess) {
+      return fail("This form is temporarily unavailable. Please contact the business directly.", 402);
+    }
 
     const [lead] = await db
       .insert(leads)

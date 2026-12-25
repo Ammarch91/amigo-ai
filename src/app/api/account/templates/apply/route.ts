@@ -10,6 +10,7 @@ import {
   serializeAgent,
 } from "@/lib/agents";
 import { getOwnedProject } from "@/lib/webhooks";
+import { checkAssistantPublish } from "@/lib/plans";
 
 const schema = z.object({
   templateId: z.string().trim().min(1),
@@ -64,6 +65,11 @@ export async function POST(req: Request) {
     });
     if (!merged.success) {
       return fail(merged.error.issues[0]?.message ?? "That template could not be applied.", 422);
+    }
+
+    if (merged.data.status === "ready") {
+      const publish = await checkAssistantPublish(auth.session.user.id, project.id);
+      if (!publish.ok) return fail(publish.message, 402);
     }
 
     const saved = await saveAgentForProject(project.id, merged.data);

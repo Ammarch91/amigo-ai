@@ -7,6 +7,7 @@ import { serializeAgent } from "@/lib/agents";
 import { buildAgentSystemPrompt } from "@/lib/agent-prompt";
 import { AiConfigError, AiProviderError, chatCompletion } from "@/lib/ai";
 import { recordChatExchange } from "@/lib/conversations";
+import { checkConversationAccess } from "@/lib/plans";
 
 const schema = z.object({
   messages: z
@@ -53,6 +54,9 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
       .limit(1);
     const agentRow = rows[0];
     if (!agentRow) return fail("This chat isn't available right now.", 404);
+
+    const access = await checkConversationAccess(projectId, parsed.data.sessionId ?? null);
+    if (!access.ok) return fail(access.message, 402);
 
     const agent = serializeAgent(agentRow);
     const result = await chatCompletion([

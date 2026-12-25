@@ -5,13 +5,13 @@ import { projectWebhooks } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import {
-  MAX_WEBHOOKS_PER_PROJECT,
   generateWebhookSecret,
   getOwnedProject,
   listRecentDeliveries,
   serializeWebhook,
   validateWebhookUrl,
 } from "@/lib/webhooks";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 const createSchema = z.object({
   url: z.string().trim().min(1, "Enter a webhook URL.").max(2048),
@@ -46,7 +46,14 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
       })),
     );
 
-    return ok({ webhooks, max: MAX_WEBHOOKS_PER_PROJECT });
+    const plan = await getUserPlan(auth.session.user.id);
+    return ok({
+      webhooks,
+      max: plan.hasAccess ? plan.limits.maxWebhooks : 0,
+      unlimited: plan.hasAccess && plan.limits.maxWebhooks === null,
+      featureEnabled: hasPlanFeature(plan, "webhooks"),
+      planName: plan.planName,
+    });
   } catch (err) {
     return handleError(err);
   }
@@ -68,12 +75,24 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     const validated = validateWebhookUrl(parsed.data.url);
     if (!validated.ok) return fail(validated.error, 422);
 
+    const plan = await getUserPlan(auth.session.user.id);
+    if (!plan.hasAccess) {
+      return fail("Choose a plan to use webhooks.", 402);
+    }
+    if (!hasPlanFeature(plan, "webhooks")) {
+      return fail("Webhooks are available on Growth and Scale plans. Upgrade to add webhooks.", 402);
+    }
+
     const existing = await db
       .select({ id: projectWebhooks.id })
       .from(projectWebhooks)
       .where(eq(projectWebhooks.projectId, projectId));
-    if (existing.length >= MAX_WEBHOOKS_PER_PROJECT) {
-      return fail(`You can add up to ${MAX_WEBHOOKS_PER_PROJECT} webhooks per project.`, 409);
+    const max = plan.limits.maxWebhooks;
+    if (max !== null && existing.length >= max) {
+      return fail(
+        `Your ${plan.planName} plan allows up to ${max} webhook${max === 1 ? "" : "s"} per project. Upgrade for more.`,
+        409,
+      );
     }
 
     const secret = generateWebhookSecret();

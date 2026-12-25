@@ -15,6 +15,7 @@ import {
   normalizeDomain,
   serializeWorkspace,
 } from "@/lib/workspace";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 const schema = z.object({
   brandName: z.string().trim().max(80).optional(),
@@ -70,6 +71,28 @@ export async function PATCH(req: Request) {
     }
     if (input.accentColor !== undefined && !isValidHexColor(input.accentColor)) {
       return fail("Accent colour must be a hex value like #d946ef.", 422);
+    }
+
+    const plan = await getUserPlan(auth.session.user.id);
+    if (input.hideBranding === true && !hasPlanFeature(plan, "whiteLabel")) {
+      return fail(
+        plan.hasAccess
+          ? "White-label branding is available on the Scale plan. Upgrade to hide BotFlow branding."
+          : "Choose a plan to use white-label branding.",
+        402,
+      );
+    }
+    if (
+      input.customDomain !== undefined &&
+      normalizeDomain(input.customDomain) !== "" &&
+      !hasPlanFeature(plan, "customDomain")
+    ) {
+      return fail(
+        plan.hasAccess
+          ? "Custom domains are available on the Scale plan. Upgrade to connect your domain."
+          : "Choose a plan to connect a custom domain.",
+        402,
+      );
     }
 
     const current = await getOrCreateWorkspace(auth.session.user.id);

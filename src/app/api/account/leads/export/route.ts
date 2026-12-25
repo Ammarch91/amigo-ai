@@ -1,12 +1,23 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { agents, leads, projects } from "@/lib/schema";
-import { requireCustomerSession } from "@/lib/api";
+import { fail, requireCustomerSession } from "@/lib/api";
 import { isValidLeadStatus, toCsv } from "@/lib/leads";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 export async function GET(req: Request) {
   const auth = await requireCustomerSession();
   if ("error" in auth) return auth.error;
+
+  const plan = await getUserPlan(auth.session.user.id);
+  if (!hasPlanFeature(plan, "leadExport")) {
+    return fail(
+      plan.hasAccess
+        ? "Lead export isn't included in your current plan. Upgrade to export leads."
+        : "Choose a plan to export leads.",
+      402,
+    );
+  }
 
   const url = new URL(req.url);
   const status = url.searchParams.get("status") ?? "";

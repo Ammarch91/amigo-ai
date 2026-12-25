@@ -2,8 +2,7 @@ import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "./db";
 import { projectWebhooks, projects, webhookDeliveries } from "./schema";
-
-export const MAX_WEBHOOKS_PER_PROJECT = 5;
+import { getProjectOwnerPlan, hasPlanFeature } from "./plans";
 
 export type ProjectWebhookRow = typeof projectWebhooks.$inferSelect;
 export type WebhookDeliveryRow = typeof webhookDeliveries.$inferSelect;
@@ -177,6 +176,9 @@ export async function dispatchProjectWebhooks(input: {
   event: string;
   payload: Record<string, unknown>;
 }) {
+  const plan = await getProjectOwnerPlan(input.projectId);
+  if (!plan || !hasPlanFeature(plan, "webhooks")) return;
+
   const hooks = await db
     .select()
     .from(projectWebhooks)

@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { dispatchProjectWebhooks } from "@/lib/webhooks";
 import { appUrl } from "@/lib/app-url";
 import { bookSlot, findLeadForBooking, getProjectAvailability } from "@/lib/google";
+import { hasPlanFeature, getUserPlan } from "@/lib/plans";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(120),
@@ -52,6 +53,11 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
       .limit(1);
     const row = rows[0];
     if (!row) return fail("Booking isn't available for this chat.", 404);
+
+    const plan = await getUserPlan(row.customerId);
+    if (!hasPlanFeature(plan, "calendarBooking")) {
+      return fail("Booking isn't available for this chat.", 403);
+    }
 
     const availability = await getProjectAvailability(projectId);
     if (!availability.ok) {

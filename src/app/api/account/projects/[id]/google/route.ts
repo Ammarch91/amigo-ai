@@ -11,6 +11,7 @@ import {
   isValidTimeZone,
   serializeGoogleSettings,
 } from "@/lib/google";
+import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 async function projectIdFrom(context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -53,6 +54,27 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       return fail(parsed.error.issues[0]?.message ?? "Check the Google settings.", 422);
     }
     const input = parsed.data;
+
+    const plan = await getUserPlan(auth.session.user.id);
+    if (input.bookingEnabled === true && !hasPlanFeature(plan, "calendarBooking")) {
+      return fail(
+        plan.hasAccess
+          ? "Calendar booking isn't included in your current plan. Upgrade to enable it."
+          : "Choose a plan to enable calendar booking.",
+        402,
+      );
+    }
+    if (
+      (input.notifyEnabled === true || (input.sheetId !== undefined && input.sheetId.trim() !== "")) &&
+      !hasPlanFeature(plan, "gmailSheets")
+    ) {
+      return fail(
+        plan.hasAccess
+          ? "Gmail and Google Sheets integrations require the Growth plan or higher."
+          : "Choose a plan to enable lead notifications.",
+        402,
+      );
+    }
 
     const current = await getProjectSettings(projectId);
     const nextStart = input.workdayStartHour ?? current.workdayStartHour;
