@@ -32,7 +32,7 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const cta = {
     href: signedIn ? "/dashboard" : "/auth/sign-up",
-    label: "Get access",
+    label: signedIn ? "Dashboard" : "Get started",
   };
 
   return (
@@ -66,6 +66,12 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
           <span className="hidden h-5 w-px shrink-0 bg-white/10 lg:block" aria-hidden="true" />
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <Link
+              href={signedIn ? "/dashboard" : "/auth/sign-in"}
+              className="hidden rounded-full px-3 py-2 text-sm text-[#c7c9d1] transition hover:bg-white/5 hover:text-white sm:inline-flex"
+            >
+              Client Portal
+            </Link>
             <Link
               href={cta.href}
               className="rounded-full bg-gradient-to-r from-[#6964f1] to-[#875df6] px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_26px_-10px_rgba(105,100,241,0.95)] transition hover:brightness-110"
@@ -102,15 +108,13 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
                   {link.label}
                 </Link>
               ))}
-              {!signedIn ? (
-                <Link
-                  href="/auth/sign-in"
-                  onClick={() => setOpen(false)}
-                  className="mt-1 rounded-full px-4 py-2 text-sm text-violet-300 transition hover:bg-white/5 hover:text-violet-200"
-                >
-                  Sign in
-                </Link>
-              ) : null}
+              <Link
+                href={signedIn ? "/dashboard" : "/auth/sign-in"}
+                onClick={() => setOpen(false)}
+                className="mt-1 rounded-full px-4 py-2 text-sm text-violet-300 transition hover:bg-white/5 hover:text-violet-200"
+              >
+                Client Portal
+              </Link>
             </nav>
           </div>
         ) : null}

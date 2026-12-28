@@ -31,6 +31,7 @@ export async function listPublishedPlans(): Promise<PublicPricingPlan[]> {
       description: pkg.description || pkg.tagline,
       monthlyPriceCents: monthly,
       yearlyPriceCents: yearly,
+      priceCents: pkg.priceCents > 0 ? pkg.priceCents : monthly,
       setupPriceCents: pkg.setupPriceCents,
       currency: pkg.currency,
       features: pkg.features,

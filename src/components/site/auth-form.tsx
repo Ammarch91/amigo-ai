@@ -6,44 +6,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight, Bot, Eye, EyeOff, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { COUNTRIES } from "@/lib/countries";
 
-const COUNTRIES = [
-  "United States",
-  "United Kingdom",
-  "Canada",
-  "Australia",
-  "New Zealand",
-  "Ireland",
-  "India",
-  "Pakistan",
-  "United Arab Emirates",
-  "Saudi Arabia",
-  "Qatar",
-  "Singapore",
-  "Malaysia",
-  "Germany",
-  "France",
-  "Netherlands",
-  "Spain",
-  "Italy",
-  "Sweden",
-  "Norway",
-  "Denmark",
-  "Switzerland",
-  "South Africa",
-  "Nigeria",
-  "Kenya",
-  "Egypt",
-  "Brazil",
-  "Mexico",
-  "Argentina",
-  "Japan",
-  "South Korea",
-  "Philippines",
-  "Indonesia",
-  "Turkey",
-  "Other",
-];
 
 const fieldClass =
   "w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";

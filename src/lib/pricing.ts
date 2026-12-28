@@ -7,6 +7,7 @@ export type PublicPricingPlan = {
   description: string;
   monthlyPriceCents: number;
   yearlyPriceCents: number;
+  priceCents: number;
   setupPriceCents: number;
   currency: string;
   features: string[];
