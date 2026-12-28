@@ -4,22 +4,69 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Bot, Eye, EyeOff, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+
+const COUNTRIES = [
+  "United States",
+  "United Kingdom",
+  "Canada",
+  "Australia",
+  "New Zealand",
+  "Ireland",
+  "India",
+  "Pakistan",
+  "United Arab Emirates",
+  "Saudi Arabia",
+  "Qatar",
+  "Singapore",
+  "Malaysia",
+  "Germany",
+  "France",
+  "Netherlands",
+  "Spain",
+  "Italy",
+  "Sweden",
+  "Norway",
+  "Denmark",
+  "Switzerland",
+  "South Africa",
+  "Nigeria",
+  "Kenya",
+  "Egypt",
+  "Brazil",
+  "Mexico",
+  "Argentina",
+  "Japan",
+  "South Korea",
+  "Philippines",
+  "Indonesia",
+  "Turkey",
+  "Other",
+];
+
+const fieldClass =
+  "w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [country, setCountry] = useState("");
+  const [websiteUrl, setWebsiteUrl] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const isSignUp = mode === "sign-up";
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (mode === "sign-up" && name.trim().length < 2) {
+    if (isSignUp && name.trim().length < 2) {
       setError("Enter your full name.");
       return;
     }
@@ -34,16 +81,38 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
 
     setSubmitting(true);
     try {
-      const result =
-        mode === "sign-in"
-          ? await authClient.signIn.email({ email: email.trim(), password })
-          : await authClient.signUp.email({ name: name.trim(), email: email.trim(), password });
+      const result = isSignUp
+        ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
+        : await authClient.signIn.email({ email: email.trim(), password });
 
       if (result.error) {
         setError(result.error.message ?? "We could not sign you in. Please try again.");
         return;
       }
-      toast.success(mode === "sign-in" ? "Signed in" : "Account created");
+
+      if (isSignUp) {
+        const profile = {
+          businessName: businessName.trim(),
+          country,
+          websiteUrl: websiteUrl.trim(),
+        };
+        if (profile.businessName || profile.country || profile.websiteUrl) {
+          try {
+            const res = await fetch("/api/account/profile", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(profile),
+            });
+            if (!res.ok) {
+              toast.error("Account created. Add your business details in account settings.");
+            }
+          } catch {
+            toast.error("Account created. Add your business details in account settings.");
+          }
+        }
+      }
+
+      toast.success(isSignUp ? "Account created" : "Signed in");
       router.push("/dashboard");
       router.refresh();
     } catch {
@@ -54,107 +123,263 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-16 sm:py-24">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-white">
-          {mode === "sign-in" ? "Sign in to your account" : "Create your account"}
-        </h1>
-        <p className="mt-2 text-sm text-zinc-400">
-          {mode === "sign-in"
-            ? "Track your orders, projects, invoices and support requests."
-            : "Save your details once and track every order you place."}
-        </p>
+    <div className="relative min-h-screen overflow-hidden bg-[#05040a]">
+      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
+        <div className="absolute bottom-[-22%] right-[-8%] h-[420px] w-[520px] rounded-full bg-fuchsia-600/10 blur-[130px]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(139,92,246,0.08),transparent_55%)]" />
       </div>
 
-      <form onSubmit={submit} className="brand-card mt-8 space-y-4 p-6">
-        {mode === "sign-up" && (
-          <div>
-            <label htmlFor="name" className="mb-1.5 block text-sm text-zinc-300">
-              Full name
-            </label>
-            <input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition focus:border-violet-500"
-            />
+      <div
+        className={`relative mx-auto flex min-h-screen w-full flex-col justify-center px-4 py-10 sm:py-14 ${
+          isSignUp ? "max-w-3xl" : "max-w-2xl"
+        }`}
+      >
+        <div className="rounded-3xl border border-white/10 bg-[#0f0a1e] p-6 shadow-[0_40px_140px_-50px_rgba(139,92,246,0.55)] sm:p-10">
+          <div className="flex justify-center">
+            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="BotFlow AI home">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
+                <Bot className="h-6 w-6 text-white" aria-hidden="true" />
+              </span>
+              <span className="text-xl font-semibold tracking-tight text-white">
+                BotFlow <span className="brand-gradient-text">AI</span>
+              </span>
+            </Link>
           </div>
-        )}
-        <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm text-zinc-300">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition focus:border-violet-500"
-          />
-        </div>
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="password" className="text-sm text-zinc-300">
-              Password
-            </label>
-            {mode === "sign-in" && (
-              <Link href="/auth/forgot-password" className="text-xs text-violet-300 hover:text-violet-200">
-                Forgot password?
-              </Link>
+
+          <div className="mt-6 text-center">
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-[2rem]">
+              {isSignUp ? "Create Customer Account" : "Client Portal Sign In"}
+            </h1>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
+              {isSignUp
+                ? "Manage AI automation orders, invoices, projects, and support requests."
+                : "Track your orders, Payoneer invoices, subscriptions, and projects."}
+            </p>
+          </div>
+
+          <form onSubmit={submit} className="mt-8 space-y-5">
+            {isSignUp ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className="mb-1.5 block text-sm text-zinc-300">
+                    Full name
+                  </label>
+                  <input
+                    id="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                    placeholder="Alex Morgan"
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="email" className="mb-1.5 block text-sm text-zinc-300">
+                    Business email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    placeholder="alex@company.com"
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="business-name" className="mb-1.5 block text-sm text-zinc-300">
+                    Business name
+                  </label>
+                  <input
+                    id="business-name"
+                    value={businessName}
+                    onChange={(e) => setBusinessName(e.target.value)}
+                    autoComplete="organization"
+                    placeholder="BrightSmile Dental"
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="country" className="mb-1.5 block text-sm text-zinc-300">
+                    Country
+                  </label>
+                  <select
+                    id="country"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    autoComplete="country-name"
+                    className={fieldClass}
+                  >
+                    <option value="">Select country</option>
+                    {COUNTRIES.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="website" className="mb-1.5 block text-sm text-zinc-300">
+                    Website URL <span className="text-zinc-500">(optional)</span>
+                  </label>
+                  <input
+                    id="website"
+                    type="url"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    autoComplete="url"
+                    placeholder="https://example.com"
+                    className={fieldClass}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="password" className="mb-1.5 block text-sm text-zinc-300">
+                    Password <span className="text-zinc-500">(min 8 characters)</span>
+                  </label>
+                  <PasswordInput
+                    id="password"
+                    value={password}
+                    onChange={setPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((value) => !value)}
+                    autoComplete="new-password"
+                    placeholder="Create a strong password"
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="email" className="mb-1.5 block text-sm text-zinc-300">
+                    Email address
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    className={fieldClass}
+                  />
+                </div>
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <label htmlFor="password" className="text-sm text-zinc-300">
+                      Password
+                    </label>
+                    <Link
+                      href="/auth/forgot-password"
+                      className="text-xs text-violet-300 hover:text-violet-200"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <PasswordInput
+                    id="password"
+                    value={password}
+                    onChange={setPassword}
+                    show={showPassword}
+                    onToggle={() => setShowPassword((value) => !value)}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                  />
+                </div>
+              </div>
             )}
-          </div>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none transition focus:border-violet-500"
-          />
-        </div>
 
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300">
-            {error}
+            {error ? (
+              <p
+                role="alert"
+                className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+              >
+                {error}
+              </p>
+            ) : null}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="brand-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Please wait…
+                </>
+              ) : (
+                <>
+                  {isSignUp ? "Create Account" : "Sign In"}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <p className="mt-6 border-t border-white/10 pt-5 text-center text-sm text-zinc-400">
+            {isSignUp ? (
+              <>
+                Already have an account?{" "}
+                <Link href="/auth/sign-in" className="text-violet-300 hover:text-violet-200">
+                  Sign in here
+                </Link>
+              </>
+            ) : (
+              <>
+                New to BotFlow AI?{" "}
+                <Link href="/auth/sign-up" className="text-violet-300 hover:text-violet-200">
+                  Create a customer account
+                </Link>
+              </>
+            )}
           </p>
-        )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
-        >
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" /> Please wait…
-            </>
-          ) : mode === "sign-in" ? (
-            "Sign in"
-          ) : (
-            "Create account"
-          )}
-        </button>
-      </form>
-
-      <p className="mt-6 text-center text-sm text-zinc-400">
-        {mode === "sign-in" ? (
-          <>
-            New to BotFlow AI?{" "}
-            <Link href="/auth/sign-up" className="text-violet-300 hover:text-violet-200">
-              Create an account
-            </Link>
-          </>
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  show,
+  onToggle,
+  autoComplete,
+  placeholder,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  show: boolean;
+  onToggle: () => void;
+  autoComplete: string;
+  placeholder: string;
+}) {
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={show ? "text" : "password"}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        className={`${fieldClass} pr-11`}
+      />
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={show ? "Hide password" : "Show password"}
+        className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-white/5 hover:text-zinc-300"
+      >
+        {show ? (
+          <EyeOff className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <>
-            Already have an account?{" "}
-            <Link href="/auth/sign-in" className="text-violet-300 hover:text-violet-200">
-              Sign in
-            </Link>
-          </>
+          <Eye className="h-4 w-4" aria-hidden="true" />
         )}
-      </p>
+      </button>
     </div>
   );
 }

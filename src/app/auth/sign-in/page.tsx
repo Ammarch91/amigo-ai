@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/site/auth-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Client Portal Sign In" };
 
 export default function SignInPage() {
   return <AuthForm mode="sign-in" />;
