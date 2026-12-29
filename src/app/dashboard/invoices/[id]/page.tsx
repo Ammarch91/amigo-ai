@@ -55,6 +55,12 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
       stripe = { brand: sub.paymentMethodBrand, last4: sub.paymentMethodLast4 };
     }
   }
+  if (!stripe) {
+    const looksStripe =
+      payment?.provider === "stripe" ||
+      invoice.notes.toLowerCase().includes("stripe subscription invoice");
+    if (looksStripe) stripe = { brand: null, last4: null };
+  }
 
   return (
     <div>
