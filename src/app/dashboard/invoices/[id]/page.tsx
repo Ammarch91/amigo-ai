@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { invoices, invoiceItems, payments, paymentEvidence } from "@/lib/schema";
+import { invoices, invoiceItems, payments, paymentEvidence, subscriptions } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
@@ -42,6 +42,19 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         .orderBy(desc(paymentEvidence.createdAt))
     : [];
   const settings = await getSettings();
+
+  let stripe: { brand: string | null; last4: string | null } | null = null;
+  if (invoice.subscriptionId) {
+    const subRows = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.id, invoice.subscriptionId))
+      .limit(1);
+    const sub = subRows[0];
+    if (sub && (sub.stripeSubscriptionId || sub.collectionMode === "stripe")) {
+      stripe = { brand: sub.paymentMethodBrand, last4: sub.paymentMethodLast4 };
+    }
+  }
 
   return (
     <div>
@@ -133,6 +146,12 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               paymentInstructions: settings.payoneer.paymentInstructions,
             }}
             evidence={evidence}
+            stripe={stripe}
+            invoiceStatus={invoice.status}
+            invoiceNumber={invoice.invoiceNumber}
+            invoiceTotalCents={invoice.totalCents}
+            invoiceCurrency={invoice.currency}
+            invoiceIssueDate={invoice.issueDate}
           />
           {invoice.notes && (
             <Card>

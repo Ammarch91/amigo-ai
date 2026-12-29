@@ -1,4 +1,7 @@
 import PDFDocument from "pdfkit";
+import { eq } from "drizzle-orm";
+import { db } from "./db";
+import { subscriptions } from "./schema";
 import { getInvoiceWithItems } from "./revenue";
 import { getSettings } from "./settings";
 
@@ -11,6 +14,20 @@ export async function buildInvoicePdf(invoiceId: number): Promise<Buffer | null>
   if (!data) return null;
   const { invoice, items } = data;
   const settings = await getSettings();
+
+  let stripeManaged = false;
+  if (invoice.subscriptionId) {
+    const subRows = await db
+      .select({
+        stripeSubscriptionId: subscriptions.stripeSubscriptionId,
+        collectionMode: subscriptions.collectionMode,
+      })
+      .from(subscriptions)
+      .where(eq(subscriptions.id, invoice.subscriptionId))
+      .limit(1);
+    const sub = subRows[0];
+    stripeManaged = Boolean(sub?.stripeSubscriptionId) || sub?.collectionMode === "stripe";
+  }
 
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 50 });
@@ -71,6 +88,19 @@ export async function buildInvoicePdf(invoiceId: number): Promise<Buffer | null>
     doc.text(money(invoice.totalCents, invoice.currency), 420, y, { width: 125, align: "right" });
     y += 40;
 
+    if (stripeManaged) {
+      doc.fontSize(11).fillColor("#111827").text("Payment", 50, y);
+      doc
+        .fontSize(10)
+        .fillColor("#374151")
+        .text(
+          "This invoice is charged automatically to the saved card on file via Stripe. No manual payment is required.",
+          50,
+          y + 16,
+          { width: 495 },
+        );
+      y = doc.y + 20;
+    }
     if (invoice.paymentInstructions) {
       doc.fontSize(11).fillColor("#111827").text("Payment instructions", 50, y);
       doc.fontSize(10).fillColor("#374151").text(invoice.paymentInstructions, 50, y + 16, { width: 495 });

@@ -40,7 +40,7 @@ export default async function AdminInvoicesPage({
     <div>
       <PageHeader
         title="Invoices"
-        description="Generate and track invoices. Marking an invoice paid here does not record a payment — verify the payment in Payoneer first."
+        description="Generate and track invoices. Stripe subscription invoices update automatically. Marking an invoice paid here does not record a payment — verify the transfer before recording it manually."
         action={
           <InvoiceCreateForm
             customers={customers.map((c) => ({ id: c.id, label: `${c.name} (${c.email})` }))}

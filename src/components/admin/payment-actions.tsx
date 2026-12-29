@@ -89,7 +89,7 @@ export function PaymentActions({
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
         >
           {pending === "verify" && <Loader2 className="h-4 w-4 animate-spin" />}
-          Verify payment in Payoneer
+          Verify payment
         </button>
       )}
     </div>

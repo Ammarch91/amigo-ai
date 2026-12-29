@@ -123,7 +123,7 @@ export default async function AdminInvoiceDetailPage({ params }: { params: Promi
               ))}
               {relatedPayments.length === 0 && (
                 <li className="text-sm text-zinc-500">
-                  No payment is linked to this invoice yet. Record a verified payment after checking Payoneer.
+                  No payment is linked to this invoice yet. Stripe subscription invoices are recorded automatically; for manual payments, verify the transfer first.
                 </li>
               )}
             </ul>
