@@ -7,7 +7,6 @@ const columns = [
     title: "Explore",
     links: [
       { href: "/", label: "Home" },
-      { href: "/services", label: "Services" },
       { href: "/pricing", label: "Pricing" },
       { href: "/faq", label: "FAQ" },
       { href: "/about", label: "About" },
@@ -17,9 +16,8 @@ const columns = [
   {
     title: "Get started",
     links: [
-      { href: "/request-quote", label: "Request a quotation" },
-      { href: "/order", label: "Order a package" },
-      { href: "/auth/sign-up", label: "Create an account" },
+      { href: "/pricing", label: "Compare plans" },
+      { href: "/auth/sign-up", label: "Start free trial" },
       { href: "/auth/sign-in", label: "Sign in" },
     ],
   },
@@ -52,25 +50,25 @@ export async function SiteFooter() {
           <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                Ready to take the busywork off your team?
+                Ready to launch your first AI assistant?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Tell us the process you want to automate and we will send back a
-                scoped proposal, a fixed price and a delivery timeline.
+                Start a free trial, build an assistant in minutes and publish it to
+                your website. No credit card required.
               </p>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
-                href="/request-quote"
+                href="/auth/sign-up"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#6964f1] to-[#875df6] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(105,100,241,0.95)] transition hover:brightness-110"
               >
-                Request a quotation <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Start free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/contact"
+                href="/pricing"
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-white/5"
               >
-                Talk to us
+                See pricing
               </Link>
             </div>
           </div>
@@ -87,8 +85,8 @@ export async function SiteFooter() {
               <span className="text-[17px] font-bold tracking-tight">BotFlow AI</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
-              An AI automation agency building chatbots, workflow automation and
-              business integrations for small teams in the USA and UK.
+              Build, train and publish AI support assistants for your website.
+              Subscription plans for small teams, no coding required.
             </p>
 
             <div className="mt-5 flex flex-col gap-2.5">

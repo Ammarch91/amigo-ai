@@ -8,16 +8,14 @@ import {
   MapPin,
   MessageSquare,
   Phone,
+  Sparkles,
 } from "lucide-react";
-import { QuoteRequestForm } from "@/components/site/quote-request-form";
 import { PageHero } from "@/components/site/page-hero";
-import { listPublishedServices } from "@/lib/catalog";
 import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Contact" };
 
 export default async function ContactPage() {
-  const services = await listPublishedServices();
   const settings = await getSettings();
 
   return (
@@ -25,10 +23,10 @@ export default async function ContactPage() {
       <PageHero
         eyebrow="Contact"
         icon={MessageSquare}
-        title="Start with a conversation,"
-        highlight="not a checkout"
-        description="Send your requirements, questions or a rough idea. We reply with a scoped proposal, a fixed price and a delivery timeline — usually within one business day."
-        primary={{ href: "#contact-form", label: "Send a message" }}
+        title="Questions about BotFlow AI?"
+        highlight="We are happy to help"
+        description="Ask about plans, setup or your account. Existing customers can open a support ticket straight from the dashboard for the fastest response."
+        primary={{ href: "/auth/sign-up", label: "Start free trial" }}
         secondary={{ href: "/pricing", label: "See pricing" }}
       />
 
@@ -72,29 +70,67 @@ export default async function ContactPage() {
 
               <div className="mt-7 border-t border-white/10 pt-5">
                 <Link
-                  href="/request-quote"
+                  href="/dashboard/support"
                   className="inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
                 >
-                  Request a custom quotation <ArrowRight className="h-4 w-4" />
+                  Open a support ticket <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>
           </aside>
 
-          <section id="contact-form" className="scroll-mt-24 lg:col-span-3">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl font-bold tracking-tight text-white">
-                Send a message
+          <section className="lg:col-span-3">
+            <div className="brand-card p-6 sm:p-8">
+              <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Self-serve by default
+              </span>
+              <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
+                Most answers live in the product
               </h2>
-              <p className="mt-2 text-zinc-400">
-                Tell us what you want to automate. No payment is taken now — we
-                reply with the scope, the price and the timeline.
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                BotFlow AI is a self-serve platform. Create an account, pick a plan
+                and build your first assistant without waiting for a call. If you get
+                stuck, our team is one message away.
               </p>
-            </div>
-            <div className="mt-6">
-              <QuoteRequestForm
-                services={services.map((s) => ({ id: s.id, title: s.title }))}
-              />
+
+              <ul className="mt-6 space-y-4 text-sm text-zinc-300">
+                <li className="flex gap-3">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500" />
+                  <span>
+                    <strong className="text-white">Pricing &amp; plans</strong> — compare
+                    what each plan includes and start a free trial.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500" />
+                  <span>
+                    <strong className="text-white">Getting started</strong> — the
+                    dashboard walks you through building and publishing an assistant.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500" />
+                  <span>
+                    <strong className="text-white">Account &amp; billing</strong> — manage
+                    your plan, invoices and payments from your dashboard.
+                  </span>
+                </li>
+              </ul>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href="/auth/sign-up"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+                >
+                  Create free account <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/faq"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+                >
+                  Read the FAQ
+                </Link>
+              </div>
             </div>
           </section>
         </div>

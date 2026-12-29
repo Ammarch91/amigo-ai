@@ -71,12 +71,12 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
             <ul className="mt-4 space-y-2 text-sm">
               {orderRows.map((order) => (
                 <li key={order.id}>
-                  <Link href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3 transition hover:border-violet-500/40">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3">
                     <span className="text-white">{order.orderNumber}</span>
                     <span className="flex items-center gap-2 text-zinc-400">
                       {formatDate(order.createdAt)} <StatusBadge status={order.status} />
                     </span>
-                  </Link>
+                  </div>
                 </li>
               ))}
               {orderRows.length === 0 && <li className="text-zinc-500">No orders.</li>}

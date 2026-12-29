@@ -141,7 +141,16 @@ export async function getUserPlan(userId: string): Promise<UserPlan> {
   const today = utcDateString();
 
   const active =
-    rows.find((row) => row.subscription.status === "active" || row.subscription.status === "trialing") ??
+    rows.find((row) => {
+      const sub = row.subscription;
+      if (sub.status === "active") return true;
+      if (sub.status === "trialing") {
+        // A trial only grants access until its end date. Once it lapses the
+        // customer keeps their history but loses access until they pay.
+        return !sub.accessEndsAt || sub.accessEndsAt >= today;
+      }
+      return false;
+    }) ??
     rows.find(
       (row) =>
         row.subscription.status === "cancelled" &&

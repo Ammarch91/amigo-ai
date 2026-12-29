@@ -7,101 +7,91 @@ export const metadata: Metadata = { title: "FAQ" };
 
 const groups = [
   {
-    id: "working-together",
-    title: "Working together",
+    id: "getting-started",
+    title: "Getting started",
     items: [
       {
-        question: "What kind of businesses do you work with?",
+        question: "What is BotFlow AI?",
         answer:
-          "Small and mid-sized teams in the USA and UK, usually between 2 and 50 people. We work best where one process — enquiries, booking, quotes or support — takes up a lot of time every week.",
+          "BotFlow AI is a self-serve platform for building AI support assistants for your website. You train an assistant on your own content, connect the tools you use and publish it in minutes — no code required.",
       },
       {
-        question: "Do we need technical staff on our side?",
+        question: "How do I get started?",
         answer:
-          "No. We ask for access to the tools involved and someone who knows the process well. Our team handles the build, testing and documentation.",
+          "Create a free account, pick a plan to start your trial, then follow the dashboard to build your first assistant. You can publish it to your site or share a hosted link as soon as it is ready.",
       },
       {
-        question: "Can you work with our existing tools?",
+        question: "Do I need technical skills?",
         answer:
-          "Usually yes. We confirm each connection during scoping and flag anything that needs a paid plan or custom work before you commit.",
+          "No. Everything is done from the dashboard with simple forms. If you can fill in a profile and paste some content, you can build an assistant.",
       },
       {
-        question: "Who owns the automation and the data?",
+        question: "Who owns my content and data?",
         answer:
-          "You do. Automations run in your accounts, and we document how each one is set up so you are never locked in.",
+          "You do. Your knowledge base, conversations and leads belong to you, and you can export leads from your dashboard at any time.",
       },
     ],
   },
   {
-    id: "builds",
-    title: "Builds and timelines",
+    id: "plans-billing",
+    title: "Plans and billing",
     items: [
       {
-        question: "How long does a build take?",
+        question: "Is there a free trial?",
         answer:
-          "Timelines are agreed in the written scope before work begins. Most single-workflow builds are scheduled over a few weeks from kickoff, depending on access to your systems and how many edge cases we need to cover.",
+          "Yes. Every plan starts with a 14-day free trial and no credit card is required. Build and test a real assistant before you decide.",
       },
-      {
-        question: "What do you need from us to start?",
-        answer:
-          "A short description of the process, access to the relevant tools such as your calendar, inbox, CRM or spreadsheets, and one person who can answer questions and approve the final flow.",
-      },
-      {
-        question: "What happens if the scope changes mid-build?",
-        answer:
-          "We pause, explain the impact and agree a revised scope and price in writing before continuing. Nothing extra is billed without your approval.",
-      },
-      {
-        question: "Do you test before launch?",
-        answer:
-          "Yes. We test against your real cases and walk your team through the flow before switching it on.",
-      },
-    ],
-  },
-  {
-    id: "pricing-payments",
-    title: "Pricing and payments",
-    items: [
       {
         question: "How is pricing decided?",
         answer:
-          "Every service is scoped individually. You get a fixed price and delivery timeline in writing before work starts. Listed packages show the starting prices for common builds.",
-      },
-      {
-        question: "Are there any monthly costs?",
-        answer:
-          "Only if you choose a monthly management plan, or if the tools we connect charge their own subscriptions. Third-party subscription costs are yours and are confirmed during scoping.",
+          "Plans are priced by the number of assistants, monthly conversations and features you need. Compare the plans on the pricing page to see exactly what is included.",
       },
       {
         question: "How do I pay?",
         answer:
-          "Invoices are paid via Payoneer using the reference shown on the invoice. We verify the payment before starting or continuing work.",
+          "Plan invoices are issued via Payoneer with a clear reference. Payments are verified before your subscription renews, and nothing is charged automatically without an invoice.",
       },
       {
-        question: "Can I stop a monthly plan?",
+        question: "Can I change plans later?",
         answer:
-          "Monthly plans are billed per period. Contact us before the next renewal to change or stop a plan. Work already delivered is not refunded.",
+          "Yes. Upgrade or downgrade at any time from your dashboard. Changes take effect from your next billing period.",
       },
     ],
   },
   {
-    id: "after-launch",
-    title: "After launch",
+    id: "features",
+    title: "Features and limits",
     items: [
       {
-        question: "What support is included?",
+        question: "What can the assistant do?",
         answer:
-          "Every build includes documentation and a handover walkthrough. Ongoing monitoring, fixes and small changes are covered by a monthly plan; without a plan you can request changes as one-off work.",
+          "It can answer questions from your knowledge base, capture leads, book appointments and trigger webhooks — depending on your plan. Higher plans unlock more integrations and higher limits.",
+      },
+      {
+        question: "What happens if I reach my conversation limit?",
+        answer:
+          "Your assistant keeps working, but you will be prompted to upgrade for more monthly conversations. Your data and leads are never lost.",
+      },
+      {
+        question: "Can I use my own domain?",
+        answer:
+          "Custom domains and white-label branding are available on higher plans. You can verify and connect your domain from the dashboard.",
+      },
+    ],
+  },
+  {
+    id: "support",
+    title: "Support",
+    items: [
+      {
+        question: "How do I get help?",
+        answer:
+          "Open a support ticket from your dashboard and our team will reply. You can also email us directly using the details on the contact page.",
       },
       {
         question: "What if something breaks?",
         answer:
-          "Report it through your dashboard or by email and we will investigate. How the fix is billed depends on whether you are on a management plan.",
-      },
-      {
-        question: "Can you add more automations later?",
-        answer:
-          "Yes. Most clients start with one workflow and add more once it is live. Each addition is scoped and quoted separately.",
+          "Report it through the dashboard or by email. Support for the platform is included with your plan.",
       },
     ],
   },
@@ -114,9 +104,9 @@ export default function FaqPage() {
         eyebrow="FAQ"
         icon={HelpCircle}
         title="Straight answers before"
-        highlight="you commit"
-        description="How we scope builds, how payments work and what happens after launch. If your question is not here, ask us directly."
-        primary={{ href: "#working-together", label: "Browse answers" }}
+        highlight="you start"
+        description="How plans work, how billing works and what your assistant can do. If your question is not here, ask us directly."
+        primary={{ href: "#getting-started", label: "Browse answers" }}
         secondary={{ href: "/contact", label: "Ask a question" }}
       />
 
@@ -205,10 +195,10 @@ export default function FaqPage() {
                   Contact us <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/request-quote"
+                  href="/auth/sign-up"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
                 >
-                  Request a quotation
+                  Start free trial
                 </Link>
               </div>
             </div>

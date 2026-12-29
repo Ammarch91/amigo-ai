@@ -9,7 +9,7 @@ import {
   user as users,
   invoices,
   notifications,
-  services,
+  pricingPackages,
 } from "@/lib/schema";
 import { PageHeader, StatCard, StatusBadge, Card } from "@/components/ui-blocks";
 import { formatMoney, formatDate, formatDateTime } from "@/lib/format";
@@ -39,7 +39,7 @@ export default async function AdminOverviewPage() {
     failedPaymentsRow,
     refundedRow,
     outstandingRow,
-    latestOrders,
+    latestSubscriptions,
     latestPayments,
     latestCustomers,
     latestProjects,
@@ -65,11 +65,15 @@ export default async function AdminOverviewPage() {
     db.select({ v: sum(payments.amountCents) }).from(payments).where(eq(payments.status, "refunded")),
     db.select({ v: sum(invoices.totalCents) }).from(invoices).where(sql`${invoices.status} in ('sent','awaiting_payment','overdue')`),
     db
-      .select({ order: orders, serviceTitle: services.title, customerName: users.name })
-      .from(orders)
-      .leftJoin(services, eq(orders.serviceId, services.id))
-      .leftJoin(users, eq(orders.userId, users.id))
-      .orderBy(desc(orders.createdAt))
+      .select({
+        subscription: subscriptions,
+        customerName: users.name,
+        packageName: pricingPackages.name,
+      })
+      .from(subscriptions)
+      .leftJoin(users, eq(subscriptions.userId, users.id))
+      .leftJoin(pricingPackages, eq(subscriptions.packageId, pricingPackages.id))
+      .orderBy(desc(subscriptions.createdAt))
       .limit(6),
     db.select({ payment: payments, customerName: users.name }).from(payments).leftJoin(users, eq(payments.userId, users.id)).orderBy(desc(payments.createdAt)).limit(6),
     db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)).limit(5),
@@ -181,22 +185,22 @@ export default async function AdminOverviewPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Latest orders</h2>
-            <Link href="/admin/orders" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Latest subscriptions</h2>
+            <Link href="/admin/subscriptions" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
           </div>
           <ul className="mt-4 space-y-3">
-            {latestOrders.map(({ order, serviceTitle }) => (
-              <li key={order.id}>
-                <Link href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 transition hover:border-violet-500/40">
+            {latestSubscriptions.map(({ subscription, customerName, packageName }) => (
+              <li key={subscription.id}>
+                <Link href="/admin/subscriptions" className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 transition hover:border-violet-500/40">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-white">{order.orderNumber} · {order.customerName}</p>
-                    <p className="mt-0.5 text-xs text-zinc-500">{serviceTitle ?? "Custom"} · {formatDate(order.createdAt)}</p>
+                    <p className="truncate text-sm font-medium text-white">{subscription.subscriptionNumber} · {customerName ?? "Customer"}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">{packageName ?? "Plan"} · {formatDate(subscription.createdAt)}</p>
                   </div>
-                  <StatusBadge status={order.status} />
+                  <StatusBadge status={subscription.status} />
                 </Link>
               </li>
             ))}
-            {latestOrders.length === 0 && <p className="text-sm text-zinc-500">No orders yet.</p>}
+            {latestSubscriptions.length === 0 && <p className="text-sm text-zinc-500">No subscriptions yet.</p>}
           </ul>
         </Card>
 

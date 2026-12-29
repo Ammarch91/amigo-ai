@@ -105,11 +105,9 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
               <dt className="text-zinc-500">Order</dt>
               <dd className="text-zinc-200">
                 {row.orderNumber ? (
-                  <Link href={`/admin/orders/${project.orderId}`} className="text-violet-300">
-                    {row.orderNumber}
-                  </Link>
+                  <span className="text-zinc-300">{row.orderNumber}</span>
                 ) : (
-                  <span className="text-zinc-500">Not linked — choose an order in project details</span>
+                  <span className="text-zinc-500">Not linked to an order</span>
                 )}
               </dd>
             </div>

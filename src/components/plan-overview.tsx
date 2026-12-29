@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { formatDate, formatMoney } from "@/lib/format";
-import { orderHref, type BillingCycle } from "@/lib/pricing";
+import type { BillingCycle } from "@/lib/pricing";
 import type { PlanFeatures, PlanLimits } from "@/lib/plans";
 import { BillingToggle } from "@/components/site/billing-toggle";
 import { EmptyState, StatusBadge } from "@/components/ui-blocks";
@@ -183,6 +183,67 @@ export function PlanOverview({
     }
   }
 
+  async function subscribe(plan: PlanChoice) {
+    setPendingPlanId(plan.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/account/plan/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          packageId: plan.id,
+          billingInterval: cycle === "yearly" ? "year" : "month",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not start your trial.");
+      const data = json.data as {
+        subscriptionNumber: string;
+        packageId: number;
+        planName: string;
+        planSlug: string;
+        amountCents: number;
+        currency: string;
+        interval: "month" | "year";
+        startDate: string;
+        trialEndsAt: string;
+        limits: PlanLimits;
+        features: PlanFeatures;
+      };
+      setCurrent((prev) => ({
+        ...prev,
+        status: "trialing",
+        hasAccess: true,
+        planName: data.planName,
+        planSlug: data.planSlug,
+        packageId: data.packageId,
+        subscriptionNumber: data.subscriptionNumber,
+        amountCents: data.amountCents,
+        currency: data.currency,
+        interval: data.interval === "year" ? "year" : "month",
+        startDate: data.startDate,
+        nextBillingDate: data.trialEndsAt,
+        accessEndsAt: data.trialEndsAt,
+        projectedAccessEnd: data.trialEndsAt,
+        cancelledAt: null,
+        limits: data.limits,
+        features: data.features,
+        grandfather: false,
+      }));
+      setNotice(
+        `Your ${data.planName} free trial is active until ${formatDate(data.trialEndsAt)}. We've issued a Payoneer invoice — pay it to keep access after the trial.`,
+      );
+      toast.success(`${data.planName} trial started`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Could not start your trial.";
+      setError(message);
+      toast.error(message);
+    } finally {
+      setPendingPlanId(null);
+    }
+  }
+
   async function cancelPlan() {
     setCancelling(true);
     setError(null);
@@ -222,17 +283,21 @@ export function PlanOverview({
 
     if (!hasSubscription) {
       const featured = plan.isFeatured;
+      const pending = pendingPlanId === plan.id;
       return (
-        <Link
-          href={orderHref(plan.slug, cycle)}
-          className={`mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${
+        <button
+          type="button"
+          disabled={pendingPlanId !== null}
+          onClick={() => void subscribe(plan)}
+          className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:opacity-60 ${
             featured
               ? "brand-glow bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
               : "border border-white/15 text-white hover:border-violet-500/40 hover:bg-white/5"
           }`}
         >
-          Choose {plan.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+          {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          Start {plan.name} free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
       );
     }
 
@@ -436,7 +501,7 @@ export function PlanOverview({
             <p className="mt-1 text-sm text-zinc-500">
               {hasSubscription
                 ? "Switch any time — your new limits take effect right away and your next invoice reflects the new price."
-                : "Plans are invoiced manually via Payoneer — nothing is charged automatically."}
+                : "Start a 14-day free trial. Plans are invoiced manually via Payoneer — nothing is charged automatically."}
             </p>
           </div>
           {hasSubscription ? (
@@ -512,7 +577,7 @@ export function PlanOverview({
           {history.length === 0 ? (
             <EmptyState
               title="No payments yet"
-              description="Invoices and payments for your plans and one-time orders will appear here."
+              description="Invoices and payments for your subscription will appear here."
             />
           ) : (
             <div className="brand-card overflow-x-auto">

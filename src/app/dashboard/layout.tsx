@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, LayoutDashboard, FileText, FolderKanban, Inbox, MessagesSquare, CreditCard, Receipt, Repeat, LifeBuoy, Settings, Sparkles, Palette, BadgeCheck } from "lucide-react";
+import { Bot, LayoutDashboard, FolderKanban, Inbox, MessagesSquare, CreditCard, Receipt, Repeat, LifeBuoy, Settings, Sparkles, Palette, BadgeCheck } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { getUserPlan } from "@/lib/plans";
@@ -14,8 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const nav = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/plan", label: plan.hasAccess ? "My plan" : "Upgrade", icon: BadgeCheck },
-    { href: "/dashboard/orders", label: "My orders", icon: FileText },
-    { href: "/dashboard/projects", label: "My projects", icon: FolderKanban },
+    { href: "/dashboard/projects", label: "My assistants", icon: FolderKanban },
     { href: "/dashboard/templates", label: "Templates", icon: Sparkles },
     { href: "/dashboard/workspace", label: "Branding", icon: Palette },
     { href: "/dashboard/leads", label: "Leads", icon: Inbox },

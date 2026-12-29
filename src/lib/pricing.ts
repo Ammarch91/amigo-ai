@@ -24,7 +24,3 @@ export function planSavingsPercent(plan: PublicPricingPlan) {
   const fullYear = plan.monthlyPriceCents * 12;
   return Math.max(0, Math.round((1 - plan.yearlyPriceCents / fullYear) * 100));
 }
-
-export function orderHref(slug: string, cycle: BillingCycle) {
-  return `/order?package=${encodeURIComponent(slug)}&billing=${cycle}`;
-}

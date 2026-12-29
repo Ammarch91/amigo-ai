@@ -106,7 +106,7 @@ export default async function MyPlanPage() {
     currency: payment.currency,
     method: payment.method ? titleCase(payment.method) : "Payoneer",
     status: payment.status,
-    href: orderNumber ? `/dashboard/orders/${orderNumber}` : null,
+    href: null,
   }));
 
   return (

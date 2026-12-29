@@ -7,6 +7,7 @@ import { PageHeader, StatusBadge, EmptyState, Card } from "@/components/ui-block
 import { formatDate } from "@/lib/format";
 import { getAssistantCount, getUserPlan } from "@/lib/plans";
 import { Progress } from "@/components/ui/progress";
+import { NewProjectForm } from "@/components/dashboard/new-project-form";
 
 export const metadata = { title: "My projects" };
 
@@ -35,7 +36,14 @@ export default async function MyProjectsPage() {
 
   return (
     <div>
-      <PageHeader title="My projects" description="Track the progress of every build we are delivering for you." />
+      <PageHeader
+        title="My assistants"
+        description="Create and manage your AI assistants. Each assistant has its own knowledge base, integrations and public chat link."
+      />
+
+      <div className="mb-6 flex justify-end">
+        <NewProjectForm hasAccess={plan.hasAccess} />
+      </div>
 
       <div className="mb-6 brand-card p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -74,8 +82,8 @@ export default async function MyProjectsPage() {
 
       {rows.length === 0 ? (
         <EmptyState
-          title="No projects yet"
-          description="Once your order is confirmed and paid, we create a project so you can follow progress here."
+          title="No assistants yet"
+          description="Create your first AI assistant, configure its knowledge base, then publish it to start handling conversations."
         />
       ) : (
         <div className="space-y-6">

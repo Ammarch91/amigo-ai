@@ -199,7 +199,7 @@ export default async function AdminReportsPage({
       </Card>
 
       <p className="mt-6 text-xs text-zinc-500">
-        Need a different view? Review individual <Link href="/admin/payments" className="text-violet-300 hover:text-violet-200">payments</Link> or <Link href="/admin/orders" className="text-violet-300 hover:text-violet-200">orders</Link>.
+        Need a different view? Review individual <Link href="/admin/payments" className="text-violet-300 hover:text-violet-200">payments</Link>.
         {series.length === 0 && <span className="ml-1">No verified revenue in this window yet.</span>}
       </p>
     </div>

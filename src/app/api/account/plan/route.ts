@@ -40,8 +40,8 @@ export async function PATCH(req: Request) {
 
     const plan = await getUserPlan(user.id);
     if (!plan.subscription) {
-      return fail("Choose a plan on the order page to start a subscription.", 409, {
-        orderUrl: `/order?package=${encodeURIComponent(target.slug)}&billing=month`,
+      return fail("Start a subscription before switching plans.", 409, {
+        planUrl: "/dashboard/plan",
       });
     }
 

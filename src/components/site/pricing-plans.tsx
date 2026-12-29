@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import {
-  orderHref,
   planPriceCents,
   planSavingsPercent,
   type BillingCycle,
@@ -31,7 +30,7 @@ export function PricingPlans({ plans }: { plans: PublicPricingPlan[] }) {
         <BillingToggle value={billing} onChange={setBilling} maxSavings={maxSavings} />
         <p className="max-w-xl text-center text-xs leading-relaxed text-zinc-500">
           {billing === "yearly" ? "Billed annually. " : "Billed monthly. "}
-          Plans are invoiced manually via Payoneer — nothing is charged automatically.
+          Every plan starts with a 14-day free trial — cancel anytime, no card required.
         </p>
       </div>
 
@@ -104,14 +103,14 @@ export function PricingPlans({ plans }: { plans: PublicPricingPlan[] }) {
               )}
 
               <Link
-                href={orderHref(plan.slug, billing)}
+                href={`/auth/sign-up?plan=${encodeURIComponent(plan.slug)}&billing=${billing}`}
                 className={`mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${
                   plan.isFeatured
                     ? "brand-glow bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
                     : "border border-white/15 text-white hover:border-violet-500/40 hover:bg-white/5"
                 }`}
               >
-                Choose {plan.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                Start {plan.name} free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </article>
           );

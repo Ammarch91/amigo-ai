@@ -17,9 +17,9 @@ export default async function PricingPage() {
         icon={Receipt}
         title="Three simple plans"
         highlight="built to grow with you"
-        description="Complete AI automation packages with everything included. Choose monthly or yearly billing — every plan is invoiced manually via Payoneer, with nothing charged automatically."
+        description="Self-serve AI assistant plans with everything included. Every plan starts with a 14-day free trial, is invoiced via Payoneer and can be cancelled anytime. Choose monthly or yearly billing to compare."
         primary={{ href: "#plans", label: "Compare plans" }}
-        secondary={{ href: "/request-quote", label: "Request a custom quote" }}
+        secondary={{ href: "/auth/sign-up", label: "Start free trial" }}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
@@ -29,8 +29,9 @@ export default async function PricingPage() {
               Pick the plan that fits
             </h2>
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-              Every plan covers setup, delivery and ongoing support. Switch between
-              monthly and yearly billing to compare prices.
+              Every plan includes your own dashboard, assistant builder and support
+              tools. Start a free trial, then switch between monthly and yearly
+              billing to compare prices.
             </p>
           </div>
 
@@ -39,17 +40,17 @@ export default async function PricingPage() {
 
         <div className="brand-card mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-semibold text-white">Need a custom quote?</h2>
+            <h2 className="text-lg font-semibold text-white">Not ready to commit?</h2>
             <p className="mt-1 text-sm text-zinc-400">
-              Scoped pricing for one-off builds, multi-system integrations and
-              enterprise workflows.
+              Create an account and explore the dashboard. You only pick a plan when
+              you are ready to publish your first assistant.
             </p>
           </div>
           <Link
-            href="/request-quote"
+            href="/auth/sign-up"
             className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
           >
-            Request a quotation <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Create free account <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

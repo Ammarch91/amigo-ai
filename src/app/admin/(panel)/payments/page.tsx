@@ -161,9 +161,7 @@ export default async function AdminPaymentsPage({
                   </td>
                   <td className="px-4 py-4">
                     {payment.orderId ? (
-                      <Link href={`/admin/orders/${payment.orderId}`} className="text-violet-300 hover:text-violet-200">
-                        {orderNumber}
-                      </Link>
+                      <span className="text-zinc-300">{orderNumber}</span>
                     ) : (
                       <span className="text-zinc-500">—</span>
                     )}
