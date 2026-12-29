@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { invoices, orders, user as users } from "@/lib/schema";
+import { invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { InvoiceCreateForm } from "@/components/admin/invoice-create-form";
@@ -21,22 +21,19 @@ export default async function AdminInvoicesPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, totalPages);
 
-  const [rows, customers, orderOptions] = await Promise.all([
+  const [rows, customers] = await Promise.all([
     db
       .select({
         invoice: invoices,
-        orderNumber: orders.orderNumber,
         customerName: users.name,
         customerEmail: users.email,
       })
       .from(invoices)
-      .leftJoin(orders, eq(invoices.orderId, orders.id))
       .leftJoin(users, eq(invoices.userId, users.id))
       .orderBy(desc(invoices.createdAt))
       .limit(PAGE_SIZE)
       .offset((current - 1) * PAGE_SIZE),
     db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
-    db.select({ id: orders.id, orderNumber: orders.orderNumber, customerName: orders.customerName }).from(orders).orderBy(desc(orders.createdAt)).limit(100),
   ]);
 
   return (
@@ -47,13 +44,13 @@ export default async function AdminInvoicesPage({
         action={
           <InvoiceCreateForm
             customers={customers.map((c) => ({ id: c.id, label: `${c.name} (${c.email})` }))}
-            orders={orderOptions.map((o) => ({ id: String(o.id), label: `${o.orderNumber} — ${o.customerName}` }))}
+            orders={[]}
           />
         }
       />
 
       {rows.length === 0 ? (
-        <EmptyState title="No invoices yet" description="Create an invoice or issue one from an order." />
+        <EmptyState title="No invoices yet" description="Subscription invoices from Stripe appear here automatically." />
       ) : (
         <div className="brand-card">
           <div className="overflow-x-auto">
@@ -62,7 +59,6 @@ export default async function AdminInvoicesPage({
               <tr>
                 <th className="px-4 py-3.5 font-medium">Invoice</th>
                 <th className="px-4 py-3.5 font-medium">Customer</th>
-                <th className="px-4 py-3.5 font-medium">Order</th>
                 <th className="px-4 py-3.5 font-medium">Issued</th>
                 <th className="px-4 py-3.5 font-medium">Due</th>
                 <th className="px-4 py-3.5 font-medium">Total</th>
@@ -71,7 +67,7 @@ export default async function AdminInvoicesPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {rows.map(({ invoice, orderNumber }) => (
+              {rows.map(({ invoice }) => (
                 <tr key={invoice.id}>
                   <td className="px-4 py-4">
                     <Link href={`/admin/invoices/${invoice.id}`} className="font-medium text-violet-300 hover:text-violet-200">
@@ -82,7 +78,6 @@ export default async function AdminInvoicesPage({
                     <p className="text-zinc-200">{invoice.billingName || "—"}</p>
                     <p className="text-xs text-zinc-500">{invoice.billingEmail}</p>
                   </td>
-                  <td className="px-4 py-4 text-zinc-400">{orderNumber ?? "—"}</td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(invoice.issueDate)}</td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(invoice.dueDate)}</td>
                   <td className="px-4 py-4 text-zinc-200">{formatMoney(invoice.totalCents, invoice.currency)}</td>

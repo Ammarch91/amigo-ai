@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { invoices, orders } from "@/lib/schema";
+import { invoices } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
@@ -24,9 +24,8 @@ export default async function MyInvoicesPage({
   const current = Math.min(page, totalPages);
 
   const rows = await db
-    .select({ invoice: invoices, orderNumber: orders.orderNumber })
+    .select({ invoice: invoices })
     .from(invoices)
-    .leftJoin(orders, eq(invoices.orderId, orders.id))
     .where(where)
     .orderBy(desc(invoices.createdAt))
     .limit(PAGE_SIZE)
@@ -48,7 +47,6 @@ export default async function MyInvoicesPage({
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-5 py-3.5 font-medium">Invoice</th>
-                <th className="px-5 py-3.5 font-medium">Order</th>
                 <th className="px-5 py-3.5 font-medium">Issued</th>
                 <th className="px-5 py-3.5 font-medium">Due</th>
                 <th className="px-5 py-3.5 font-medium">Amount</th>
@@ -57,7 +55,7 @@ export default async function MyInvoicesPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {rows.map(({ invoice, orderNumber }) => (
+              {rows.map(({ invoice }) => (
                 <tr key={invoice.id}>
                   <td className="px-5 py-4">
                     <Link
@@ -67,7 +65,6 @@ export default async function MyInvoicesPage({
                       {invoice.invoiceNumber}
                     </Link>
                   </td>
-                  <td className="px-5 py-4 text-zinc-300">{orderNumber ?? "—"}</td>
                   <td className="px-5 py-4 text-zinc-400">{formatDate(invoice.issueDate)}</td>
                   <td className="px-5 py-4 text-zinc-400">{formatDate(invoice.dueDate)}</td>
                   <td className="px-5 py-4 text-zinc-200">

@@ -10,7 +10,7 @@ import { getUserPlan, planPriceForInterval, resolveLimitsFromPackage } from "@/l
 import { formatMoney } from "@/lib/format";
 import { normalizeInterval } from "@/lib/billing";
 import { stripeConfigured, STRIPE_TRIAL_DAYS } from "@/lib/stripe";
-import { CheckoutButton } from "@/components/subscribe/checkout-button";
+import { PaymentMethodForm } from "@/components/subscribe/payment-method-form";
 
 export const metadata: Metadata = { title: "Start your subscription" };
 
@@ -42,6 +42,8 @@ export default async function SubscribePaymentPage({
   const priceCents = planPriceForInterval(plan, interval);
   const resolved = resolveLimitsFromPackage(plan);
   const features = plan.features.slice(0, 6);
+  const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
+  const paymentsReady = stripeConfigured() && Boolean(publishableKey);
 
   const switchHref = (targetSlug: string, billing: string) =>
     `/subscribe/payment?plan=${encodeURIComponent(targetSlug)}&billing=${billing}`;
@@ -69,12 +71,12 @@ export default async function SubscribePaymentPage({
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Step 2 of 2
           </span>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Start your {plan.name} free trial
+            Add your payment method
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-            You won&apos;t be charged today. We&apos;ll save your card securely and start a{" "}
-            {STRIPE_TRIAL_DAYS}-day free trial. After the trial your subscription renews
-            automatically until you cancel. You can change your plan below.
+            You won&apos;t be charged today. Save your card securely to start a {STRIPE_TRIAL_DAYS}-day
+            free trial of the <span className="font-medium text-white">{plan.name}</span> plan. After
+            the trial your subscription renews automatically until you cancel.
           </p>
 
           {params.canceled ? (
@@ -184,11 +186,12 @@ export default async function SubscribePaymentPage({
           </div>
 
           <div className="mt-6">
-            {stripeConfigured() ? (
-              <CheckoutButton
+            {paymentsReady ? (
+              <PaymentMethodForm
                 packageId={plan.id}
                 billingInterval={interval}
                 planName={plan.name}
+                publishableKey={publishableKey}
               />
             ) : (
               <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
@@ -196,11 +199,6 @@ export default async function SubscribePaymentPage({
               </p>
             )}
           </div>
-
-          <p className="mt-5 flex items-center justify-center gap-1.5 text-xs text-zinc-500">
-            <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Card details are handled by Stripe.
-            We never store your card number.
-          </p>
 
           <div className="mt-6 flex justify-center">
             <Link href="/pricing" className="text-sm text-violet-300 transition hover:text-violet-200">

@@ -26,3 +26,20 @@ export function requestOrigin(req: Request) {
   if (host) return `${proto}://${host}`;
   return new URL(req.url).origin;
 }
+
+type PlanLike = { id: number; name: string; tagline?: string | null };
+
+export async function ensurePlanProductId(plan: PlanLike): Promise<string> {
+  const stripe = getStripe();
+  const marker = String(plan.id);
+  const existing = await stripe.products.list({ active: true, limit: 100 });
+  const match = existing.data.find((p) => p.metadata?.botflowPackageId === marker);
+  if (match) return match.id;
+
+  const product = await stripe.products.create({
+    name: `${plan.name} plan`,
+    description: plan.tagline || undefined,
+    metadata: { botflowPackageId: marker },
+  });
+  return product.id;
+}

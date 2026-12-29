@@ -191,31 +191,10 @@ export function PlanOverview({
     setPendingPlanId(plan.id);
     setError(null);
     setNotice(null);
-    try {
-      const res = await fetch("/api/account/plan/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          packageId: plan.id,
-          billingInterval: cycle === "yearly" ? "year" : "month",
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        if (json.planUrl) {
-          router.push(json.planUrl as string);
-          return;
-        }
-        throw new Error(json.error ?? "Could not start checkout.");
-      }
-      window.location.assign(json.data.url as string);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not start checkout.";
-      setError(message);
-      toast.error(message);
-    } finally {
-      setPendingPlanId(null);
-    }
+    router.push(
+      `/subscribe/payment?plan=${encodeURIComponent(plan.slug)}&billing=${cycle === "yearly" ? "year" : "month"}`,
+    );
+    setPendingPlanId(null);
   }
 
   async function cancelPlan() {

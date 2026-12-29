@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { payments, paymentEvidence, orders, invoices, user as users } from "@/lib/schema";
+import { payments, paymentEvidence, invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PaymentActions } from "@/components/admin/payment-actions";
@@ -15,15 +15,13 @@ const STATUSES = ["pending", "awaiting_verification", "processing", "paid", "fai
 export default async function AdminPaymentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; orderId?: string; page?: string }>;
+  searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   const params = await searchParams;
   const status = params.status && STATUSES.includes(params.status) ? params.status : null;
-  const orderFilter = params.orderId ? Number(params.orderId) : null;
 
   const conditions = [];
   if (status) conditions.push(eq(payments.status, status));
-  if (orderFilter && Number.isFinite(orderFilter)) conditions.push(eq(payments.orderId, orderFilter));
 
   const page = parsePage(params.page);
   const where = conditions.length ? and(...conditions) : undefined;
@@ -32,28 +30,21 @@ export default async function AdminPaymentsPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, totalPages);
 
-  const [rows, orderOptions, invoiceOptions] = await Promise.all([
+  const [rows, invoiceOptions] = await Promise.all([
     db
       .select({
         payment: payments,
-        orderNumber: orders.orderNumber,
         invoiceNumber: invoices.invoiceNumber,
         customerName: users.name,
         customerEmail: users.email,
       })
       .from(payments)
-      .leftJoin(orders, eq(payments.orderId, orders.id))
       .leftJoin(invoices, eq(payments.invoiceId, invoices.id))
       .leftJoin(users, eq(payments.userId, users.id))
       .where(where)
       .orderBy(desc(payments.createdAt))
       .limit(PAGE_SIZE)
       .offset((current - 1) * PAGE_SIZE),
-    db
-      .select({ id: orders.id, orderNumber: orders.orderNumber, customerName: orders.customerName })
-      .from(orders)
-      .orderBy(desc(orders.createdAt))
-      .limit(100),
     db
       .select({ id: invoices.id, invoiceNumber: invoices.invoiceNumber })
       .from(invoices)
@@ -105,9 +96,8 @@ export default async function AdminPaymentsPage({
 
       <div className="mb-6">
         <RecordPaymentForm
-          orders={orderOptions.map((o) => ({ id: o.id, label: `${o.orderNumber} — ${o.customerName}` }))}
+          orders={[]}
           invoices={invoiceOptions.map((i) => ({ id: i.id, label: i.invoiceNumber }))}
-          defaultOrderId={orderFilter ?? undefined}
         />
       </div>
 
@@ -130,7 +120,7 @@ export default async function AdminPaymentsPage({
       {rows.length === 0 ? (
         <EmptyState
           title="No payments yet"
-          description="Issue an invoice on an order to create the first payment request."
+          description="Subscription payments from Stripe and recorded payments appear here."
         />
       ) : (
         <div className="brand-card">
@@ -139,7 +129,6 @@ export default async function AdminPaymentsPage({
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-4 py-3.5 font-medium">Transaction</th>
-                <th className="px-4 py-3.5 font-medium">Order</th>
                 <th className="px-4 py-3.5 font-medium">Customer</th>
                 <th className="px-4 py-3.5 font-medium">Amount</th>
                 <th className="px-4 py-3.5 font-medium">Type</th>
@@ -151,19 +140,12 @@ export default async function AdminPaymentsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {rows.map(({ payment, orderNumber, invoiceNumber, customerName, customerEmail }) => (
+              {rows.map(({ payment, invoiceNumber, customerName, customerEmail }) => (
                 <tr key={payment.id}>
                   <td className="px-4 py-4">
                     <p className="font-medium text-white">{payment.transactionId}</p>
                     {invoiceNumber && (
                       <p className="text-xs text-zinc-500">Invoice {invoiceNumber}</p>
-                    )}
-                  </td>
-                  <td className="px-4 py-4">
-                    {payment.orderId ? (
-                      <span className="text-zinc-300">{orderNumber}</span>
-                    ) : (
-                      <span className="text-zinc-500">—</span>
                     )}
                   </td>
                   <td className="px-4 py-4">
@@ -202,7 +184,7 @@ export default async function AdminPaymentsPage({
             page={current}
             total={total}
             basePath="/admin/payments"
-            query={{ status: status ?? "", orderId: orderFilter ? String(orderFilter) : "" }}
+            query={{ status: status ?? "" }}
           />
         </div>
       )}

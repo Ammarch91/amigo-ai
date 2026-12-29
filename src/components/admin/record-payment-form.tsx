@@ -117,20 +117,22 @@ export function RecordPaymentForm({
                 revenue.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="rp-order" className="mb-1.5 block text-sm text-zinc-300">Order</label>
-                  <select
-                    id="rp-order"
-                    value={form.orderId}
-                    onChange={(e) => setForm({ ...form, orderId: e.target.value })}
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
-                  >
-                    <option value="">None</option>
-                    {orders.map((o) => (
-                      <option key={o.id} value={o.id}>{o.label}</option>
-                    ))}
-                  </select>
-                </div>
+                {orders.length > 0 && (
+                  <div>
+                    <label htmlFor="rp-order" className="mb-1.5 block text-sm text-zinc-300">Order</label>
+                    <select
+                      id="rp-order"
+                      value={form.orderId}
+                      onChange={(e) => setForm({ ...form, orderId: e.target.value })}
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+                    >
+                      <option value="">None</option>
+                      {orders.map((o) => (
+                        <option key={o.id} value={o.id}>{o.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div>
                   <label htmlFor="rp-invoice" className="mb-1.5 block text-sm text-zinc-300">Invoice</label>
                   <select

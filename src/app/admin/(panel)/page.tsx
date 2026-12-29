@@ -2,7 +2,6 @@ import Link from "next/link";
 import { count, desc, eq, gte, sql, sum, isNull, and } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  orders,
   payments,
   projects,
   subscriptions,
@@ -29,9 +28,6 @@ export default async function AdminOverviewPage() {
     yearRevenueRow,
     customerCountRow,
     newCustomerRow,
-    orderCountRow,
-    pendingOrdersRow,
-    paidOrdersRow,
     activeProjectsRow,
     completedProjectsRow,
     activeSubsRow,
@@ -54,9 +50,6 @@ export default async function AdminOverviewPage() {
     db.select({ v: sum(payments.amountCents) }).from(payments).where(and(eq(payments.status, "paid"), gte(payments.paidAt, startOfYear))),
     db.select({ v: count() }).from(users).where(eq(users.role, "customer")),
     db.select({ v: count() }).from(users).where(and(eq(users.role, "customer"), gte(users.createdAt, startOfMonth))),
-    db.select({ v: count() }).from(orders),
-    db.select({ v: count() }).from(orders).where(sql`${orders.status} in ('new','under_review','awaiting_payment')`),
-    db.select({ v: count() }).from(orders).where(eq(orders.status, "paid")),
     db.select({ v: count() }).from(projects).where(sql`${projects.status} not in ('completed','cancelled')`),
     db.select({ v: count() }).from(projects).where(eq(projects.status, "completed")),
     db.select({ v: count() }).from(subscriptions).where(eq(subscriptions.status, "active")),
@@ -116,8 +109,6 @@ export default async function AdminOverviewPage() {
         <StatCard label="Revenue this year" value={formatMoney(yearRevenue)} />
         <StatCard label="Refunded" value={formatMoney(refunded)} />
         <StatCard label="Total customers" value={String(customerCountRow[0]?.v ?? 0)} hint={`${newCustomerRow[0]?.v ?? 0} new this month`} />
-        <StatCard label="Total orders" value={String(orderCountRow[0]?.v ?? 0)} />
-        <StatCard label="Pending orders" value={String(pendingOrdersRow[0]?.v ?? 0)} hint={`${paidOrdersRow[0]?.v ?? 0} paid`} />
         <StatCard label="Pending payments" value={String(pendingPaymentsRow[0]?.c ?? 0)} hint={`${formatMoney(pendingAmount)} awaiting`} />
         <StatCard label="Active projects" value={String(activeProjectsRow[0]?.v ?? 0)} hint={`${completedProjectsRow[0]?.v ?? 0} completed`} />
         <StatCard label="Active subscriptions" value={String(activeSubsRow[0]?.v ?? 0)} hint={`${formatMoney(Number(monthlyProjected[0]?.v ?? 0))} projected per period`} />

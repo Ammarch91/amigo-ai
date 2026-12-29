@@ -22,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/dashboard/payments", label: "My payments", icon: CreditCard },
     { href: "/dashboard/invoices", label: "My invoices", icon: Receipt },
     { href: "/dashboard/subscriptions", label: "Subscriptions", icon: Repeat },
+    { href: "/dashboard/payment-method", label: "Payment method", icon: CreditCard },
     { href: "/dashboard/support", label: "Support", icon: LifeBuoy },
     { href: "/dashboard/settings", label: "Account settings", icon: Settings },
   ];

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { and, eq, gte, lte, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { payments, invoices, orders } from "@/lib/schema";
+import { payments, invoices } from "@/lib/schema";
 import { PageHeader, StatCard, Card } from "@/components/ui-blocks";
 import { RevenueLineChart, CategoryPieChart } from "@/components/admin/charts";
 import { formatMoney } from "@/lib/format";
@@ -32,7 +32,7 @@ export default async function AdminReportsPage({
   const spanDays = Math.max(1, Math.round((to.getTime() - from.getTime()) / (24 * 60 * 60 * 1000)));
   const granularity: "day" | "month" = spanDays > 120 ? "month" : "day";
 
-  const [series, byService, byType, byCustomer, totals, outstanding, refunds, failedCount, cancelledCount] =
+  const [series, byService, byType, byCustomer, totals, outstanding, refunds, failedCount] =
     await Promise.all([
       revenueByPeriod(from, to, granularity),
       revenueByService(from, to),
@@ -54,10 +54,6 @@ export default async function AdminReportsPage({
         .select({ count: sql<string>`count(*)` })
         .from(payments)
         .where(and(eq(payments.status, "failed"), gte(payments.createdAt, from), lte(payments.createdAt, to))),
-      db
-        .select({ count: sql<string>`count(*)` })
-        .from(orders)
-        .where(and(eq(orders.status, "cancelled"), gte(orders.createdAt, from), lte(orders.createdAt, to))),
     ]);
 
   const totalRevenueCents = Number(totals[0]?.total ?? 0);
@@ -111,7 +107,6 @@ export default async function AdminReportsPage({
         />
         <StatCard label="Refunds" value={formatMoney(Number(refunds[0]?.total ?? 0))} hint={`${refunds[0]?.count ?? 0} payment(s)`} />
         <StatCard label="Failed payments" value={String(failedCount[0]?.count ?? 0)} hint="In selected period" />
-        <StatCard label="Cancelled orders" value={String(cancelledCount[0]?.count ?? 0)} hint="In selected period" />
         <StatCard label="Period" value={`${spanDays} days`} hint={granularity === "month" ? "Grouped by month" : "Grouped by day"} />
       </div>
 

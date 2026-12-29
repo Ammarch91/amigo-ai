@@ -131,7 +131,7 @@ export function AuthForm({
             </h1>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
               {isSignUp
-                ? "Manage AI automation orders, invoices, projects, and support requests."
+                ? "Manage your AI assistants, subscription, invoices, and support requests."
                 : "Track your subscriptions, invoices, and account activity."}
             </p>
           </div>

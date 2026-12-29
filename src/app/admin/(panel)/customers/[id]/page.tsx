@@ -4,7 +4,6 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   customerProfiles,
-  orders,
   payments,
   projects,
   subscriptions,
@@ -23,9 +22,8 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
   const customer = rows[0];
   if (!customer) notFound();
 
-  const [profileRows, orderRows, paymentRows, projectRows, subRows] = await Promise.all([
+  const [profileRows, paymentRows, projectRows, subRows] = await Promise.all([
     db.select().from(customerProfiles).where(eq(customerProfiles.userId, id)).limit(1),
-    db.select().from(orders).where(eq(orders.userId, id)).orderBy(desc(orders.createdAt)),
     db.select().from(payments).where(eq(payments.userId, id)).orderBy(desc(payments.createdAt)),
     db.select().from(projects).where(eq(projects.customerId, id)).orderBy(desc(projects.createdAt)),
     db.select().from(subscriptions).where(eq(subscriptions.userId, id)).orderBy(desc(subscriptions.createdAt)),
@@ -47,7 +45,6 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Orders" value={String(orderRows.length)} />
         <StatCard label="Projects" value={String(projectRows.length)} />
         <StatCard label="Subscriptions" value={String(subRows.length)} />
         <StatCard label="Verified revenue" value={formatMoney(collected)} />
@@ -104,23 +101,6 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         />
 
         <div className="space-y-6">
-          <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Orders</h2>
-            <ul className="mt-4 space-y-2 text-sm">
-              {orderRows.map((order) => (
-                <li key={order.id}>
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3">
-                    <span className="text-white">{order.orderNumber}</span>
-                    <span className="flex items-center gap-2 text-zinc-400">
-                      {formatDate(order.createdAt)} <StatusBadge status={order.status} />
-                    </span>
-                  </div>
-                </li>
-              ))}
-              {orderRows.length === 0 && <li className="text-zinc-500">No orders.</li>}
-            </ul>
-          </Card>
-
           <Card>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Payments</h2>
             <ul className="mt-4 space-y-2 text-sm">

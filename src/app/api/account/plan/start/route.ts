@@ -4,12 +4,18 @@ import { db } from "@/lib/db";
 import { pricingPackages } from "@/lib/schema";
 import { fail, guardRateLimit, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { getUserPlan, planPriceForInterval } from "@/lib/plans";
-import { ensureStripeCustomer } from "@/lib/billing";
-import { getStripe, requestOrigin, STRIPE_TRIAL_DAYS, stripeConfigured } from "@/lib/stripe";
+import { ensureStripeCustomer, syncStripeSubscription } from "@/lib/billing";
+import {
+  ensurePlanProductId,
+  getStripe,
+  STRIPE_TRIAL_DAYS,
+  stripeConfigured,
+} from "@/lib/stripe";
 
 const schema = z.object({
   packageId: z.number().int().positive(),
   billingInterval: z.enum(["month", "year"]).default("month"),
+  paymentMethodId: z.string().min(3),
 });
 
 export async function POST(req: Request) {
@@ -21,13 +27,13 @@ export async function POST(req: Request) {
     return fail("Payments are not configured yet. Please try again later.", 503);
   }
 
-  const limited = guardRateLimit(req, `checkout:${user.id}`, 10, 60_000);
+  const limited = guardRateLimit(req, `start-plan:${user.id}`, 10, 60_000);
   if (limited) return limited;
 
   try {
     const parsed = schema.safeParse(await req.json());
-    if (!parsed.success) return fail("Choose a plan to continue.", 422);
-    const { packageId, billingInterval } = parsed.data;
+    if (!parsed.success) return fail("Choose a plan and add a card to continue.", 422);
+    const { packageId, billingInterval, paymentMethodId } = parsed.data;
 
     const rows = await db
       .select()
@@ -55,49 +61,43 @@ export async function POST(req: Request) {
 
     const stripe = getStripe();
     const customerId = await ensureStripeCustomer(user);
-    const origin = requestOrigin(req);
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
+    await stripe.paymentMethods.attach(paymentMethodId, { customer: customerId });
+    await stripe.customers.update(customerId, {
+      invoice_settings: { default_payment_method: paymentMethodId },
+    });
+
+    const productId = await ensurePlanProductId(plan);
+
+    const subscription = await stripe.subscriptions.create({
       customer: customerId,
-      line_items: [
+      default_payment_method: paymentMethodId,
+      trial_period_days: STRIPE_TRIAL_DAYS,
+      payment_behavior: "allow_incomplete",
+      items: [
         {
           quantity: 1,
           price_data: {
             currency: plan.currency.toLowerCase(),
+            product: productId,
             unit_amount: amountCents,
             recurring: { interval: billingInterval },
-            product_data: {
-              name: `${plan.name} plan`,
-              description: plan.tagline || undefined,
-            },
           },
         },
       ],
-      subscription_data: {
-        trial_period_days: STRIPE_TRIAL_DAYS,
-        metadata: {
-          userId: user.id,
-          packageId: String(plan.id),
-          billingInterval,
-        },
-      },
       metadata: {
         userId: user.id,
         packageId: String(plan.id),
         billingInterval,
       },
-      client_reference_id: user.id,
-      customer_update: { address: "auto", name: "auto" },
-      billing_address_collection: "auto",
-      allow_promotion_codes: true,
-      success_url: `${origin}/subscribe/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/subscribe/payment?plan=${encodeURIComponent(plan.slug)}&billing=${billingInterval}&canceled=1`,
     });
 
-    if (!session.url) return fail("Could not start checkout. Please try again.", 502);
+    const synced = await syncStripeSubscription(subscription.id);
 
-    return ok({ url: session.url, sessionId: session.id });
+    return ok({
+      subscriptionId: subscription.id,
+      status: synced?.status ?? subscription.status,
+    });
   } catch (err) {
     return handleError(err);
   }

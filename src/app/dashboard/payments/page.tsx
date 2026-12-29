@@ -1,6 +1,6 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { payments, orders } from "@/lib/schema";
+import { payments } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
@@ -23,9 +23,8 @@ export default async function MyPaymentsPage({
   const current = Math.min(page, totalPages);
 
   const rows = await db
-    .select({ payment: payments, orderNumber: orders.orderNumber })
+    .select({ payment: payments })
     .from(payments)
-    .leftJoin(orders, eq(payments.orderId, orders.id))
     .where(where)
     .orderBy(desc(payments.createdAt))
     .limit(PAGE_SIZE)
@@ -47,7 +46,6 @@ export default async function MyPaymentsPage({
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-5 py-3.5 font-medium">Reference</th>
-                <th className="px-5 py-3.5 font-medium">Order</th>
                 <th className="px-5 py-3.5 font-medium">Type</th>
                 <th className="px-5 py-3.5 font-medium">Amount</th>
                 <th className="px-5 py-3.5 font-medium">Date</th>
@@ -55,12 +53,9 @@ export default async function MyPaymentsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {rows.map(({ payment, orderNumber }) => (
+              {rows.map(({ payment }) => (
                 <tr key={payment.id}>
                   <td className="px-5 py-4 font-medium text-white">{payment.transactionId}</td>
-                  <td className="px-5 py-4 text-zinc-300">
-                    {orderNumber ?? "—"}
-                  </td>
                   <td className="px-5 py-4 capitalize text-zinc-300">
                     {payment.paymentType.replace(/_/g, " ")}
                   </td>

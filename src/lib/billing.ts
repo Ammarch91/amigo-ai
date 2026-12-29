@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type Stripe from "stripe";
 import { db } from "./db";
-import { customerProfiles, notifications, payments, subscriptions } from "./schema";
+import { customerProfiles, invoiceItems, invoices, notifications, payments, subscriptions } from "./schema";
 import { getStripe } from "./stripe";
 import { subscriptionNumber } from "./ids";
 
@@ -219,12 +219,88 @@ export async function syncStripeSubscription(stripeSubscriptionId: string) {
   return applyStripeSubscription(subscription);
 }
 
+function dateOnly(unixSeconds: number | null | undefined) {
+  if (!unixSeconds) return new Date().toISOString().slice(0, 10);
+  return new Date(unixSeconds * 1000).toISOString().slice(0, 10);
+}
+
+async function upsertStripeInvoice(
+  invoice: Stripe.Invoice,
+  local: { id: number; userId: string; packageId: number | null },
+  status: "paid" | "unpaid",
+): Promise<number | null> {
+  const number = invoice.number ?? `STRIPE-${invoice.id}`;
+  const amount = invoice.amount_paid || invoice.amount_due || invoice.total || 0;
+  const paidAt = invoice.status_transitions?.paid_at
+    ? new Date(invoice.status_transitions.paid_at * 1000)
+    : null;
+  const issueDate = dateOnly(invoice.created ?? invoice.status_transitions?.finalized_at);
+
+  const existing = await db
+    .select()
+    .from(invoices)
+    .where(eq(invoices.invoiceNumber, number))
+    .limit(1);
+
+  if (existing[0]) {
+    await db
+      .update(invoices)
+      .set({
+        status,
+        totalCents: amount || existing[0].totalCents,
+        subtotalCents: amount || existing[0].subtotalCents,
+        paidAt: status === "paid" ? (paidAt ?? new Date()) : null,
+        updatedAt: new Date(),
+      })
+      .where(eq(invoices.id, existing[0].id));
+    return existing[0].id;
+  }
+
+  const [created] = await db
+    .insert(invoices)
+    .values({
+      invoiceNumber: number,
+      userId: local.userId,
+      subscriptionId: local.id,
+      status,
+      currency: (invoice.currency ?? "usd").toUpperCase(),
+      billingName: invoice.customer_name ?? "",
+      billingEmail: invoice.customer_email ?? "",
+      issueDate,
+      dueDate: issueDate,
+      subtotalCents: amount,
+      totalCents: amount,
+      notes: "Stripe subscription invoice.",
+      paidAt: status === "paid" ? (paidAt ?? new Date()) : null,
+    })
+    .onConflictDoNothing({ target: invoices.invoiceNumber })
+    .returning();
+
+  if (created) {
+    await db.insert(invoiceItems).values({
+      invoiceId: created.id,
+      description: `Subscription payment — ${number}`,
+      quantity: 1,
+      unitPriceCents: amount,
+      amountCents: amount,
+      packageId: local.packageId,
+    });
+    return created.id;
+  }
+
+  const fallback = await db
+    .select()
+    .from(invoices)
+    .where(eq(invoices.invoiceNumber, number))
+    .limit(1);
+  return fallback[0]?.id ?? null;
+}
+
 export async function recordInvoicePayment(invoice: Stripe.Invoice) {
   const stripeSubscriptionId = getSubscriptionFromInvoice(invoice);
   if (!stripeSubscriptionId) return;
 
   await syncStripeSubscription(stripeSubscriptionId);
-  if (!invoice.amount_paid || invoice.amount_paid <= 0) return;
 
   const localRows = await db
     .select()
@@ -234,6 +310,9 @@ export async function recordInvoicePayment(invoice: Stripe.Invoice) {
   const local = localRows[0];
   if (!local) return;
 
+  const invoiceRowId = await upsertStripeInvoice(invoice, local, "paid");
+  if (!invoice.amount_paid || invoice.amount_paid <= 0) return;
+
   const transactionId = invoice.id;
 
   await db
@@ -241,6 +320,7 @@ export async function recordInvoicePayment(invoice: Stripe.Invoice) {
     .values({
       transactionId,
       subscriptionId: local.id,
+      invoiceId: invoiceRowId,
       userId: local.userId,
       amountCents: invoice.amount_paid,
       currency: (invoice.currency ?? "usd").toUpperCase(),
@@ -266,12 +346,22 @@ export async function markInvoiceFailed(invoice: Stripe.Invoice) {
   const synced = await syncStripeSubscription(stripeSubscriptionId);
   if (!synced) return;
 
+  const localRows = await db
+    .select()
+    .from(subscriptions)
+    .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId))
+    .limit(1);
+  const local = localRows[0];
+  if (local) {
+    await upsertStripeInvoice(invoice, local, "unpaid");
+  }
+
   await db.insert(notifications).values({
     userId: synced.userId,
     audience: "customer",
     type: "payment_failed",
-    title: "Subscription payment failed",
-    body: "We couldn't charge your saved card. Update your payment method to keep access — Stripe will retry automatically.",
-    link: "/dashboard/plan",
+    title: "We couldn't charge your card",
+    body: "Your latest subscription payment failed. Please update your payment method to keep access — Stripe will retry automatically once it's updated.",
+    link: "/dashboard/payment-method",
   });
 }

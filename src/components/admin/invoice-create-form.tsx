@@ -141,6 +141,7 @@ export function InvoiceCreateForm({
                     ))}
                   </select>
                 </div>
+                {orders.length > 0 && (
                 <div>
                   <label htmlFor="inv-order" className="mb-1.5 block text-sm text-zinc-300">Order</label>
                   <select
@@ -155,6 +156,7 @@ export function InvoiceCreateForm({
                     ))}
                   </select>
                 </div>
+                )}
                 <div>
                   <label htmlFor="inv-name" className="mb-1.5 block text-sm text-zinc-300">Billing name</label>
                   <input id="inv-name" value={form.billingName} onChange={(e) => setForm({ ...form, billingName: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white" />
