@@ -1,9 +1,9 @@
 import { desc, eq, sql } from "drizzle-orm";
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { subscriptions, pricingPackages, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
-import { SubscriptionActions } from "@/components/admin/subscription-actions";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Subscriptions — Admin" };
@@ -65,7 +65,7 @@ export default async function AdminSubscriptionsPage({
                 <th className="px-4 py-3.5 font-medium">Start</th>
                 <th className="px-4 py-3.5 font-medium">Next billing</th>
                 <th className="px-4 py-3.5 font-medium">Status</th>
-                <th className="px-4 py-3.5 font-medium">Actions</th>
+                <th className="px-4 py-3.5 font-medium">Manage</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
@@ -94,11 +94,12 @@ export default async function AdminSubscriptionsPage({
                   </td>
                   <td className="px-4 py-4"><StatusBadge status={sub.status} /></td>
                   <td className="px-4 py-4">
-                    <SubscriptionActions
-                      subscriptionId={sub.id}
-                      status={sub.status}
-                      stripeManaged={Boolean(sub.stripeSubscriptionId)}
-                    />
+                    <Link
+                      href={`/admin/customers/${sub.userId}`}
+                      className="text-xs text-violet-300 transition hover:text-violet-200"
+                    >
+                      Manage on customer →
+                    </Link>
                   </td>
                 </tr>
               ))}

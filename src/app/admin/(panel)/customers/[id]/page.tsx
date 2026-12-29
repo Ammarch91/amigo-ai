@@ -12,6 +12,7 @@ import {
 } from "@/lib/schema";
 import { PageHeader, StatusBadge, Card, StatCard } from "@/components/ui-blocks";
 import { CustomerNotesForm } from "@/components/admin/customer-notes-form";
+import { SubscriptionActions } from "@/components/admin/subscription-actions";
 import { formatMoney, formatDate } from "@/lib/format";
 
 export const metadata = { title: "Customer — Admin" };
@@ -51,6 +52,43 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         <StatCard label="Subscriptions" value={String(subRows.length)} />
         <StatCard label="Verified revenue" value={formatMoney(collected)} />
       </div>
+
+      {subRows.length > 0 && (
+        <div className="mt-6 space-y-3">
+          {subRows.map((sub) => (
+            <Card key={sub.id}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-white">{sub.subscriptionNumber}</p>
+                    <StatusBadge status={sub.status} />
+                  </div>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    {formatMoney(sub.amountCents, sub.currency)} / {sub.billingInterval}
+                    {" · "}
+                    {sub.stripeSubscriptionId
+                      ? `Stripe${sub.paymentMethodLast4 ? ` · ${sub.paymentMethodBrand ?? "Card"} •••• ${sub.paymentMethodLast4}` : ""}`
+                      : "Manual invoice"}
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    Started {formatDate(sub.startDate)} ·{" "}
+                    {sub.status === "trialing" && sub.accessEndsAt
+                      ? `Trial ends ${formatDate(sub.accessEndsAt)}`
+                      : `Next billing ${formatDate(sub.nextBillingDate)}`}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 border-t border-white/5 pt-3">
+                <SubscriptionActions
+                  subscriptionId={sub.id}
+                  status={sub.status}
+                  stripeManaged={Boolean(sub.stripeSubscriptionId)}
+                />
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <CustomerNotesForm
