@@ -39,7 +39,7 @@ export default async function MyInvoicesPage({
       {rows.length === 0 ? (
         <EmptyState
           title="No invoices yet"
-          description="Invoices are issued once we confirm your order scope and price."
+          description="Your subscription invoices from Stripe will appear here after your first charge."
         />
       ) : (
         <div className="brand-card">

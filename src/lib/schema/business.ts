@@ -82,9 +82,11 @@ export const customerProfiles = pgTable(
     phone: text("phone"),
     internalNotes: text("internal_notes"),
     accountStatus: text("account_status").notNull().default("active"),
+    stripeCustomerId: text("stripe_customer_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
+  (t) => [uniqueIndex("customer_profiles_stripe_customer_idx").on(t.stripeCustomerId)],
 );
 
 export const orders = pgTable(
@@ -212,11 +214,17 @@ export const subscriptions = pgTable(
     nextBillingDate: date("next_billing_date"),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     accessEndsAt: date("access_ends_at"),
+    stripeCustomerId: text("stripe_customer_id"),
+    stripeSubscriptionId: text("stripe_subscription_id"),
+    stripePriceId: text("stripe_price_id"),
+    paymentMethodBrand: text("payment_method_brand"),
+    paymentMethodLast4: text("payment_method_last4"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("subscriptions_number_idx").on(t.subscriptionNumber),
+    uniqueIndex("subscriptions_stripe_sub_idx").on(t.stripeSubscriptionId),
     index("subscriptions_user_idx").on(t.userId),
     index("subscriptions_status_idx").on(t.status),
   ],

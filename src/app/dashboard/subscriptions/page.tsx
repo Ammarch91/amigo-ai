@@ -67,8 +67,8 @@ export default async function MySubscriptionsPage() {
               </div>
 
               <p className="mt-5 rounded-lg border border-white/10 bg-white/[0.02] p-3 text-xs text-zinc-500">
-                Collection method: manually invoiced via Payoneer. Each period we issue an invoice and payment
-                reference, and you pay through Payoneer.
+                Collection method: automatic card billing via Stripe. Your saved card is charged each period until
+                you cancel.
                 {sub.cancelledAt ? ` Cancelled on ${formatDate(sub.cancelledAt)}.` : ""}
               </p>
             </Card>

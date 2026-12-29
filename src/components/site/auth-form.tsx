@@ -12,7 +12,15 @@ import { COUNTRIES } from "@/lib/countries";
 const fieldClass =
   "w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
 
-export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+export function AuthForm({
+  mode,
+  planSlug = null,
+  billingInterval = null,
+}: {
+  mode: "sign-in" | "sign-up";
+  planSlug?: string | null;
+  billingInterval?: "month" | "year" | null;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -77,7 +85,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       }
 
       toast.success(isSignUp ? "Account created" : "Signed in");
-      router.push("/dashboard");
+      if (isSignUp && planSlug) {
+        const query = new URLSearchParams({ plan: planSlug });
+        if (billingInterval) query.set("billing", billingInterval);
+        router.push(`/subscribe/payment?${query.toString()}`);
+      } else {
+        router.push("/dashboard");
+      }
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -118,7 +132,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
             <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
               {isSignUp
                 ? "Manage AI automation orders, invoices, projects, and support requests."
-                : "Track your orders, Payoneer invoices, subscriptions, and projects."}
+                : "Track your subscriptions, invoices, and account activity."}
             </p>
           </div>
 

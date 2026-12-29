@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
   ArrowRight,
@@ -60,6 +61,8 @@ export type CurrentPlanState = {
   limits: PlanLimits;
   features: PlanFeatures;
   grandfather: boolean;
+  paymentMethodBrand: string | null;
+  paymentMethodLast4: string | null;
 };
 
 export type PlanUsage = {
@@ -103,6 +106,7 @@ export function PlanOverview({
   history: PlanHistoryRow[];
 }) {
   const [current, setCurrent] = useState(initialCurrent);
+  const router = useRouter();
   const [cycleState, setCycleState] = useState<BillingCycle>(
     initialCurrent.interval === "year" ? "yearly" : "monthly",
   );
@@ -188,7 +192,7 @@ export function PlanOverview({
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch("/api/account/plan/subscribe", {
+      const res = await fetch("/api/account/plan/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -197,46 +201,16 @@ export function PlanOverview({
         }),
       });
       const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not start your trial.");
-      const data = json.data as {
-        subscriptionNumber: string;
-        packageId: number;
-        planName: string;
-        planSlug: string;
-        amountCents: number;
-        currency: string;
-        interval: "month" | "year";
-        startDate: string;
-        trialEndsAt: string;
-        limits: PlanLimits;
-        features: PlanFeatures;
-      };
-      setCurrent((prev) => ({
-        ...prev,
-        status: "trialing",
-        hasAccess: true,
-        planName: data.planName,
-        planSlug: data.planSlug,
-        packageId: data.packageId,
-        subscriptionNumber: data.subscriptionNumber,
-        amountCents: data.amountCents,
-        currency: data.currency,
-        interval: data.interval === "year" ? "year" : "month",
-        startDate: data.startDate,
-        nextBillingDate: data.trialEndsAt,
-        accessEndsAt: data.trialEndsAt,
-        projectedAccessEnd: data.trialEndsAt,
-        cancelledAt: null,
-        limits: data.limits,
-        features: data.features,
-        grandfather: false,
-      }));
-      setNotice(
-        `Your ${data.planName} free trial is active until ${formatDate(data.trialEndsAt)}. We've issued a Payoneer invoice — pay it to keep access after the trial.`,
-      );
-      toast.success(`${data.planName} trial started`);
+      if (!res.ok || !json.ok) {
+        if (json.planUrl) {
+          router.push(json.planUrl as string);
+          return;
+        }
+        throw new Error(json.error ?? "Could not start checkout.");
+      }
+      window.location.assign(json.data.url as string);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Could not start your trial.";
+      const message = err instanceof Error ? err.message : "Could not start checkout.";
       setError(message);
       toast.error(message);
     } finally {
@@ -422,13 +396,18 @@ export function PlanOverview({
             </div>
             <div>
               <p className="text-xs uppercase tracking-wider text-zinc-500">Billing</p>
-              <p className="mt-1 text-white">Manual invoice via Payoneer</p>
+              <p className="mt-1 text-white">
+                {current.paymentMethodLast4
+                  ? `${current.paymentMethodBrand ? current.paymentMethodBrand.replace(/^./, (c) => c.toUpperCase()) : "Card"} •••• ${current.paymentMethodLast4}`
+                  : "Saved card"}
+              </p>
+              <p className="mt-0.5 text-xs text-zinc-500">Charged automatically by Stripe</p>
             </div>
           </div>
         ) : (
           <p className="mt-4 border-t border-white/10 pt-4 text-sm text-zinc-400">
             {current.status === "past_due"
-              ? "Your last invoice is still due. Pay it via Payoneer to restore access to your assistants and paid features."
+              ? "Your last payment failed. Update your card from the Stripe billing portal link in your receipt email, or contact support, to restore access."
               : current.status === "cancelled" || current.status === "expired"
                 ? "Your plan has ended. Choose a plan below to turn your assistants and paid features back on."
                 : "Choose a plan below to publish assistants, run conversations and unlock integrations."}
@@ -439,7 +418,7 @@ export function PlanOverview({
           <p className="mt-4 rounded-lg border border-white/10 bg-white/[0.02] p-3 text-xs text-zinc-500">
             {current.status === "cancelled"
               ? `Your plan won't renew. Access ends on ${formatDate(current.accessEndsAt ?? current.projectedAccessEnd)} — you can resume or switch plans any time before then.`
-              : "Plans are invoiced manually via Payoneer each period — nothing is charged automatically."}
+              : "Your saved card is charged automatically each period by Stripe. Cancel anytime and you won't be charged again."}
           </p>
         ) : null}
 
@@ -501,7 +480,7 @@ export function PlanOverview({
             <p className="mt-1 text-sm text-zinc-500">
               {hasSubscription
                 ? "Switch any time — your new limits take effect right away and your next invoice reflects the new price."
-                : "Start a 14-day free trial. Plans are invoiced manually via Payoneer — nothing is charged automatically."}
+                : "Start a 14-day free trial. Your card is saved securely via Stripe and billed automatically when the trial ends — cancel anytime."}
             </p>
           </div>
           {hasSubscription ? (
@@ -637,7 +616,8 @@ export function PlanOverview({
                   cycle === "yearly" ? confirmPlan.yearlyPriceCents : confirmPlan.monthlyPriceCents,
                   confirmPlan.currency,
                 )}{" "}
-                / {cycle === "yearly" ? "year" : "month"} — nothing is charged automatically.
+                / {cycle === "yearly" ? "year" : "month"} — your saved card will be charged
+                on the next billing date.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

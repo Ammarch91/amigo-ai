@@ -94,6 +94,8 @@ export default async function MyPlanPage() {
     limits: plan.limits,
     features: plan.features,
     grandfather: plan.grandfather,
+    paymentMethodBrand: sub?.paymentMethodBrand ?? null,
+    paymentMethodLast4: sub?.paymentMethodLast4 ?? null,
   };
 
   const history: PlanHistoryRow[] = paymentRows.map(({ payment, orderNumber, packageName }) => ({
@@ -104,7 +106,7 @@ export default async function MyPlanPage() {
       (payment.orderId ? `Order ${orderNumber ?? payment.orderId}` : "Subscription payment"),
     amountCents: payment.amountCents,
     currency: payment.currency,
-    method: payment.method ? titleCase(payment.method) : "Payoneer",
+    method: payment.method ? titleCase(payment.method) : "Card",
     status: payment.status,
     href: null,
   }));

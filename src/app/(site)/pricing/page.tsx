@@ -17,7 +17,7 @@ export default async function PricingPage() {
         icon={Receipt}
         title="Three simple plans"
         highlight="built to grow with you"
-        description="Self-serve AI assistant plans with everything included. Every plan starts with a 14-day free trial, is invoiced via Payoneer and can be cancelled anytime. Choose monthly or yearly billing to compare."
+        description="Self-serve AI assistant plans with everything included. Every plan starts with a 14-day free trial, then bills automatically to your saved card, and can be cancelled anytime. Choose monthly or yearly billing to compare."
         primary={{ href: "#plans", label: "Compare plans" }}
         secondary={{ href: "/auth/sign-up", label: "Start free trial" }}
       />

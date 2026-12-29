@@ -303,7 +303,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
               </div>
               <p className="text-xs leading-relaxed text-zinc-500">
                 Monthly and yearly prices are shown separately on the pricing cards. Both
-                cycles are invoiced manually via Payoneer.
+                cycles bill automatically through Stripe.
               </p>
               <div className="flex flex-wrap gap-5 text-sm text-zinc-300">
                 <label className="flex items-center gap-2">

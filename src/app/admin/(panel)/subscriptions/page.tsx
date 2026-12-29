@@ -38,13 +38,13 @@ export default async function AdminSubscriptionsPage({
     <div>
       <PageHeader
         title="Subscriptions"
-        description="Recurring service schedules. Collection is manually invoiced via Payoneer — invoices are not automatic charges."
+        description="Recurring subscription schedules. Collection is automatic through Stripe using each customer's saved card."
       />
 
       <div className="brand-card mb-6 border-violet-500/25 p-5 text-sm text-zinc-300">
-        <strong className="text-white">Collection mode: manual invoiced.</strong> Each period you generate an
-        invoice and payment reference, the customer pays through Payoneer and you verify the payment. Schedules
-        never mark themselves paid.
+        <strong className="text-white">Collection mode: automatic Stripe billing.</strong> Subscriptions start with a
+        14-day trial, then charge the saved card each period automatically. Status and payments are synced from
+        Stripe webhooks.
       </div>
 
       {rows.length === 0 ? (

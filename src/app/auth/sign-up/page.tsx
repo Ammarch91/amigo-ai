@@ -3,6 +3,17 @@ import { AuthForm } from "@/components/site/auth-form";
 
 export const metadata: Metadata = { title: "Create Customer Account" };
 
-export default function SignUpPage() {
-  return <AuthForm mode="sign-up" />;
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ plan?: string; billing?: string }>;
+}) {
+  const params = await searchParams;
+  const planSlug = params.plan?.trim() || null;
+  const billingInterval =
+    params.billing === "year" ? "year" : params.billing === "month" ? "month" : null;
+
+  return (
+    <AuthForm mode="sign-up" planSlug={planSlug} billingInterval={billingInterval} />
+  );
 }

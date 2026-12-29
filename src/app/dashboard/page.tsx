@@ -108,7 +108,7 @@ export default async function DashboardOverview() {
             <p className="text-xs uppercase tracking-wider text-violet-300">Get started</p>
             <p className="mt-1 text-sm text-zinc-300">
               Choose a plan to create assistants and start handling conversations. Free for 14
-              days, then invoiced manually via Payoneer.
+              days, then billed automatically to your saved card via Stripe.
             </p>
           </div>
           <Link

@@ -17,7 +17,7 @@ export default async function AdminPackagesPage() {
     <div>
       <PageHeader
         title="Pricing management"
-        description="Manage the three public plans shown on the homepage and pricing page. Recurring plans are manually invoiced via Payoneer — never auto-charged."
+        description="Manage the three public plans shown on the homepage and pricing page. Recurring plans bill automatically through Stripe after the free trial."
       />
       <PackagesManager
         packages={packages.map((p) => ({

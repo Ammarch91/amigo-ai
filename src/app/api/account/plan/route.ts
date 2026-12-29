@@ -10,6 +10,8 @@ import {
   planPriceForInterval,
   resolveLimitsFromPackage,
 } from "@/lib/plans";
+import { getStripe, stripeConfigured } from "@/lib/stripe";
+import { syncStripeSubscription } from "@/lib/billing";
 
 const switchSchema = z.object({
   packageId: z.number().int().positive(),
@@ -56,19 +58,53 @@ export async function PATCH(req: Request) {
     const amountCents = planPriceForInterval(target, interval);
     const now = new Date();
 
-    await db
-      .update(subscriptions)
-      .set({
-        packageId: target.id,
-        serviceId: null,
-        amountCents,
-        currency: target.currency,
-        status: "active",
-        cancelledAt: null,
-        accessEndsAt: null,
-        updatedAt: now,
-      })
-      .where(eq(subscriptions.id, sub.id));
+    if (sub.stripeSubscriptionId && stripeConfigured()) {
+      const stripe = getStripe();
+      const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId, {
+        expand: ["items.data.price.product"],
+      });
+      const item = stripeSub.items.data[0];
+      if (!item) {
+        return fail("We couldn't update your subscription. Please contact support.", 409);
+      }
+      const productId =
+        typeof item.price.product === "string" ? item.price.product : item.price.product.id;
+
+      await stripe.subscriptions.update(sub.stripeSubscriptionId, {
+        items: [
+          {
+            id: item.id,
+            price_data: {
+              currency: target.currency.toLowerCase(),
+              product: productId,
+              unit_amount: amountCents,
+              recurring: { interval },
+            },
+          },
+        ],
+        proration_behavior: "create_prorations",
+        metadata: {
+          ...stripeSub.metadata,
+          packageId: String(target.id),
+          billingInterval: interval,
+        },
+      });
+      await syncStripeSubscription(sub.stripeSubscriptionId);
+    } else {
+      await db
+        .update(subscriptions)
+        .set({
+          packageId: target.id,
+          serviceId: null,
+          amountCents,
+          currency: target.currency,
+          status: "active",
+          cancelledAt: null,
+          accessEndsAt: null,
+          updatedAt: now,
+        })
+        .where(eq(subscriptions.id, sub.id));
+    }
 
     const resolved = resolveLimitsFromPackage(target);
     const priceLabel = `${formatMoney(amountCents, target.currency)} / ${interval}`;
@@ -95,7 +131,7 @@ export async function PATCH(req: Request) {
           audience: "customer",
           type: "subscription_plan_changed",
           title: `Plan changed to ${target.name}`,
-          body: `Your plan is now ${priceLabel}. Your next invoice will reflect the new price — nothing is charged automatically.`,
+          body: `Your plan is now ${priceLabel}. Any difference is prorated to your saved card on your next invoice.`,
           link: "/dashboard/plan",
         },
         {

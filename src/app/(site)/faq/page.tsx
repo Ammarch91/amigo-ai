@@ -49,7 +49,7 @@ const groups = [
       {
         question: "How do I pay?",
         answer:
-          "Plan invoices are issued via Payoneer with a clear reference. Payments are verified before your subscription renews, and nothing is charged automatically without an invoice.",
+          "Plan payments are collected securely by card through Stripe. You start with a 14-day free trial and your saved card is charged automatically when the trial ends and each billing period after that. You can cancel anytime and access continues until the end of the paid period.",
       },
       {
         question: "Can I change plans later?",

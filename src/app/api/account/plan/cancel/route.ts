@@ -4,6 +4,8 @@ import { notifications, subscriptions } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { getUserPlan } from "@/lib/plans";
+import { getStripe, stripeConfigured } from "@/lib/stripe";
+import { syncStripeSubscription } from "@/lib/billing";
 
 export async function POST() {
   const auth = await requireCustomerSession();
@@ -19,8 +21,50 @@ export async function POST() {
       return fail("Your plan is already scheduled to end.", 409);
     }
 
+    const sub = plan.subscription;
+
+    if (sub.stripeSubscriptionId && stripeConfigured()) {
+      const stripe = getStripe();
+      await stripe.subscriptions.update(sub.stripeSubscriptionId, {
+        cancel_at_period_end: true,
+      });
+      const synced = await syncStripeSubscription(sub.stripeSubscriptionId);
+      const accessEndsAt = synced?.accessEndsAt ?? sub.nextBillingDate ?? null;
+
+      await Promise.all([
+        audit({
+          actorId: user.id,
+          actorRole: "customer",
+          action: "subscription.cancel",
+          entityType: "subscription",
+          entityId: sub.id,
+          metadata: { plan: plan.planName, accessEndsAt, provider: "stripe" },
+        }),
+        db.insert(notifications).values([
+          {
+            userId: user.id,
+            audience: "customer",
+            type: "subscription_cancelled",
+            title: "Plan scheduled to cancel",
+            body: `Your ${plan.planName} plan won't renew. Access continues until ${accessEndsAt ?? "the end of the billing period"} and your card won't be charged again.`,
+            link: "/dashboard/plan",
+          },
+          {
+            audience: "admin",
+            userId: null,
+            type: "subscription_cancelled",
+            title: `Plan cancelled: ${user.email}`,
+            body: `${user.email} cancelled ${plan.planName}. Access ends ${accessEndsAt ?? "at period end"}.`,
+            link: `/admin/customers/${user.id}`,
+          },
+        ]),
+      ]);
+
+      return ok({ status: "cancelled", accessEndsAt });
+    }
+
     const today = new Date().toISOString().slice(0, 10);
-    const nextBilling = plan.subscription.nextBillingDate;
+    const nextBilling = sub.nextBillingDate;
     const accessEndsAt = nextBilling && nextBilling > today ? nextBilling : today;
     const now = new Date();
 
@@ -32,7 +76,7 @@ export async function POST() {
         accessEndsAt,
         updatedAt: now,
       })
-      .where(eq(subscriptions.id, plan.subscription.id));
+      .where(eq(subscriptions.id, sub.id));
 
     await Promise.all([
       audit({
@@ -40,7 +84,7 @@ export async function POST() {
         actorRole: "customer",
         action: "subscription.cancel",
         entityType: "subscription",
-        entityId: plan.subscription.id,
+        entityId: sub.id,
         metadata: { plan: plan.planName, accessEndsAt },
       }),
       db.insert(notifications).values([
@@ -49,7 +93,7 @@ export async function POST() {
           audience: "customer",
           type: "subscription_cancelled",
           title: "Plan cancelled",
-          body: `Your ${plan.planName} plan won't renew. Access continues until ${accessEndsAt} and you won't be invoiced again.`,
+          body: `Your ${plan.planName} plan won't renew. Access continues until ${accessEndsAt}.`,
           link: "/dashboard/plan",
         },
         {

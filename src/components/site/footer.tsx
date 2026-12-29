@@ -140,7 +140,7 @@ export async function SiteFooter() {
             © {year} {settings.legalName || settings.businessName}. All rights
             reserved.
           </p>
-          <p>Payments collected securely via Payoneer.</p>
+          <p>Subscription payments processed securely via Stripe.</p>
         </div>
       </div>
     </footer>
