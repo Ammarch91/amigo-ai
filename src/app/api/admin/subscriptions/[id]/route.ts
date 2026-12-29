@@ -6,12 +6,31 @@ import { fail, handleError, ok, requireAdminSession, logAdminAction } from "@/li
 import { buildPaymentRequest, paymentInstructionsBlock } from "@/lib/payoneer";
 import { invoiceNumber, transactionId } from "@/lib/ids";
 import { getSettings } from "@/lib/settings";
+import { getStripe, stripeConfigured } from "@/lib/stripe";
+import { syncStripeSubscription } from "@/lib/billing";
 import { addDays, format } from "date-fns";
 
 const schema = z.object({
-  action: z.enum(["set_status", "generate_invoice", "cancel"]),
+  action: z.enum(["set_status", "generate_invoice", "cancel", "end_trial", "extend_trial"]),
   status: z.enum(["active", "past_due", "cancelled", "expired", "trialing"]).optional(),
+  days: z.number().int().min(1).max(365).optional(),
 });
+
+async function notifyStripe(
+  userId: string,
+  type: string,
+  title: string,
+  body: string,
+) {
+  await db.insert(notifications).values({
+    userId,
+    audience: "customer",
+    type,
+    title,
+    body,
+    link: "/dashboard/plan",
+  });
+}
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminSession();
@@ -34,20 +53,79 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     const now = new Date();
 
     if (input.action === "cancel") {
+      if (sub.stripeSubscriptionId && stripeConfigured()) {
+        const stripe = getStripe();
+        await stripe.subscriptions.update(sub.stripeSubscriptionId, {
+          cancel_at_period_end: true,
+        });
+        const synced = await syncStripeSubscription(sub.stripeSubscriptionId);
+        await notifyStripe(
+          sub.userId,
+          "subscription_cancelled",
+          "Subscription will end at period end",
+          `Your plan ${sub.subscriptionNumber} has been scheduled to cancel. Access continues until ${synced?.accessEndsAt ?? "the end of the billing period"}.`,
+        );
+        await logAdminAction(admin.id, "subscription.cancel", "subscription", subId, {
+          provider: "stripe",
+          accessEndsAt: synced?.accessEndsAt ?? null,
+        });
+        return ok({ cancelled: true, accessEndsAt: synced?.accessEndsAt ?? null });
+      }
+
       await db
         .update(subscriptions)
         .set({ status: "cancelled", cancelledAt: now, accessEndsAt: null, updatedAt: now })
         .where(eq(subscriptions.id, subId));
-      await db.insert(notifications).values({
-        userId: sub.userId,
-        audience: "customer",
-        type: "subscription_cancelled",
-        title: "Subscription cancelled",
-        body: `Your recurring plan ${sub.subscriptionNumber} has been cancelled.`,
-        link: "/dashboard/plan",
-      });
+      await notifyStripe(
+        sub.userId,
+        "subscription_cancelled",
+        "Subscription cancelled",
+        `Your recurring plan ${sub.subscriptionNumber} has been cancelled.`,
+      );
       await logAdminAction(admin.id, "subscription.cancel", "subscription", subId);
       return ok({ cancelled: true });
+    }
+
+    if (input.action === "end_trial" || input.action === "extend_trial") {
+      if (!sub.stripeSubscriptionId || !stripeConfigured()) {
+        return fail("Only Stripe-managed subscriptions can have their trial changed.", 409);
+      }
+      const stripe = getStripe();
+
+      if (input.action === "end_trial") {
+        await stripe.subscriptions.update(sub.stripeSubscriptionId, { trial_end: "now" });
+        const synced = await syncStripeSubscription(sub.stripeSubscriptionId);
+        await notifyStripe(
+          sub.userId,
+          "trial_ended",
+          "Your trial has ended",
+          "Your free trial was ended by our team. Your saved card will be charged for the subscription.",
+        );
+        await logAdminAction(admin.id, "subscription.end_trial", "subscription", subId, {
+          status: synced?.status ?? null,
+        });
+        return ok({ ended: true, status: synced?.status ?? null });
+      }
+
+      const days = input.days ?? 14;
+      const stripeSub = await stripe.subscriptions.retrieve(sub.stripeSubscriptionId);
+      const nowSec = Math.floor(Date.now() / 1000);
+      const base = Math.max(stripeSub.trial_end ?? nowSec, nowSec);
+      const newTrialEnd = base + days * 86_400;
+      await stripe.subscriptions.update(sub.stripeSubscriptionId, { trial_end: newTrialEnd });
+      const synced = await syncStripeSubscription(sub.stripeSubscriptionId);
+      const until = format(new Date(newTrialEnd * 1000), "yyyy-MM-dd");
+      await notifyStripe(
+        sub.userId,
+        "trial_extended",
+        "Your trial was extended",
+        `Your free trial for ${sub.subscriptionNumber} now runs until ${until}.`,
+      );
+      await logAdminAction(admin.id, "subscription.extend_trial", "subscription", subId, {
+        days,
+        trialEnd: newTrialEnd,
+      });
+      return ok({ extended: true, days, trialEnd: newTrialEnd, accessEndsAt: synced?.accessEndsAt ?? null });
     }
 
     if (input.action === "set_status") {

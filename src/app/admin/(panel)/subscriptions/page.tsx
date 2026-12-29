@@ -79,12 +79,26 @@ export default async function AdminSubscriptionsPage({
                   <td className="px-4 py-4 text-zinc-300">{packageName ?? "Custom"}</td>
                   <td className="px-4 py-4 text-zinc-200">
                     {formatMoney(sub.amountCents, sub.currency)} / {sub.billingInterval}
+                    <p className="text-xs text-zinc-500">
+                      {sub.stripeSubscriptionId
+                        ? `Stripe${sub.paymentMethodLast4 ? ` · ${sub.paymentMethodBrand ?? "Card"} •••• ${sub.paymentMethodLast4}` : ""}`
+                        : "Manual invoice"}
+                    </p>
                   </td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(sub.startDate)}</td>
-                  <td className="px-4 py-4 text-zinc-400">{formatDate(sub.nextBillingDate)}</td>
+                  <td className="px-4 py-4 text-zinc-400">
+                    {formatDate(sub.nextBillingDate)}
+                    {sub.status === "trialing" && sub.accessEndsAt ? (
+                      <p className="text-xs text-violet-300">Trial ends {formatDate(sub.accessEndsAt)}</p>
+                    ) : null}
+                  </td>
                   <td className="px-4 py-4"><StatusBadge status={sub.status} /></td>
                   <td className="px-4 py-4">
-                    <SubscriptionActions subscriptionId={sub.id} status={sub.status} />
+                    <SubscriptionActions
+                      subscriptionId={sub.id}
+                      status={sub.status}
+                      stripeManaged={Boolean(sub.stripeSubscriptionId)}
+                    />
                   </td>
                 </tr>
               ))}

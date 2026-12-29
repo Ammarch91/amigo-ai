@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { Bot, Check, CircleAlert, Lock, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { pricingPackages } from "@/lib/schema";
@@ -26,18 +26,13 @@ export default async function SubscribePaymentPage({
   const slug = params.plan?.trim();
   if (!slug) redirect("/pricing");
 
-  const rows = await db
+  const allPlans = await db
     .select()
     .from(pricingPackages)
-    .where(
-      and(
-        eq(pricingPackages.slug, slug),
-        eq(pricingPackages.isPublished, true),
-        isNull(pricingPackages.serviceId),
-      ),
-    )
-    .limit(1);
-  const plan = rows[0];
+    .where(and(eq(pricingPackages.isPublished, true), isNull(pricingPackages.serviceId)))
+    .orderBy(asc(pricingPackages.sortOrder), asc(pricingPackages.id));
+
+  const plan = allPlans.find((p) => p.slug === slug);
   if (!plan) redirect("/pricing");
 
   const current = await getUserPlan(session.user.id);
@@ -48,13 +43,16 @@ export default async function SubscribePaymentPage({
   const resolved = resolveLimitsFromPackage(plan);
   const features = plan.features.slice(0, 6);
 
+  const switchHref = (targetSlug: string, billing: string) =>
+    `/subscribe/payment?plan=${encodeURIComponent(targetSlug)}&billing=${billing}`;
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#05040a] px-4 py-10 sm:py-14">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-2xl">
+      <div className="relative mx-auto w-full max-w-3xl">
         <div className="flex justify-center">
           <Link href="/" className="inline-flex items-center gap-2.5" aria-label="BotFlow AI home">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
@@ -76,7 +74,7 @@ export default async function SubscribePaymentPage({
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">
             You won&apos;t be charged today. We&apos;ll save your card securely and start a{" "}
             {STRIPE_TRIAL_DAYS}-day free trial. After the trial your subscription renews
-            automatically until you cancel.
+            automatically until you cancel. You can change your plan below.
           </p>
 
           {params.canceled ? (
@@ -86,7 +84,25 @@ export default async function SubscribePaymentPage({
             </p>
           ) : null}
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          {/* Billing interval toggle */}
+          <div className="mt-6 inline-flex rounded-xl border border-white/10 bg-white/[0.03] p-1 text-sm">
+            {(["month", "year"] as const).map((value) => (
+              <Link
+                key={value}
+                href={switchHref(plan.slug, value)}
+                className={`rounded-lg px-4 py-1.5 transition ${
+                  interval === value
+                    ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 font-medium text-white"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                {value === "month" ? "Monthly" : "Yearly"}
+              </Link>
+            ))}
+          </div>
+
+          {/* Selected plan summary */}
+          <div className="mt-4 rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-lg font-semibold text-white">{plan.name}</p>
@@ -123,6 +139,48 @@ export default async function SubscribePaymentPage({
               {formatMoney(priceCents, plan.currency)} every {interval}. Cancel anytime before the
               trial ends to avoid being charged.
             </p>
+          </div>
+
+          {/* All plans — switch any time */}
+          <div className="mt-8">
+            <h2 className="text-sm font-semibold text-white">Change plan</h2>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              Select a different plan — your trial starts with whichever you choose.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              {allPlans.map((p) => {
+                const pPrice = planPriceForInterval(p, interval);
+                const isSelected = p.slug === plan.slug;
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex flex-col rounded-2xl border p-4 ${
+                      isSelected
+                        ? "border-violet-500/50 bg-violet-500/[0.06]"
+                        : "border-white/10 bg-white/[0.02]"
+                    }`}
+                  >
+                    <p className="text-sm font-semibold text-white">{p.name}</p>
+                    <p className="mt-1 text-lg font-bold text-white">
+                      {formatMoney(pPrice, p.currency)}
+                      <span className="text-xs font-normal text-zinc-500">/{interval}</span>
+                    </p>
+                    {isSelected ? (
+                      <span className="mt-3 inline-flex items-center justify-center rounded-lg border border-violet-500/40 px-3 py-1.5 text-xs font-medium text-violet-200">
+                        Selected
+                      </span>
+                    ) : (
+                      <Link
+                        href={switchHref(p.slug, interval)}
+                        className="mt-3 inline-flex items-center justify-center rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/5"
+                      >
+                        Switch to {p.name}
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div className="mt-6">
