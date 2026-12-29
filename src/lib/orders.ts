@@ -22,7 +22,7 @@ export type CreateOrderInput = {
   websiteUrl?: string | null;
   serviceId: number | null;
   packageId: number | null;
-  paymentType: "one_time" | "recurring" | "custom_quote";
+  paymentType: "recurring" | "custom_quote";
   billingCycle?: "monthly" | "yearly";
   requirements: string;
   notes?: string | null;
@@ -62,15 +62,10 @@ export async function createOrder(input: CreateOrderInput) {
     : 0;
   const periodCents = paymentType === "recurring" ? (cycle === "yearly" ? yearlyCents : monthlyCents) : 0;
 
-  // First payment covers any setup fee plus the first billing period. For
-  // one-time orders it is simply the package price. The interval is always
-  // tracked so recurring invoices can roll over correctly.
-  const chargedNowCents =
-    paymentType === "recurring"
-      ? (pkg?.setupPriceCents ?? 0) + periodCents
-      : paymentType === "one_time"
-        ? (pkg?.priceCents ?? 0) + (pkg?.setupPriceCents ?? 0)
-        : 0;
+  // First payment covers any setup fee plus the first billing period. Custom
+  // quotes are priced later by the team, so nothing is charged up front. The
+  // interval is always tracked so recurring invoices can roll over correctly.
+  const chargedNowCents = paymentType === "recurring" ? (pkg?.setupPriceCents ?? 0) + periodCents : 0;
   const recurringAmountCents = periodCents;
 
   const number = makeOrderNumber(settings.orderPrefix || "BF");

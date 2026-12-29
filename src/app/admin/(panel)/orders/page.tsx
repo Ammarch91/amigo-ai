@@ -3,7 +3,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { orders, services, pricingPackages, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
-import { formatMoney, formatDate } from "@/lib/format";
+import { formatMoney, formatDate, paymentTypeLabel } from "@/lib/format";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Orders — Admin" };
@@ -123,7 +123,7 @@ export default async function AdminOrdersPage({
                     <p className="text-xs text-zinc-500">{order.guestEmail}</p>
                   </td>
                   <td className="px-5 py-4 text-zinc-300">{serviceTitle ?? "Custom"}</td>
-                  <td className="px-5 py-4 capitalize text-zinc-400">{order.paymentType.replace(/_/g, " ")}</td>
+                  <td className="px-5 py-4 text-zinc-400">{paymentTypeLabel(order.paymentType, order.billingInterval)}</td>
                   <td className="px-5 py-4 text-zinc-200">
                     {order.paymentType === "custom_quote"
                       ? "Pending quote"

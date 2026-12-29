@@ -33,7 +33,7 @@ type Service = {
   shortDescription: string;
 };
 
-type PaymentType = "one_time" | "recurring" | "custom_quote";
+type PaymentType = "recurring" | "custom_quote";
 
 const fieldClass =
   "w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
@@ -44,7 +44,6 @@ const PAYMENT_OPTIONS: {
   paymentType: PaymentType;
   cycle?: BillingCycle;
 }[] = [
-  { value: "one_time", label: "One-Time", paymentType: "one_time" },
   { value: "monthly", label: "Monthly", paymentType: "recurring", cycle: "monthly" },
   { value: "yearly", label: "Yearly", paymentType: "recurring", cycle: "yearly" },
   { value: "custom_quote", label: "Custom Quote", paymentType: "custom_quote" },
@@ -101,25 +100,13 @@ export function OrderForm({
   const currency = selectedPlan?.currency ?? "USD";
   const setupCents = selectedPlan?.setupPriceCents ?? 0;
   const periodCents = selectedPlan ? planPriceCents(selectedPlan, billing) : 0;
-  const oneTimeCents = selectedPlan ? selectedPlan.priceCents + setupCents : 0;
   const recurringTotal = setupCents + periodCents;
   const periodLabel = billing === "yearly" ? "year" : "month";
 
-  const estimatedTotal =
-    paymentType === "custom_quote"
-      ? null
-      : paymentType === "one_time"
-        ? oneTimeCents
-        : recurringTotal;
+  const estimatedTotal = paymentType === "custom_quote" ? null : recurringTotal;
 
   const billingTypeLabel =
-    paymentType === "custom_quote"
-      ? "Custom Quote"
-      : paymentType === "one_time"
-        ? "One-Time"
-        : billing === "yearly"
-          ? "Yearly"
-          : "Monthly";
+    paymentType === "custom_quote" ? "Custom Quote" : billing === "yearly" ? "Yearly" : "Monthly";
 
   function set(field: string, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -363,7 +350,7 @@ export function OrderForm({
 
             <fieldset>
               <legend className="mb-2 block text-sm text-zinc-300">Payment type</legend>
-              <div className="grid gap-2 sm:grid-cols-4">
+              <div className="grid gap-2 sm:grid-cols-3">
                 {PAYMENT_OPTIONS.map((option) => {
                   const active = payment === option.value;
                   return (
@@ -388,7 +375,12 @@ export function OrderForm({
                   Billed {billing === "yearly" ? "yearly" : "monthly"}. You can switch billing later
                   by choosing a different package.
                 </p>
-              ) : null}
+              ) : (
+                <p className="mt-2 text-xs text-zinc-500">
+                  Our team will review your requirements and send a tailored quote with the final
+                  pricing.
+                </p>
+              )}
             </fieldset>
           </div>
 
@@ -594,13 +586,9 @@ export function OrderForm({
           <SummaryRow label="Billing Type" value={billingTypeLabel.toUpperCase()} />
           <div className="border-t border-white/10 pt-3.5">
             <SummaryRow
-              label={
-                paymentType === "one_time" ? "Proposed One-Time" : "Proposed Setup / One-Time"
-              }
+              label="Proposed Setup Fee"
               value={
-                paymentType === "custom_quote"
-                  ? "To be quoted"
-                  : formatMoney(paymentType === "one_time" ? oneTimeCents : setupCents, currency)
+                paymentType === "custom_quote" ? "To be quoted" : formatMoney(setupCents, currency)
               }
             />
           </div>
@@ -620,9 +608,7 @@ export function OrderForm({
           <p className="mt-1 text-xs text-zinc-500">
             {paymentType === "custom_quote"
               ? "Final pricing depends on confirmed requirements."
-              : paymentType === "one_time"
-                ? "One-time payment after scope confirmation"
-                : `Proposed setup + first ${periodLabel}`}
+              : `Proposed setup + first ${periodLabel}`}
           </p>
         </div>
 

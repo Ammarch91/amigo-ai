@@ -17,7 +17,7 @@ import {
 import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
 import { AdminOrderActions } from "@/components/admin/admin-order-actions";
 import { PaymentActions } from "@/components/admin/payment-actions";
-import { formatMoney, formatDateTime, formatDate } from "@/lib/format";
+import { formatMoney, formatDateTime, formatDate, paymentTypeLabel } from "@/lib/format";
 
 export const metadata = { title: "Order detail — Admin" };
 
@@ -94,7 +94,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             <Row label="Website" value={order.websiteUrl || "—"} />
             <Row label="Service" value={row.serviceTitle ?? "Custom"} />
             <Row label="Package" value={row.packageName ?? "Custom quotation"} />
-            <Row label="Billing type" value={order.paymentType.replace(/_/g, " ")} />
+            <Row label="Billing type" value={paymentTypeLabel(order.paymentType, order.billingInterval)} />
             <Row label="Base amount" value={formatMoney(order.setupAmountCents, order.currency)} />
             {order.recurringAmountCents > 0 && (
               <Row

@@ -4,7 +4,7 @@ import { CheckCircle2, Clock } from "lucide-react";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { orders, services, pricingPackages } from "@/lib/schema";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, paymentTypeLabel } from "@/lib/format";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Order confirmation" };
@@ -81,7 +81,7 @@ export default async function OrderConfirmationPage({ params }: Props) {
           <Row label="Status" value={order.status.replace(/_/g, " ")} />
           <Row label="Service" value={row.serviceTitle ?? "Custom quotation"} />
           <Row label="Package" value={row.packageName ?? "To be quoted"} />
-          <Row label="Billing" value={order.paymentType.replace(/_/g, " ")} />
+          <Row label="Billing" value={paymentTypeLabel(order.paymentType, order.billingInterval)} />
           <Row
             label="Amount after approval"
             value={

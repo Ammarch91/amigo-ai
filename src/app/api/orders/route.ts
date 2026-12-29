@@ -14,7 +14,7 @@ const schema = z.object({
   websiteUrl: z.string().trim().max(300).optional().or(z.literal("")),
   serviceId: z.number().int().positive().nullable().optional(),
   packageId: z.number().int().positive().nullable().optional(),
-  paymentType: z.enum(["one_time", "recurring", "custom_quote"]),
+  paymentType: z.enum(["recurring", "custom_quote"]),
   billingCycle: z.enum(["monthly", "yearly"]).optional(),
   requirements: z.string().trim().min(10).max(8000),
   notes: z.string().trim().max(4000).optional().or(z.literal("")),

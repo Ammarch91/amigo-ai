@@ -37,6 +37,12 @@ export function titleCase(value: string) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+export function paymentTypeLabel(paymentType: string, billingInterval?: string | null) {
+  if (paymentType === "custom_quote") return "Custom quote";
+  if (paymentType === "recurring") return billingInterval === "year" ? "Yearly" : "Monthly";
+  return titleCase(paymentType);
+}
+
 export function monthKey(date: Date) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }

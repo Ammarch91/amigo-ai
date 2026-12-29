@@ -16,7 +16,7 @@ import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
 import { PaymentDetailsCard } from "@/components/dashboard/payment-details-card";
-import { formatMoney, formatDate } from "@/lib/format";
+import { formatMoney, formatDate, paymentTypeLabel } from "@/lib/format";
 
 export const metadata = { title: "Order details" };
 
@@ -97,7 +97,7 @@ export default async function OrderDetailPage({
           <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Summary</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <Row label="Placed" value={formatDate(order.createdAt)} />
-            <Row label="Billing" value={order.paymentType.replace(/_/g, " ")} />
+            <Row label="Billing" value={paymentTypeLabel(order.paymentType, order.billingInterval)} />
             <Row
               label="Amount after approval"
               value={
