@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { projectMilestones, projects, services } from "@/lib/schema";
+import { projects } from "@/lib/schema";
 import { getSession } from "@/lib/session";
-import { PageHeader, StatCard, StatusBadge } from "@/components/ui-blocks";
+import { PageHeader, StatCard } from "@/components/ui-blocks";
+import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { AgentWorkspace } from "@/components/agent-workspace";
 import { getAgentByProject, serializeAgent } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
 import { getProjectAnalytics } from "@/lib/conversations";
 import { AnalyticsBars } from "@/components/analytics-bars";
 
-export const metadata = { title: "Project details" };
+export const metadata = { title: "Assistant details" };
 
 export default async function DashboardProjectPage({
   params,
@@ -27,36 +28,48 @@ export default async function DashboardProjectPage({
 
   const session = await getSession();
   const rows = await db
-    .select({ project: projects, serviceTitle: services.title })
+    .select()
     .from(projects)
-    .leftJoin(services, eq(projects.serviceId, services.id))
     .where(and(eq(projects.id, projectId), eq(projects.customerId, session!.user.id)))
     .limit(1);
-  const row = rows[0];
-  if (!row) notFound();
-  const { project } = row;
+  const project = rows[0];
+  if (!project) notFound();
 
-  const [milestones, agentRow, analytics] = await Promise.all([
-    db
-      .select()
-      .from(projectMilestones)
-      .where(eq(projectMilestones.projectId, project.id))
-      .orderBy(asc(projectMilestones.sortOrder)),
+  const [agentRow, analytics] = await Promise.all([
     getAgentByProject(project.id),
     getProjectAnalytics(project.id),
   ]);
   const agent = agentRow ? serializeAgent(agentRow) : null;
+  const isPublished = agent?.status === "ready";
 
   return (
     <div>
       <Link href="/dashboard/projects" className="text-sm text-violet-300 hover:text-violet-200">
-        ← Back to projects
+        ← Back to assistants
       </Link>
       <div className="mt-4">
         <PageHeader
           title={project.title}
-          description={row.serviceTitle ?? "Custom project"}
-          action={<StatusBadge status={project.status} />}
+          description={
+            agent?.businessName
+              ? `${agent.businessName}${agent.industry ? ` · ${agent.industry}` : ""} · Created ${formatDate(project.createdAt)}`
+              : `Created ${formatDate(project.createdAt)}`
+          }
+          action={
+            <div className="flex flex-wrap items-center gap-2">
+              <AssistantStatusBadge status={agent?.status} />
+              {isPublished ? (
+                <a
+                  href={`/a/${project.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/5"
+                >
+                  Public chat ↗
+                </a>
+              ) : null}
+            </div>
+          }
         />
       </div>
 
@@ -65,45 +78,29 @@ export default async function DashboardProjectPage({
           <p className="text-sm leading-relaxed text-zinc-400">{project.description}</p>
         )}
 
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-xs text-zinc-500">
-            <span>Progress</span>
-            <span>{project.progress}%</span>
+        {!agent ? (
+          <div className={`${project.description ? "mt-5" : ""} rounded-xl border border-dashed border-white/15 p-5`}>
+            <p className="text-sm font-medium text-white">Not configured yet</p>
+            <p className="mt-1 text-sm text-zinc-400">
+              Use the builder below to define this assistant&apos;s knowledge, tone and greeting.
+              It can&apos;t be published or receive conversations until you save its configuration.
+            </p>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
-              style={{ width: `${project.progress}%` }}
-            />
+        ) : agent.status !== "ready" ? (
+          <div className={`${project.description ? "mt-5" : ""} rounded-xl border border-dashed border-white/15 p-5`}>
+            <p className="text-sm font-medium text-white">
+              {agent.status === "testing" ? "Still testing" : "Draft"}
+            </p>
+            <p className="mt-1 text-sm text-zinc-400">
+              Set the assistant status to ready in the builder to publish its public chat page and
+              start handling conversations.
+            </p>
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
-            Expected delivery: {project.deadline ? formatDate(project.deadline) : "To be scheduled"}
+        ) : (
+          <p className={`${project.description ? "mt-5" : ""} text-xs text-zinc-500`}>
+            {agent.name || "Your assistant"} is live. Share the public chat link above or embed it
+            on your website.
           </p>
-        </div>
-
-        {milestones.length > 0 && (
-          <div className="mt-6 border-t border-white/10 pt-5">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Milestones</h2>
-            <ul className="mt-4 space-y-3">
-              {milestones.map((milestone) => (
-                <li
-                  key={milestone.id}
-                  className="flex items-start justify-between gap-4 rounded-xl border border-white/10 p-4"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-white">{milestone.title}</p>
-                    {milestone.description && (
-                      <p className="mt-1 text-xs text-zinc-400">{milestone.description}</p>
-                    )}
-                    {milestone.dueDate && (
-                      <p className="mt-1 text-xs text-zinc-500">Due {formatDate(milestone.dueDate)}</p>
-                    )}
-                  </div>
-                  <StatusBadge status={milestone.status} />
-                </li>
-              ))}
-            </ul>
-          </div>
         )}
       </div>
 

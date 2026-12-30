@@ -78,7 +78,7 @@ export default async function DashboardConversationDetailPage({
             </h2>
             <dl className="mt-4 space-y-3">
               <div>
-                <dt className="text-zinc-500">Project</dt>
+                <dt className="text-zinc-500">Assistant</dt>
                 <dd className="mt-1">
                   <Link
                     href={`/dashboard/projects/${conversation.projectId}`}

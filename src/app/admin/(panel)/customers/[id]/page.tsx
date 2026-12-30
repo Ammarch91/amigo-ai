@@ -13,7 +13,7 @@ import {
 import { PageHeader, StatusBadge, Card, StatCard } from "@/components/ui-blocks";
 import { CustomerNotesForm } from "@/components/admin/customer-notes-form";
 import { SubscriptionActions } from "@/components/admin/subscription-actions";
-import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
+import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate } from "@/lib/format";
 
 export const metadata = { title: "Customer — Admin" };

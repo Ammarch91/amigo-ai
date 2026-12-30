@@ -12,7 +12,7 @@ import {
   pricingPackages,
 } from "@/lib/schema";
 import { PageHeader, StatCard, StatusBadge, Card } from "@/components/ui-blocks";
-import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
+import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate, formatDateTime } from "@/lib/format";
 import { revenueByPeriod, revenueByService, revenueByPaymentType } from "@/lib/revenue";
 import { RevenueBarChart, CategoryPieChart, pieColors } from "@/components/admin/charts";

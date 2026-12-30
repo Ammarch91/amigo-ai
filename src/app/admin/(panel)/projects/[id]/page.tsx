@@ -5,7 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { bookings, conversations, leads, projects, user as users } from "@/lib/schema";
 import { PageHeader, StatCard } from "@/components/ui-blocks";
-import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
+import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { AssistantDeleteButton } from "@/components/admin/assistant-delete-button";
 import { getAgentByProject } from "@/lib/agents";
 import { formatDate } from "@/lib/format";

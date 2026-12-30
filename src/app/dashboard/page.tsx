@@ -2,9 +2,10 @@ import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
 import { ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
-import { payments, projects, subscriptions } from "@/lib/schema";
+import { agents, payments, projects, subscriptions } from "@/lib/schema";
 import { getSession } from "@/lib/session";
-import { PageHeader, StatCard, StatusBadge, Card, EmptyState } from "@/components/ui-blocks";
+import { PageHeader, StatCard, Card, EmptyState } from "@/components/ui-blocks";
+import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDateTime } from "@/lib/format";
 import { getWorkspaceAnalytics, listConversationsForUser } from "@/lib/conversations";
 import { getAssistantCount, getUserPlan } from "@/lib/plans";
@@ -21,8 +22,9 @@ export default async function DashboardOverview() {
       getUserPlan(userId),
       getAssistantCount(userId),
       db
-        .select()
+        .select({ project: projects, agentStatus: agents.status })
         .from(projects)
+        .leftJoin(agents, eq(agents.projectId, projects.id))
         .where(eq(projects.customerId, userId))
         .orderBy(desc(projects.createdAt)),
       db
@@ -259,7 +261,7 @@ export default async function DashboardOverview() {
               />
             ) : (
               <ul className="space-y-3">
-                {projectRows.slice(0, 5).map((project) => (
+                {projectRows.slice(0, 5).map(({ project, agentStatus }) => (
                   <li key={project.id}>
                     <Link
                       href={`/dashboard/projects/${project.id}`}
@@ -271,7 +273,7 @@ export default async function DashboardOverview() {
                           {project.description || "No description yet"}
                         </p>
                       </div>
-                      <StatusBadge status={project.status} />
+                      <AssistantStatusBadge status={agentStatus} />
                     </Link>
                   </li>
                 ))}

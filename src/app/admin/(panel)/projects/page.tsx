@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { agents, conversations, leads, projects, user as users } from "@/lib/schema";
 import { PageHeader, StatCard, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
-import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
+import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Assistants — Admin" };

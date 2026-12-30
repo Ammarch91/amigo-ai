@@ -134,7 +134,7 @@ export default async function DashboardLeadDetailPage({
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Summary</h2>
             <dl className="mt-4 space-y-3">
               <div>
-                <dt className="text-zinc-500">Project</dt>
+                <dt className="text-zinc-500">Assistant</dt>
                 <dd>
                   <Link href={`/dashboard/projects/${row.projectId}`} className="text-violet-300">
                     {row.projectTitle}
