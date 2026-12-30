@@ -1,6 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -16,6 +19,12 @@ import {
 } from "recharts";
 
 const COLORS = ["#8b5cf6", "#d946ef", "#22d3ee", "#f59e0b", "#34d399", "#f472b6"];
+
+export type RevenueChartPoint = {
+  label: string;
+  fullLabel?: string;
+  amountCents: number;
+};
 
 function money(cents: number) {
   return `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
@@ -55,6 +64,78 @@ export function RevenueBarChart({
         />
         <Bar dataKey="amountCents" radius={[6, 6, 0, 0]} fill="#8b5cf6" />
       </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+export function RevenueAreaChart({
+  data,
+  height = 300,
+  color = "#a78bfa",
+}: {
+  data: RevenueChartPoint[];
+  height?: number;
+  color?: string;
+}) {
+  const gradientId = `revenueGradient-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <AreaChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.42} />
+            <stop offset="55%" stopColor={color} stopOpacity={0.12} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.06)" vertical={false} />
+        <XAxis
+          dataKey="label"
+          stroke="#71717a"
+          fontSize={11}
+          tickLine={false}
+          axisLine={false}
+          tickMargin={10}
+          minTickGap={14}
+        />
+        <YAxis
+          stroke="#71717a"
+          fontSize={11}
+          tickLine={false}
+          axisLine={false}
+          tickFormatter={(v: number) => money(v)}
+          width={64}
+          tickMargin={6}
+        />
+        <Tooltip
+          cursor={{ stroke: "rgba(255,255,255,0.15)", strokeWidth: 1 }}
+          content={({ active, payload }) => {
+            if (!active || !payload?.length) return null;
+            const point = payload[0]?.payload as RevenueChartPoint | undefined;
+            if (!point) return null;
+            return (
+              <div className="rounded-xl border border-white/10 bg-[#12101c]/95 px-3.5 py-2.5 shadow-2xl shadow-black/40">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                  {point.fullLabel ?? point.label}
+                </p>
+                <p className="mt-1 text-base font-semibold text-white">
+                  {money(point.amountCents)}
+                </p>
+                <p className="text-[11px] text-zinc-500">Verified revenue</p>
+              </div>
+            );
+          }}
+        />
+        <Area
+          type="monotone"
+          dataKey="amountCents"
+          stroke={color}
+          strokeWidth={2.5}
+          fill={`url(#${gradientId})`}
+          dot={{ r: 2.5, fill: color, strokeWidth: 0 }}
+          activeDot={{ r: 5, strokeWidth: 2, stroke: "#12101c", fill: color }}
+        />
+      </AreaChart>
     </ResponsiveContainer>
   );
 }
