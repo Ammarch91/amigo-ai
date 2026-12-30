@@ -42,6 +42,8 @@ export default async function AdminPackagesPage() {
           featureWhiteLabel: p.featureWhiteLabel,
           featureCustomDomain: p.featureCustomDomain,
           featureAdvancedAnalytics: p.featureAdvancedAnalytics,
+          featureAccountManager: p.featureAccountManager,
+          featureWorkflows: p.featureWorkflows,
           deliveryDays: p.deliveryDays,
           isPublished: p.isPublished,
           isFeatured: p.isFeatured,

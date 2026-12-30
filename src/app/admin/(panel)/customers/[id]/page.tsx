@@ -9,13 +9,15 @@ import {
   googleConnections,
   payments,
   projectGoogleSettings,
-  projects,
   projectWebhooks,
+  projects,
+  projectWorkflows,
   subscriptions,
   user as users,
 } from "@/lib/schema";
 import { PageHeader, StatusBadge, Card, StatCard } from "@/components/ui-blocks";
 import { CustomerNotesForm } from "@/components/admin/customer-notes-form";
+import { AccountManagerForm } from "@/components/admin/account-manager-form";
 import { SubscriptionActions } from "@/components/admin/subscription-actions";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate } from "@/lib/format";
@@ -45,7 +47,13 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
     .reduce((sum, p) => sum + p.amountCents, 0);
 
   const projectIds = projectRows.map(({ project }) => project.id);
-  const [googleRows, googleSettingRows, webhookCountRows, bookingCountRows] = await Promise.all([
+  const [
+    googleRows,
+    googleSettingRows,
+    webhookCountRows,
+    workflowCountRows,
+    bookingCountRows,
+  ] = await Promise.all([
     db.select().from(googleConnections).where(eq(googleConnections.userId, id)).limit(1),
     projectIds.length
       ? db
@@ -62,6 +70,13 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
       : [],
     projectIds.length
       ? db
+          .select({ projectId: projectWorkflows.projectId, count: sql<string>`count(*)` })
+          .from(projectWorkflows)
+          .where(inArray(projectWorkflows.projectId, projectIds))
+          .groupBy(projectWorkflows.projectId)
+      : [],
+    projectIds.length
+      ? db
           .select({ projectId: bookings.projectId, count: sql<string>`count(*)` })
           .from(bookings)
           .where(and(inArray(bookings.projectId, projectIds), eq(bookings.status, "confirmed")))
@@ -74,6 +89,9 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
   );
   const webhookCountByProject = new Map(
     webhookCountRows.map((row) => [row.projectId, Number(row.count)]),
+  );
+  const workflowCountByProject = new Map(
+    workflowCountRows.map((row) => [row.projectId, Number(row.count)]),
   );
   const bookingCountByProject = new Map(
     bookingCountRows.map((row) => [row.projectId, Number(row.count)]),
@@ -147,6 +165,16 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         />
 
         <div className="space-y-6">
+          <AccountManagerForm
+            userId={customer.id}
+            manager={{
+              accountManagerName: profile?.accountManagerName ?? "",
+              accountManagerEmail: profile?.accountManagerEmail ?? "",
+              accountManagerPhone: profile?.accountManagerPhone ?? "",
+              accountManagerNote: profile?.accountManagerNote ?? "",
+            }}
+          />
+
           <Card>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
               Integrations
@@ -165,6 +193,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                 const sheetOn = Boolean(settings?.sheetId);
                 const bookingsCount = bookingCountByProject.get(p.id) ?? 0;
                 const webhooksCount = webhookCountByProject.get(p.id) ?? 0;
+                const workflowsCount = workflowCountByProject.get(p.id) ?? 0;
                 return (
                   <div key={p.id} className="rounded-xl border border-white/10 p-3">
                     <Link
@@ -196,6 +225,12 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                         <dt className="text-zinc-500">Webhooks</dt>
                         <dd className={webhooksCount > 0 ? "text-zinc-200" : "text-zinc-400"}>
                           {webhooksCount} configured
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-zinc-500">Workflows</dt>
+                        <dd className={workflowsCount > 0 ? "text-zinc-200" : "text-zinc-400"}>
+                          {workflowsCount} configured
                         </dd>
                       </div>
                     </dl>

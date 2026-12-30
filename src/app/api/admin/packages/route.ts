@@ -25,6 +25,8 @@ const planSchema = z.object({
   featureWhiteLabel: z.boolean().optional(),
   featureCustomDomain: z.boolean().optional(),
   featureAdvancedAnalytics: z.boolean().optional(),
+  featureAccountManager: z.boolean().optional(),
+  featureWorkflows: z.boolean().optional(),
   deliveryDays: z.number().int().min(1).max(365).nullable().optional(),
   isPublished: z.boolean().default(true),
   isFeatured: z.boolean().default(false),
@@ -67,6 +69,8 @@ export async function POST(req: Request) {
         featureWhiteLabel: data.featureWhiteLabel ?? false,
         featureCustomDomain: data.featureCustomDomain ?? false,
         featureAdvancedAnalytics: data.featureAdvancedAnalytics ?? false,
+        featureAccountManager: data.featureAccountManager ?? false,
+        featureWorkflows: data.featureWorkflows ?? false,
       })
       .returning();
     await logAdminAction(auth.session.user.id, "package.create", "package", row!.id, { name: row!.name });

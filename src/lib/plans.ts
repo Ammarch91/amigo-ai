@@ -20,7 +20,9 @@ export type PlanFeatureKey =
   | "webhooks"
   | "whiteLabel"
   | "customDomain"
-  | "advancedAnalytics";
+  | "advancedAnalytics"
+  | "accountManager"
+  | "workflows";
 
 export type PlanLimits = Record<PlanLimitKey, number | null>;
 export type PlanFeatures = Record<PlanFeatureKey, boolean>;
@@ -61,6 +63,8 @@ export const NO_ACCESS_FEATURES: PlanFeatures = {
   whiteLabel: false,
   customDomain: false,
   advancedAnalytics: false,
+  accountManager: false,
+  workflows: false,
 };
 
 export const ALL_FEATURES: PlanFeatures = {
@@ -71,6 +75,8 @@ export const ALL_FEATURES: PlanFeatures = {
   whiteLabel: true,
   customDomain: true,
   advancedAnalytics: true,
+  accountManager: true,
+  workflows: true,
 };
 
 export const UNLIMITED_LIMITS: PlanLimits = {
@@ -125,6 +131,8 @@ export function resolveLimitsFromPackage(pkg: PackageRow | null): {
       whiteLabel: pkg.featureWhiteLabel,
       customDomain: pkg.featureCustomDomain,
       advancedAnalytics: pkg.featureAdvancedAnalytics,
+      accountManager: pkg.featureAccountManager,
+      workflows: pkg.featureWorkflows,
     },
     grandfather: false,
   };
@@ -329,6 +337,10 @@ export function planFeatureLabel(feature: PlanFeatureKey) {
     case "customDomain":
       return "Custom domain";
     case "advancedAnalytics":
-      return "Advanced analytics";
+      return "Advanced analytics and monthly reporting";
+    case "accountManager":
+      return "Dedicated account manager";
+    case "workflows":
+      return "Custom workflows";
   }
 }

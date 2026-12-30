@@ -7,6 +7,7 @@ import { fail, guardRateLimit, ok } from "@/lib/api";
 import { notify, notifyAdmins } from "@/lib/notifications";
 import { audit } from "@/lib/audit";
 import { dispatchProjectWebhooks } from "@/lib/webhooks";
+import { dispatchProjectWorkflows } from "@/lib/workflows";
 import { appUrl } from "@/lib/app-url";
 import { bookSlot, findLeadForBooking, getProjectAvailability } from "@/lib/google";
 import { hasPlanFeature, getUserPlan } from "@/lib/plans";
@@ -126,9 +127,43 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
       }),
     ]);
 
-    if (createdLead) {
-      const lead = createdLead;
-      after(async () => {
+    after(async () => {
+      try {
+        await dispatchProjectWorkflows({
+          projectId,
+          event: "booking.created",
+          payload: {
+            event: "booking.created",
+            source: "booking",
+            project: { id: projectId },
+            agent: { id: row.agent.id, name: row.agent.name || "AI agent" },
+            booking: {
+              id: result.booking.id,
+              startAt: result.booking.startAt,
+              endAt: result.booking.endAt,
+              timezone: result.booking.timezone,
+            },
+            lead: {
+              id: leadId,
+              name: input.name,
+              email: input.email,
+              phone: "",
+              message: input.notes,
+              source: "booking",
+            },
+            links: {
+              dashboard: leadId
+                ? appUrl(`/dashboard/leads/${leadId}`)
+                : appUrl(`/dashboard/projects/${projectId}`),
+            },
+          },
+        });
+      } catch (err) {
+        console.error("[workflows] booking.created dispatch failed", err);
+      }
+
+      if (createdLead) {
+        const lead = createdLead;
         try {
           await dispatchProjectWebhooks({
             projectId,
@@ -152,8 +187,32 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
         } catch (err) {
           console.error("[webhooks] booking lead dispatch failed", err);
         }
-      });
-    }
+        try {
+          await dispatchProjectWorkflows({
+            projectId,
+            event: "lead.created",
+            payload: {
+              event: "lead.created",
+              source: lead.source,
+              project: { id: projectId },
+              agent: { id: row.agent.id, name: row.agent.name || "AI agent" },
+              lead: {
+                id: lead.id,
+                name: lead.name,
+                email: lead.email,
+                phone: lead.phone,
+                message: lead.message,
+                source: lead.source,
+                createdAt: lead.createdAt,
+              },
+              links: { dashboard: appUrl(`/dashboard/leads/${lead.id}`) },
+            },
+          });
+        } catch (err) {
+          console.error("[workflows] booking lead dispatch failed", err);
+        }
+      }
+    });
 
     return ok(
       {

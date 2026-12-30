@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgeCheck,
+  BarChart3,
   Bot,
   CreditCard,
   Inbox,
@@ -34,9 +35,11 @@ type NavSection = {
 
 export function DashboardNav({
   brandingLocked,
+  analyticsLocked,
   planHasAccess,
 }: {
   brandingLocked: boolean;
+  analyticsLocked: boolean;
   planHasAccess: boolean;
 }) {
   const pathname = usePathname();
@@ -64,6 +67,12 @@ export function DashboardNav({
       items: [
         { href: "/dashboard/conversations", label: "Conversations", icon: MessagesSquare },
         { href: "/dashboard/leads", label: "Leads", icon: Inbox },
+        {
+          href: "/dashboard/analytics",
+          label: "Analytics & reports",
+          icon: BarChart3,
+          locked: analyticsLocked,
+        },
       ],
     },
     {

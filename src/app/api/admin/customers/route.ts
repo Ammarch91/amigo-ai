@@ -17,6 +17,10 @@ export async function PATCH(req: Request) {
         websiteUrl: z.string().trim().max(300).optional(),
         phone: z.string().trim().max(60).optional(),
         internalNotes: z.string().max(5000).optional(),
+        accountManagerName: z.string().trim().max(160).optional(),
+        accountManagerEmail: z.string().trim().max(200).optional(),
+        accountManagerPhone: z.string().trim().max(60).optional(),
+        accountManagerNote: z.string().trim().max(1000).optional(),
         accountStatus: z.enum(["active", "suspended", "closed"]).optional(),
       })
       .safeParse(body);

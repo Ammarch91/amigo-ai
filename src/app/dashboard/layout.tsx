@@ -13,6 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const plan = await getUserPlan(session.user.id);
   const brandingLocked =
     !hasPlanFeature(plan, "whiteLabel") && !hasPlanFeature(plan, "customDomain");
+  const analyticsLocked = !hasPlanFeature(plan, "advancedAnalytics");
 
   return (
     <div className="min-h-screen bg-[#05040a]">
@@ -49,7 +50,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
           <aside>
-            <DashboardNav brandingLocked={brandingLocked} planHasAccess={plan.hasAccess} />
+            <DashboardNav
+              brandingLocked={brandingLocked}
+              analyticsLocked={analyticsLocked}
+              planHasAccess={plan.hasAccess}
+            />
           </aside>
           <div className="min-w-0">{children}</div>
         </div>

@@ -173,6 +173,8 @@ const PACKAGE_SEED = [
     featureWhiteLabel: false,
     featureCustomDomain: false,
     featureAdvancedAnalytics: false,
+    featureAccountManager: false,
+    featureWorkflows: false,
   },
   {
     slug: "growth",
@@ -205,6 +207,8 @@ const PACKAGE_SEED = [
     featureWhiteLabel: false,
     featureCustomDomain: false,
     featureAdvancedAnalytics: false,
+    featureAccountManager: false,
+    featureWorkflows: false,
   },
   {
     slug: "scale",
@@ -238,6 +242,8 @@ const PACKAGE_SEED = [
     featureWhiteLabel: true,
     featureCustomDomain: true,
     featureAdvancedAnalytics: true,
+    featureAccountManager: true,
+    featureWorkflows: true,
   },
 ];
 
@@ -308,6 +314,8 @@ async function seedServicesAndPackages() {
         featureWhiteLabel: p.featureWhiteLabel,
         featureCustomDomain: p.featureCustomDomain,
         featureAdvancedAnalytics: p.featureAdvancedAnalytics,
+        featureAccountManager: p.featureAccountManager,
+        featureWorkflows: p.featureWorkflows,
         deliveryDays: p.deliveryDays,
         isPublished: true,
         isFeatured: p.isFeatured,
@@ -338,6 +346,8 @@ async function seedServicesAndPackages() {
           featureWhiteLabel: p.featureWhiteLabel,
           featureCustomDomain: p.featureCustomDomain,
           featureAdvancedAnalytics: p.featureAdvancedAnalytics,
+          featureAccountManager: p.featureAccountManager,
+          featureWorkflows: p.featureWorkflows,
           deliveryDays: p.deliveryDays,
           isPublished: true,
           isFeatured: p.isFeatured,

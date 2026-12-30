@@ -78,6 +78,13 @@
       "when": 1798574262434,
       "tag": "0010_bored_silvermane",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798629433919,
+      "tag": "0011_rich_marvex",
+      "breakpoints": true
     }
   ]
 }

@@ -28,6 +28,8 @@ type Plan = {
   featureWhiteLabel: boolean;
   featureCustomDomain: boolean;
   featureAdvancedAnalytics: boolean;
+  featureAccountManager: boolean;
+  featureWorkflows: boolean;
   deliveryDays: number | null;
   isPublished: boolean;
   isFeatured: boolean;
@@ -54,6 +56,8 @@ type FormState = {
   featureWhiteLabel: boolean;
   featureCustomDomain: boolean;
   featureAdvancedAnalytics: boolean;
+  featureAccountManager: boolean;
+  featureWorkflows: boolean;
   deliveryDays: string;
   isPublished: boolean;
   isFeatured: boolean;
@@ -80,6 +84,8 @@ const empty: FormState = {
   featureWhiteLabel: false,
   featureCustomDomain: false,
   featureAdvancedAnalytics: false,
+  featureAccountManager: false,
+  featureWorkflows: false,
   deliveryDays: "",
   isPublished: true,
   isFeatured: false,
@@ -146,6 +152,8 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         featureWhiteLabel: plan.featureWhiteLabel,
         featureCustomDomain: plan.featureCustomDomain,
         featureAdvancedAnalytics: plan.featureAdvancedAnalytics,
+        featureAccountManager: plan.featureAccountManager,
+        featureWorkflows: plan.featureWorkflows,
         deliveryDays: plan.deliveryDays ? String(plan.deliveryDays) : "",
         isPublished: plan.isPublished,
         isFeatured: plan.isFeatured,
@@ -180,6 +188,8 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         featureWhiteLabel: form.featureWhiteLabel,
         featureCustomDomain: form.featureCustomDomain,
         featureAdvancedAnalytics: form.featureAdvancedAnalytics,
+        featureAccountManager: form.featureAccountManager,
+        featureWorkflows: form.featureWorkflows,
         deliveryDays: form.deliveryDays ? Number(form.deliveryDays) : null,
         isPublished: form.isPublished,
         isFeatured: form.isFeatured,
@@ -401,7 +411,9 @@ const FEATURE_FIELDS: {
     | "featureWebhooks"
     | "featureWhiteLabel"
     | "featureCustomDomain"
-    | "featureAdvancedAnalytics";
+    | "featureAdvancedAnalytics"
+    | "featureAccountManager"
+    | "featureWorkflows";
   label: string;
 }[] = [
   { key: "featureLeadExport", label: "Lead export" },
@@ -410,7 +422,9 @@ const FEATURE_FIELDS: {
   { key: "featureWebhooks", label: "Webhooks" },
   { key: "featureWhiteLabel", label: "White-label branding" },
   { key: "featureCustomDomain", label: "Custom domain" },
-  { key: "featureAdvancedAnalytics", label: "Advanced analytics" },
+  { key: "featureAdvancedAnalytics", label: "Advanced analytics & reporting" },
+  { key: "featureAccountManager", label: "Dedicated account manager" },
+  { key: "featureWorkflows", label: "Custom workflows" },
 ];
 
 function Field({

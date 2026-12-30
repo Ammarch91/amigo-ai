@@ -7,6 +7,7 @@ import { fail, guardRateLimit, ok } from "@/lib/api";
 import { notify, notifyAdmins } from "@/lib/notifications";
 import { audit } from "@/lib/audit";
 import { dispatchProjectWebhooks } from "@/lib/webhooks";
+import { dispatchProjectWorkflows } from "@/lib/workflows";
 import { dispatchGoogleLeadNotifications } from "@/lib/google";
 import { linkConversationToLead } from "@/lib/conversations";
 import { appUrl } from "@/lib/app-url";
@@ -161,6 +162,30 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
         });
       } catch (err) {
         console.error("[webhooks] lead.created dispatch failed", err);
+      }
+      try {
+        await dispatchProjectWorkflows({
+          projectId,
+          event: "lead.created",
+          payload: {
+            event: "lead.created",
+            source: lead.source,
+            project: { id: projectId },
+            agent: { id: row.agent.id, name: row.agent.name || "AI agent" },
+            lead: {
+              id: lead.id,
+              name: lead.name,
+              email: lead.email,
+              phone: lead.phone,
+              message: lead.message,
+              source: lead.source,
+              createdAt: lead.createdAt,
+            },
+            links: { dashboard: appUrl(`/dashboard/leads/${lead.id}`) },
+          },
+        });
+      } catch (err) {
+        console.error("[workflows] lead.created dispatch failed", err);
       }
     });
 

@@ -61,6 +61,8 @@ export const pricingPackages = pgTable(
     featureWhiteLabel: boolean("feature_white_label").notNull().default(false),
     featureCustomDomain: boolean("feature_custom_domain").notNull().default(false),
     featureAdvancedAnalytics: boolean("feature_advanced_analytics").notNull().default(false),
+    featureAccountManager: boolean("feature_account_manager").notNull().default(false),
+    featureWorkflows: boolean("feature_workflows").notNull().default(false),
     deliveryDays: integer("delivery_days"),
     isPublished: boolean("is_published").notNull().default(true),
     isFeatured: boolean("is_featured").notNull().default(false),
@@ -81,6 +83,10 @@ export const customerProfiles = pgTable(
     websiteUrl: text("website_url"),
     phone: text("phone"),
     internalNotes: text("internal_notes"),
+    accountManagerName: text("account_manager_name").notNull().default(""),
+    accountManagerEmail: text("account_manager_email").notNull().default(""),
+    accountManagerPhone: text("account_manager_phone").notNull().default(""),
+    accountManagerNote: text("account_manager_note").notNull().default(""),
     accountStatus: text("account_status").notNull().default("active"),
     stripeCustomerId: text("stripe_customer_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -621,6 +627,47 @@ export const workspaceSettings = pgTable(
   (t) => [
     uniqueIndex("workspace_settings_user_idx").on(t.userId),
     index("workspace_settings_domain_idx").on(t.customDomain),
+  ],
+);
+
+export const projectWorkflows = pgTable(
+  "project_workflows",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    triggerEvent: text("trigger_event").notNull(),
+    conditions: jsonb("conditions").$type<{ source?: string }>().notNull().default({}),
+    actionType: text("action_type").notNull(),
+    actionConfig: jsonb("action_config").$type<Record<string, unknown>>().notNull().default({}),
+    isActive: boolean("is_active").notNull().default(true),
+    runCount: integer("run_count").notNull().default(0),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    lastRunStatus: text("last_run_status"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("project_workflows_project_idx").on(t.projectId)],
+);
+
+export const workflowRuns = pgTable(
+  "workflow_runs",
+  {
+    id: serial("id").primaryKey(),
+    workflowId: integer("workflow_id")
+      .notNull()
+      .references(() => projectWorkflows.id, { onDelete: "cascade" }),
+    event: text("event").notNull(),
+    status: text("status").notNull(),
+    detail: text("detail").notNull().default(""),
+    payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("workflow_runs_workflow_idx").on(t.workflowId),
+    index("workflow_runs_created_idx").on(t.createdAt),
   ],
 );
 
