@@ -1,9 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Bot, LayoutDashboard, FolderKanban, Inbox, MessagesSquare, CreditCard, Receipt, Repeat, LifeBuoy, Settings, Sparkles, Palette, BadgeCheck } from "lucide-react";
+import { Bot, LayoutDashboard, FolderKanban, Inbox, MessagesSquare, CreditCard, Receipt, Repeat, LifeBuoy, Settings, Sparkles, Palette, BadgeCheck, Lock } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
-import { getUserPlan } from "@/lib/plans";
+import { getUserPlan, hasPlanFeature, type PlanFeatureKey } from "@/lib/plans";
+
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  /** Item is shown but locked (with an upgrade hint) unless the plan includes any of these features. */
+  feature?: PlanFeatureKey[];
+};
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
@@ -11,12 +19,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const plan = await getUserPlan(session.user.id);
 
-  const nav = [
+  const nav: NavItem[] = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/plan", label: plan.hasAccess ? "My plan" : "Upgrade", icon: BadgeCheck },
     { href: "/dashboard/projects", label: "My assistants", icon: FolderKanban },
     { href: "/dashboard/templates", label: "Templates", icon: Sparkles },
-    { href: "/dashboard/workspace", label: "Branding", icon: Palette },
+    { href: "/dashboard/workspace", label: "Branding", icon: Palette, feature: ["whiteLabel", "customDomain"] },
     { href: "/dashboard/leads", label: "Leads", icon: Inbox },
     { href: "/dashboard/conversations", label: "Conversations", icon: MessagesSquare },
     { href: "/dashboard/payments", label: "My payments", icon: CreditCard },
@@ -65,6 +73,24 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
               {nav.map((item) => {
                 const Icon = item.icon;
+                const locked = item.feature
+                  ? !item.feature.some((feature) => hasPlanFeature(plan, feature))
+                  : false;
+                if (locked) {
+                  return (
+                    <Link
+                      key={item.href}
+                      href="/dashboard/plan"
+                      title="Upgrade your plan to unlock this feature"
+                      className="flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm text-zinc-500 transition hover:bg-white/5 hover:text-zinc-300"
+                    >
+                      <Icon className="h-4 w-4" /> {item.label}
+                      <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-zinc-400">
+                        <Lock className="h-3 w-3" /> Upgrade
+                      </span>
+                    </Link>
+                  );
+                }
                 return (
                   <Link
                     key={item.href}
