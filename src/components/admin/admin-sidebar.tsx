@@ -41,7 +41,15 @@ const nav = [
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-export function AdminSidebar({ email, name }: { email: string; name: string }) {
+export function AdminSidebar({
+  email,
+  name,
+  unreadCount = 0,
+}: {
+  email: string;
+  name: string;
+  unreadCount?: number;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -77,6 +85,7 @@ export function AdminSidebar({ email, name }: { email: string; name: string }) {
         {nav.map((item) => {
           const Icon = item.icon;
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+          const showBadge = item.href === "/admin/notifications" && unreadCount > 0;
           return (
             <Link
               key={item.href}
@@ -89,6 +98,11 @@ export function AdminSidebar({ email, name }: { email: string; name: string }) {
               }`}
             >
               <Icon className="h-4 w-4" /> {item.label}
+              {showBadge && (
+                <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
             </Link>
           );
         })}
