@@ -27,6 +27,12 @@ const pillars = [
   },
 ];
 
+const highlights = [
+  { label: "Setup", value: "One afternoon" },
+  { label: "Code required", value: "None" },
+  { label: "Trial", value: "14 days free" },
+];
+
 export default async function AboutPage() {
   const settings = await getSettings();
 
@@ -43,31 +49,60 @@ export default async function AboutPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="max-w-3xl space-y-5">
-          <h2 className="text-2xl font-bold tracking-tight text-white">
-            Why we built Amigo AI
-          </h2>
-          <p className="text-base leading-relaxed text-zinc-400">
-            Most small businesses lose hours answering the same questions and
-            chasing the same messages. Hiring an agency to build a chatbot was slow
-            and expensive, and DIY tools still needed a developer.
-          </p>
-          <p className="text-base leading-relaxed text-zinc-400">
-            Amigo AI closes that gap. It is a complete, self-serve platform: train
-            an assistant on your content, connect the tools it needs and publish it
-            to your website in an afternoon. No project managers, no fixed-price
-            proposals, no waiting.
-          </p>
-          <p className="text-base leading-relaxed text-zinc-400">
-            You manage everything from your own dashboard — conversations, leads,
-            bookings and billing. Upgrade, downgrade or cancel whenever your needs
-            change, and only pay for the plan you are on.
-          </p>
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+              Our story
+            </span>
+            <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Why we built Amigo AI
+            </h2>
+            <div className="mt-5 space-y-5 text-base leading-relaxed text-zinc-400">
+              <p>
+                Most small businesses lose hours answering the same questions and
+                chasing the same messages. Hiring an agency to build a chatbot was slow
+                and expensive, and DIY tools still needed a developer.
+              </p>
+              <p>
+                Amigo AI closes that gap. It is a complete, self-serve platform: train
+                an assistant on your content, connect the tools it needs and publish it
+                to your website in an afternoon. No project managers, no fixed-price
+                proposals, no waiting.
+              </p>
+              <p>
+                You manage everything from your own dashboard — conversations, leads,
+                bookings and billing. Upgrade, downgrade or cancel whenever your needs
+                change, and only pay for the plan you are on.
+              </p>
+            </div>
+          </div>
+
+          <aside className="brand-panel relative h-fit overflow-hidden p-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-violet-500/20 blur-2xl"
+            />
+            <p className="brand-eyebrow relative">At a glance</p>
+            <dl className="relative mt-5 space-y-4">
+              {highlights.map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3"
+                >
+                  <dt className="text-xs uppercase tracking-wider text-zinc-500">{item.label}</dt>
+                  <dd className="text-sm font-medium text-white">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
         </div>
 
         <section className="mt-16">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-bold tracking-tight text-white">
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+              Principles
+            </span>
+            <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               What we focus on
             </h2>
             <p className="mt-3 text-zinc-400">
@@ -78,8 +113,11 @@ export default async function AboutPage() {
             {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <div key={pillar.title} className="brand-card p-6">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                <div
+                  key={pillar.title}
+                  className="brand-card group p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-500/30"
+                >
+                  <span className="brand-icon-chip">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <h3 className="mt-4 text-lg font-semibold text-white">
@@ -94,8 +132,12 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <div className="brand-card mt-16 flex flex-col items-start justify-between gap-4 p-8 sm:flex-row sm:items-center">
-          <div>
+        <div className="brand-panel brand-glow relative mt-16 flex flex-col items-start justify-between gap-4 overflow-hidden p-8 sm:flex-row sm:items-center">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full bg-violet-600/20 blur-[80px]"
+          />
+          <div className="relative">
             <h2 className="text-xl font-semibold text-white">
               See how far you get in a free trial
             </h2>
@@ -104,17 +146,11 @@ export default async function AboutPage() {
               anytime.
             </p>
           </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <Link
-              href="/auth/sign-up"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-            >
+          <div className="relative flex shrink-0 flex-col gap-3 sm:flex-row">
+            <Link href="/auth/sign-up" className="brand-btn-primary">
               Start free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-            >
+            <Link href="/pricing" className="brand-btn-secondary">
               Compare plans
             </Link>
           </div>

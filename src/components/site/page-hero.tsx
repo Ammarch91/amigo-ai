@@ -27,7 +27,14 @@ export function PageHero({
   secondary,
 }: PageHeroProps) {
   return (
-    <section className="relative overflow-hidden border-b border-white/10">
+    <section className="relative overflow-hidden border-b border-white/[0.07]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden"
+      >
+        <div className="brand-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top,black,transparent_72%)]" />
+        <div className="absolute left-1/2 top-[-12rem] h-[26rem] w-[52rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[110px]" />
+      </div>
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-sm text-violet-200">
@@ -41,17 +48,11 @@ export function PageHero({
             {description}
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              href={primary.href}
-              className="brand-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-3 font-medium text-white transition hover:opacity-90"
-            >
+            <Link href={primary.href} className="brand-btn-primary brand-glow px-6 py-3">
               {primary.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             {secondary ? (
-              <Link
-                href={secondary.href}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-medium text-white transition hover:bg-white/5"
-              >
+              <Link href={secondary.href} className="brand-btn-secondary px-6 py-3">
                 {secondary.label}
               </Link>
             ) : null}

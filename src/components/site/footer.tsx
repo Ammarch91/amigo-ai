@@ -60,13 +60,13 @@ export async function SiteFooter() {
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
                 href="/auth/sign-up"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#6964f1] to-[#875df6] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(105,100,241,0.95)] transition hover:brightness-110"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_14px_34px_-14px_rgba(139,92,246,0.95)] transition hover:opacity-90"
               >
                 Start free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/pricing"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-white/5"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.02] px-6 py-2.5 text-sm font-semibold text-white transition hover:border-violet-500/40 hover:bg-white/5"
               >
                 See pricing
               </Link>
@@ -124,7 +124,7 @@ export async function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-zinc-400 transition hover:text-white"
+                      className="text-zinc-400 transition hover:text-violet-200"
                     >
                       {link.label}
                     </Link>

@@ -9,8 +9,7 @@ import { authClient } from "@/lib/auth-client";
 import { COUNTRIES } from "@/lib/countries";
 
 
-const fieldClass =
-  "w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20";
+const fieldClass = "brand-input px-4 py-3";
 
 export function AuthForm({
   mode,
@@ -106,11 +105,11 @@ export function AuthForm({
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#05040a]">
+    <div className="brand-shell relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_60%,transparent)]" />
         <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
         <div className="absolute bottom-[-22%] right-[-8%] h-[420px] w-[520px] rounded-full bg-fuchsia-600/10 blur-[130px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(139,92,246,0.08),transparent_55%)]" />
       </div>
 
       <div
@@ -118,7 +117,7 @@ export function AuthForm({
           isSignUp ? "max-w-3xl" : "max-w-2xl"
         }`}
       >
-        <div className="rounded-3xl border border-white/10 bg-[#0f0a1e] p-6 shadow-[0_40px_140px_-50px_rgba(139,92,246,0.55)] sm:p-10">
+        <div className="brand-panel p-6 sm:p-10">
           <div className="flex justify-center">
             <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
@@ -131,7 +130,10 @@ export function AuthForm({
           </div>
 
           <div className="mt-6 text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-[2rem]">
+            <p className="brand-eyebrow justify-center">
+              {isSignUp ? "Create your account" : "Welcome back"}
+            </p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-[2rem]">
               {isSignUp ? "Create Customer Account" : "Client Portal Sign In"}
             </h1>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
@@ -285,7 +287,7 @@ export function AuthForm({
             <button
               type="submit"
               disabled={submitting}
-              className="brand-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
+              className="brand-btn-primary brand-glow w-full px-5 py-3.5 text-sm font-semibold"
             >
               {submitting ? (
                 <>
@@ -300,7 +302,7 @@ export function AuthForm({
             </button>
           </form>
 
-          <p className="mt-6 border-t border-white/10 pt-5 text-center text-sm text-zinc-400">
+          <p className="mt-6 border-t border-white/[0.07] pt-5 text-center text-sm text-zinc-400">
             {isSignUp ? (
               <>
                 Already have an account?{" "}

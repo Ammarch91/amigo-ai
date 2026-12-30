@@ -107,6 +107,12 @@ const testimonials = [
   },
 ];
 
+const trustPoints = [
+  "14-day free trial",
+  "No code required",
+  "Cancel anytime",
+];
+
 function Stars({ rating }: { rating: number }) {
   return (
     <div className="flex items-center gap-1" aria-label={`${rating} out of 5 stars`}>
@@ -145,11 +151,19 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-white/10">
+      <section className="relative overflow-hidden border-b border-white/[0.07]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[42rem] overflow-hidden"
+        >
+          <div className="brand-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+          <div className="absolute left-1/2 top-[-14rem] h-[34rem] w-[62rem] max-w-[150vw] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[120px]" />
+          <div className="absolute right-[-8rem] top-[12rem] h-[24rem] w-[24rem] rounded-full bg-fuchsia-600/10 blur-[110px]" />
+        </div>
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-sm text-violet-200">
-              <Sparkles className="h-4 w-4" /> AI assistant platform
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> AI assistant platform
             </span>
             <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
               Build an AI assistant for your website
@@ -165,6 +179,14 @@ export default async function HomePage() {
               blueprints you can tailor in minutes.
             </p>
             <HeroAgentSearch templates={heroTemplates} />
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              {trustPoints.map((point) => (
+                <span key={point} className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
+                  <Check className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" />
+                  {point}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -186,19 +208,26 @@ export default async function HomePage() {
           {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <div key={feature.title} className="brand-card p-6">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+              <div
+                key={feature.title}
+                className="brand-card group relative overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-500/30"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-violet-500/10 blur-2xl transition group-hover:bg-violet-500/20"
+                />
+                <span className="brand-icon-chip relative">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 text-lg font-semibold text-white">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{feature.description}</p>
+                <h3 className="relative mt-5 text-lg font-semibold text-white">{feature.title}</h3>
+                <p className="relative mt-2 text-sm leading-relaxed text-zinc-400">{feature.description}</p>
               </div>
             );
           })}
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-white/[0.02]">
+      <section className="border-y border-white/[0.07] bg-white/[0.015]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
@@ -210,8 +239,11 @@ export default async function HomePage() {
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {steps.map((step, index) => (
-              <div key={step.title} className="brand-card p-6">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 text-sm font-semibold text-white">
+              <div
+                key={step.title}
+                className="brand-card group relative p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-500/30"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(139,92,246,0.95)]">
                   {index + 1}
                 </span>
                 <h3 className="mt-4 text-lg font-semibold text-white">{step.title}</h3>
@@ -230,7 +262,7 @@ export default async function HomePage() {
               return (
                 <span
                   key={item.label}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-zinc-300"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-sm text-zinc-300 transition hover:border-violet-500/30 hover:text-white"
                 >
                   <Icon className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" /> {item.label}
                 </span>
@@ -270,10 +302,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t border-white/10 bg-white/[0.02]">
+      <section className="border-t border-white/[0.07] bg-white/[0.015]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold tracking-tight text-white">
+            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+              Customer stories
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
               Teams that switched to Amigo AI
             </h2>
             <p className="mt-3 text-zinc-400">
@@ -283,13 +318,16 @@ export default async function HomePage() {
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {testimonials.map((review) => (
-              <figure key={review.name} className="brand-card flex flex-col p-6">
+              <figure
+                key={review.name}
+                className="brand-card flex flex-col p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-500/30"
+              >
                 <Stars rating={review.rating} />
                 <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-zinc-300">
                   &ldquo;{review.quote}&rdquo;
                 </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-white/10 pt-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-200">
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-white/[0.07] pt-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 text-xs font-semibold text-violet-100">
                     {review.initials}
                   </span>
                   <div className="min-w-0">
@@ -306,27 +344,30 @@ export default async function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="brand-card mx-auto max-w-4xl p-10 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white">
-            Launch your first assistant today
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-zinc-400">
-            Start a free trial and publish a trained support assistant to your
-            website in minutes. Upgrade only when you are ready.
-          </p>
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              href="/auth/sign-up"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-3 font-medium text-white transition hover:opacity-90"
-            >
-              Start free trial
-            </Link>
-            <Link
-              href="/pricing"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-medium text-white transition hover:bg-white/5"
-            >
-              See plans
-            </Link>
+        <div className="brand-panel brand-glow relative mx-auto max-w-4xl overflow-hidden p-10 text-center">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-0 h-56 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/25 blur-[90px]"
+          />
+          <div className="relative">
+            <span className="brand-eyebrow justify-center">
+              <Bot className="h-4 w-4" aria-hidden="true" /> Get started free
+            </span>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
+              Launch your first assistant today
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-zinc-400">
+              Start a free trial and publish a trained support assistant to your
+              website in minutes. Upgrade only when you are ready.
+            </p>
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/auth/sign-up" className="brand-btn-primary px-6 py-3">
+                Start free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link href="/pricing" className="brand-btn-secondary px-6 py-3">
+                See plans
+              </Link>
+            </div>
           </div>
         </div>
       </section>

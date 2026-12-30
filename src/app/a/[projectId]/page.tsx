@@ -59,7 +59,7 @@ export default async function PublicAgentPage({
 
   return (
     <div
-      className="flex min-h-screen flex-col bg-[#05040a] text-white"
+      className="brand-shell relative flex min-h-screen flex-col overflow-hidden text-white"
       style={
         {
           "--brand-from": branding.primaryColor,
@@ -67,7 +67,12 @@ export default async function PublicAgentPage({
         } as React.CSSProperties
       }
     >
-      <header className="border-b border-white/10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 overflow-hidden" aria-hidden="true">
+        <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+        <div className="absolute left-1/2 top-[-12rem] h-[22rem] w-[40rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[100px]" />
+      </div>
+
+      <header className="relative border-b border-white/[0.07] bg-[#05040a]/40 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             {branding.logoUrl ? (
@@ -109,10 +114,11 @@ export default async function PublicAgentPage({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <main className="relative mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
         {available ? (
           <>
             <div className="mb-6">
+              <p className="brand-eyebrow mb-2">Live assistant</p>
               <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 {agent.name || "AI assistant"}
               </h1>
@@ -134,8 +140,11 @@ export default async function PublicAgentPage({
             />
           </>
         ) : (
-          <div className="brand-card p-8 text-center sm:p-12">
-            <h1 className="text-xl font-semibold text-white">This chat isn&apos;t available yet</h1>
+          <div className="brand-panel p-8 text-center sm:p-12">
+            <span className="brand-icon-chip mx-auto">
+              <Bot className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h1 className="mt-4 text-xl font-semibold text-white">This chat isn&apos;t available yet</h1>
             <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
               The owner hasn&apos;t published this assistant. Please check back later or contact the
               business directly.
@@ -144,7 +153,7 @@ export default async function PublicAgentPage({
         )}
       </main>
 
-      <footer className="border-t border-white/10 px-4 py-5 text-center text-xs text-zinc-600">
+      <footer className="relative border-t border-white/[0.07] px-4 py-5 text-center text-xs text-zinc-600">
         {branding.chatFooterNote.trim() ? (
           <p className="mx-auto mb-2 max-w-md text-zinc-500">{branding.chatFooterNote}</p>
         ) : null}

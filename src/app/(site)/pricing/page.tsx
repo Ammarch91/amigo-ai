@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Receipt } from "lucide-react";
+import { ArrowRight, Bot, Receipt, Sparkles } from "lucide-react";
 import { listPublishedPlans } from "@/lib/catalog";
 import { getAgentTemplate } from "@/lib/agent-templates";
 import { getSession } from "@/lib/session";
@@ -40,18 +40,21 @@ export default async function PricingPage({
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         {selectedTemplate ? (
           <div className="brand-card mb-10 flex flex-wrap items-center justify-between gap-4 border-violet-500/30 bg-violet-500/5 p-5">
-            <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-violet-300">
-                Your assistant
-              </p>
-              <p className="mt-1 truncate text-lg font-semibold text-white">
-                {selectedTemplate.name}
-              </p>
-              <p className="mt-0.5 truncate text-xs text-zinc-400">
-                {selectedTemplate.description}
-              </p>
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span className="brand-icon-chip">
+                <Bot className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="brand-eyebrow">Your assistant</p>
+                <p className="mt-1 truncate text-lg font-semibold text-white">
+                  {selectedTemplate.name}
+                </p>
+                <p className="mt-0.5 truncate text-xs text-zinc-400">
+                  {selectedTemplate.description}
+                </p>
+              </div>
             </div>
-            <span className="rounded-full border border-violet-500/40 px-3 py-1 text-xs text-violet-200">
+            <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-3 py-1 text-xs text-violet-200">
               {selectedTemplate.category}
             </span>
           </div>
@@ -76,8 +79,11 @@ export default async function PricingPage({
           />
         </section>
 
-        <div className="brand-card mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
+        <div className="brand-panel mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
           <div>
+            <p className="brand-eyebrow mb-2">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> No pressure
+            </p>
             <h2 className="text-lg font-semibold text-white">Not ready to commit?</h2>
             <p className="mt-1 text-sm text-zinc-400">
               Create an account and explore the dashboard. You only pick a plan when
@@ -90,7 +96,7 @@ export default async function PricingPage({
                 ? `/auth/sign-up?template=${encodeURIComponent(selectedTemplate.id)}`
                 : "/auth/sign-up"
             }
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
+            className="brand-btn-secondary"
           >
             Create free account <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>

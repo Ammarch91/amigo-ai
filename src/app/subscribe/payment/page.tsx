@@ -58,9 +58,11 @@ export default async function SubscribePaymentPage({
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#05040a] px-4 py-10 sm:py-14">
+    <div className="brand-shell relative min-h-screen overflow-hidden px-4 py-10 sm:py-14">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_55%,transparent)]" />
         <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
+        <div className="absolute bottom-[-22%] right-[-8%] h-[380px] w-[440px] rounded-full bg-fuchsia-600/10 blur-[130px]" />
       </div>
 
       <div className="relative mx-auto w-full max-w-3xl">
@@ -75,7 +77,7 @@ export default async function SubscribePaymentPage({
           </Link>
         </div>
 
-        <div className="mt-8 rounded-3xl border border-white/10 bg-[#0f0a1e] p-6 shadow-[0_40px_140px_-50px_rgba(139,92,246,0.55)] sm:p-10">
+        <div className="brand-panel mt-8 p-6 sm:p-10">
           <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Step 2 of 2
           </span>
@@ -113,7 +115,7 @@ export default async function SubscribePaymentPage({
           </div>
 
           {/* Selected plan summary */}
-          <div className="mt-4 rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-5">
+          <div className="relative mt-4 overflow-hidden rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-lg font-semibold text-white">{plan.name}</p>
@@ -155,7 +157,7 @@ export default async function SubscribePaymentPage({
               </ul>
             ) : null}
 
-            <p className="mt-4 border-t border-white/10 pt-3 text-xs text-zinc-500">
+            <p className="mt-4 border-t border-white/[0.07] pt-3 text-xs text-zinc-500">
               After the {STRIPE_TRIAL_DAYS}-day trial:{" "}
               {formatMoney(priceCents, plan.currency)} every {interval}. Cancel anytime before the
               trial ends to avoid being charged.
@@ -164,7 +166,7 @@ export default async function SubscribePaymentPage({
 
           {/* All plans — switch any time */}
           <div className="mt-8">
-            <h2 className="text-sm font-semibold text-white">Change plan</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Change plan</h2>
             <p className="mt-0.5 text-xs text-zinc-500">
               Select a different plan — your trial starts with whichever you choose.
             </p>
@@ -193,7 +195,7 @@ export default async function SubscribePaymentPage({
                     ) : (
                       <Link
                         href={switchHref(p.slug, interval)}
-                        className="mt-3 inline-flex items-center justify-center rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/5"
+                        className="mt-3 inline-flex items-center justify-center rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:border-violet-500/40 hover:bg-white/5"
                       >
                         Switch to {p.name}
                       </Link>

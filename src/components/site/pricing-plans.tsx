@@ -27,8 +27,12 @@ export function PricingPlans({
 
   if (plans.length === 0) {
     return (
-      <div className="brand-card p-8 text-center text-zinc-400">
-        Pricing is being updated. Please check back shortly.
+      <div className="brand-card p-8 text-center">
+        <span className="brand-icon-chip mx-auto">
+          <Sparkles className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <p className="mt-4 text-base font-semibold text-white">Pricing is being updated</p>
+        <p className="mt-1 text-sm text-zinc-400">Please check back shortly.</p>
       </div>
     );
   }
@@ -52,10 +56,10 @@ export function PricingPlans({
           return (
             <article
               key={plan.id}
-              className={`brand-card relative flex flex-col p-6 sm:p-7 ${
+              className={`brand-card group relative flex flex-col p-6 transition duration-300 sm:p-7 ${
                 plan.isFeatured
                   ? "border-violet-500/60 shadow-[0_0_60px_-25px_rgba(139,92,246,0.7)]"
-                  : ""
+                  : "hover:-translate-y-1 hover:border-violet-500/30"
               }`}
             >
               {plan.isFeatured && (
@@ -121,10 +125,8 @@ export function PricingPlans({
                         template ? `&template=${encodeURIComponent(template)}` : ""
                       }`
                 }
-                className={`mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                  plan.isFeatured
-                    ? "brand-glow bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
-                    : "border border-white/15 text-white hover:border-violet-500/40 hover:bg-white/5"
+                className={`mt-7 w-full ${
+                  plan.isFeatured ? "brand-btn-primary brand-glow" : "brand-btn-secondary"
                 }`}
               >
                 Start {plan.name} free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />

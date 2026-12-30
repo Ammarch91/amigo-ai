@@ -3,13 +3,14 @@ import { SiteFooter } from "@/components/site/footer";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#05040a]">
+    <div className="brand-shell relative flex min-h-screen flex-col overflow-x-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[52rem] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[56rem] overflow-hidden"
       >
-        <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_55%,transparent)]" />
-        <div className="absolute left-1/2 top-[-14rem] h-[38rem] w-[74rem] max-w-[170vw] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[130px]" />
+        <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_52%,transparent)]" />
+        <div className="absolute left-1/2 top-[-16rem] h-[40rem] w-[76rem] max-w-[170vw] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[130px]" />
+        <div className="absolute right-[-10rem] top-[18rem] h-[26rem] w-[26rem] rounded-full bg-fuchsia-600/10 blur-[120px]" />
       </div>
       <div className="relative z-10 flex min-h-screen flex-col">
         <SiteNavbar />

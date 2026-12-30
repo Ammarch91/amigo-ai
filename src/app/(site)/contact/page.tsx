@@ -33,7 +33,10 @@ export default async function ContactPage() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-5">
           <aside className="lg:col-span-2">
-            <div className="brand-card p-6 sm:p-7 lg:sticky lg:top-24">
+            <div className="brand-panel p-6 sm:p-7 lg:sticky lg:top-24">
+              <p className="brand-eyebrow mb-2">
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" /> Talk to us
+              </p>
               <h2 className="text-lg font-semibold text-white">Direct contact</h2>
               <p className="mt-1 text-sm text-zinc-400">
                 Prefer to reach us directly? Use the details below.
@@ -68,7 +71,7 @@ export default async function ContactPage() {
                 </ContactRow>
               </dl>
 
-              <div className="mt-7 border-t border-white/10 pt-5">
+              <div className="mt-7 border-t border-white/[0.07] pt-5">
                 <Link
                   href="/dashboard/support"
                   className="inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
@@ -80,7 +83,7 @@ export default async function ContactPage() {
           </aside>
 
           <section className="lg:col-span-3">
-            <div className="brand-card p-6 sm:p-8">
+            <div className="brand-panel p-6 sm:p-8">
               <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Self-serve by default
               </span>
@@ -93,41 +96,31 @@ export default async function ContactPage() {
                 stuck, our team is one message away.
               </p>
 
-              <ul className="mt-6 space-y-4 text-sm text-zinc-300">
-                <li className="flex gap-3">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500" />
-                  <span>
-                    <strong className="text-white">Pricing &amp; plans</strong> — compare
-                    what each plan includes and start a free trial.
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500" />
-                  <span>
-                    <strong className="text-white">Getting started</strong> — the
-                    dashboard walks you through building and publishing an assistant.
-                  </span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500" />
-                  <span>
-                    <strong className="text-white">Account &amp; billing</strong> — manage
-                    your plan, invoices and payments from your dashboard.
-                  </span>
-                </li>
+              <ul className="mt-6 space-y-3 text-sm text-zinc-300">
+                {[
+                  { title: "Pricing & plans", body: "compare what each plan includes and start a free trial." },
+                  { title: "Getting started", body: "the dashboard walks you through building and publishing an assistant." },
+                  { title: "Account & billing", body: "manage your plan, invoices and payments from your dashboard." },
+                ].map((item) => (
+                  <li
+                    key={item.title}
+                    className="flex gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5"
+                  >
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <strong className="text-white">{item.title}</strong> — {item.body}
+                    </span>
+                  </li>
+                ))}
               </ul>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/auth/sign-up"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-                >
+                <Link href="/auth/sign-up" className="brand-btn-primary">
                   Create free account <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link
-                  href="/faq"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-                >
+                <Link href="/faq" className="brand-btn-secondary">
                   Read the FAQ
                 </Link>
               </div>
@@ -150,7 +143,7 @@ function ContactRow({
 }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+      <span className="brand-icon-chip h-9 w-9 rounded-lg">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">

@@ -113,7 +113,10 @@ export default function FaqPage() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-4">
           <aside className="lg:col-span-1">
-            <div className="brand-card p-6 lg:sticky lg:top-24">
+            <div className="brand-panel p-6 lg:sticky lg:top-24">
+              <p className="brand-eyebrow mb-2">
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" /> Quick jump
+              </p>
               <h2 className="text-sm font-semibold text-white">On this page</h2>
               <nav className="mt-4" aria-label="FAQ sections">
                 <ul className="space-y-2.5 text-sm">
@@ -121,8 +124,9 @@ export default function FaqPage() {
                     <li key={group.id}>
                       <Link
                         href={`#${group.id}`}
-                        className="text-zinc-400 transition hover:text-white"
+                        className="inline-flex items-center gap-2 text-zinc-400 transition hover:text-violet-200"
                       >
+                        <span className="h-1.5 w-1.5 rounded-full bg-violet-500/60" aria-hidden="true" />
                         {group.title}
                       </Link>
                     </li>
@@ -130,7 +134,7 @@ export default function FaqPage() {
                 </ul>
               </nav>
 
-              <div className="mt-6 border-t border-white/10 pt-5">
+              <div className="mt-6 border-t border-white/[0.07] pt-5">
                 <p className="text-sm text-zinc-400">
                   Still stuck? Send us the details and we will reply within one
                   business day.
@@ -157,9 +161,9 @@ export default function FaqPage() {
                   <h2 className="text-2xl font-bold tracking-tight text-white">
                     {group.title}
                   </h2>
-                  <div className="mt-5 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.02]">
+                  <div className="brand-card mt-5 divide-y divide-white/[0.07] overflow-hidden">
                     {group.items.map((item) => (
-                      <details key={item.question} className="group px-5 py-4 sm:px-6">
+                      <details key={item.question} className="group px-5 py-4 transition hover:bg-white/[0.02] sm:px-6">
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-white marker:hidden [&::-webkit-details-marker]:hidden">
                           {item.question}
                           <Plus
@@ -177,7 +181,7 @@ export default function FaqPage() {
               ))}
             </div>
 
-            <div className="brand-card mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
+            <div className="brand-panel mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-lg font-semibold text-white">
                   Did not find your answer?
@@ -188,16 +192,10 @@ export default function FaqPage() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-                >
+                <Link href="/contact" className="brand-btn-primary">
                   Contact us <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <Link
-                  href="/auth/sign-up"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
-                >
+                <Link href="/auth/sign-up" className="brand-btn-secondary">
                   Start free trial
                 </Link>
               </div>
