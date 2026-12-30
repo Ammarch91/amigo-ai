@@ -14,10 +14,10 @@ import {
 import { PageHeader, StatCard, StatusBadge, Card } from "@/components/ui-blocks";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate, formatDateTime } from "@/lib/format";
-import { revenueByPeriod, revenueByService, revenueByPaymentType } from "@/lib/revenue";
+import { revenueByPeriod, revenueByService } from "@/lib/revenue";
 import { RevenueBarChart, CategoryPieChart, pieColors } from "@/components/admin/charts";
 
-export const metadata = { title: "Admin overview" };
+export const metadata = { title: "Admin dashboard" };
 
 export default async function AdminOverviewPage() {
   const now = new Date();
@@ -34,8 +34,6 @@ export default async function AdminOverviewPage() {
     publishedAssistantsRow,
     activeSubsRow,
     pendingPaymentsRow,
-    failedPaymentsRow,
-    refundedRow,
     outstandingRow,
     latestSubscriptions,
     latestPayments,
@@ -43,9 +41,7 @@ export default async function AdminOverviewPage() {
     latestProjects,
     adminNotifications,
     monthlySeries,
-    yearlySeries,
     byService,
-    byType,
   ] = await Promise.all([
     db.select({ v: sum(payments.amountCents) }).from(payments).where(eq(payments.status, "paid")),
     db.select({ v: sum(payments.amountCents) }).from(payments).where(and(eq(payments.status, "paid"), gte(payments.paidAt, startOfMonth))),
@@ -56,8 +52,6 @@ export default async function AdminOverviewPage() {
     db.select({ v: count() }).from(agents).where(eq(agents.status, "ready")),
     db.select({ v: count() }).from(subscriptions).where(eq(subscriptions.status, "active")),
     db.select({ v: sum(payments.amountCents), c: count() }).from(payments).where(sql`${payments.status} in ('pending','awaiting_verification','processing')`),
-    db.select({ v: count() }).from(payments).where(eq(payments.status, "failed")),
-    db.select({ v: sum(payments.amountCents) }).from(payments).where(eq(payments.status, "refunded")),
     db.select({ v: sum(invoices.totalCents) }).from(invoices).where(sql`${invoices.status} in ('sent','awaiting_payment','overdue')`),
     db
       .select({
@@ -81,23 +75,14 @@ export default async function AdminOverviewPage() {
       .limit(5),
     db.select().from(notifications).where(and(eq(notifications.audience, "admin"), isNull(notifications.readAt))).orderBy(desc(notifications.createdAt)).limit(6),
     revenueByPeriod(new Date(now.getUTCFullYear(), now.getUTCMonth() - 11, 1), new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59), "month"),
-    revenueByPeriod(new Date(now.getUTCFullYear() - 4, 0, 1), new Date(now.getUTCFullYear(), 11, 31, 23, 59, 59), "year"),
     revenueByService(),
-    revenueByPaymentType(),
   ]);
 
   const totalRevenue = Number(totalRevenueRow[0]?.v ?? 0);
   const monthRevenue = Number(monthRevenueRow[0]?.v ?? 0);
   const yearRevenue = Number(yearRevenueRow[0]?.v ?? 0);
   const pendingAmount = Number(pendingPaymentsRow[0]?.v ?? 0);
-  const refunded = Number(refundedRow[0]?.v ?? 0);
   const outstanding = Number(outstandingRow[0]?.v ?? 0);
-  const recurringCollected = byType.find((t) => t.paymentType === "recurring")
-    ? Number(byType.find((t) => t.paymentType === "recurring")!.amountCents)
-    : 0;
-  const oneTimeCollected = byType.find((t) => t.paymentType === "one_time")
-    ? Number(byType.find((t) => t.paymentType === "one_time")!.amountCents)
-    : 0;
 
   const monthlyProjected = await db
     .select({ v: sum(subscriptions.amountCents) })
@@ -107,7 +92,7 @@ export default async function AdminOverviewPage() {
   return (
     <div>
       <PageHeader
-        title="Business overview"
+        title="Business dashboard"
         description="Live figures from your database. Only verified payments count as revenue."
       />
 
@@ -115,12 +100,10 @@ export default async function AdminOverviewPage() {
         <StatCard label="Total revenue (verified)" value={formatMoney(totalRevenue)} />
         <StatCard label="Revenue this month" value={formatMoney(monthRevenue)} />
         <StatCard label="Revenue this year" value={formatMoney(yearRevenue)} />
-        <StatCard label="Refunded" value={formatMoney(refunded)} />
         <StatCard label="Total customers" value={String(customerCountRow[0]?.v ?? 0)} hint={`${newCustomerRow[0]?.v ?? 0} new this month`} />
         <StatCard label="Pending payments" value={String(pendingPaymentsRow[0]?.c ?? 0)} hint={`${formatMoney(pendingAmount)} awaiting`} />
         <StatCard label="AI assistants" value={String(assistantTotalRow[0]?.v ?? 0)} hint={`${publishedAssistantsRow[0]?.v ?? 0} published`} />
         <StatCard label="Active subscriptions" value={String(activeSubsRow[0]?.v ?? 0)} hint={`${formatMoney(Number(monthlyProjected[0]?.v ?? 0))} projected per period`} />
-        <StatCard label="Failed payments" value={String(failedPaymentsRow[0]?.v ?? 0)} />
         <StatCard label="Outstanding invoices" value={formatMoney(outstanding)} hint="Not counted as revenue" />
       </div>
 
@@ -156,29 +139,6 @@ export default async function AdminOverviewPage() {
           </div>
         </Card>
 
-        <Card>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">One-time vs recurring collected</h2>
-          <div className="mt-5 grid grid-cols-2 gap-4">
-            <div className="rounded-xl border border-white/10 p-4">
-              <p className="text-xs uppercase tracking-wider text-zinc-500">One-time collected</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{formatMoney(oneTimeCollected)}</p>
-            </div>
-            <div className="rounded-xl border border-white/10 p-4">
-              <p className="text-xs uppercase tracking-wider text-zinc-500">Recurring collected</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{formatMoney(recurringCollected)}</p>
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-zinc-500">
-            Projected recurring revenue ({formatMoney(Number(monthlyProjected[0]?.v ?? 0))}) is not counted as collected.
-          </p>
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Yearly revenue</h2>
-          <div className="mt-4">
-            <RevenueBarChart data={yearlySeries} height={220} />
-          </div>
-        </Card>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">

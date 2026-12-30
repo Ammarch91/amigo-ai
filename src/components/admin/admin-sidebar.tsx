@@ -25,7 +25,7 @@ import { authClient } from "@/lib/auth-client";
 
 const sections = [
   {
-    items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true }],
+    items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
   },
   {
     heading: "Customers",
