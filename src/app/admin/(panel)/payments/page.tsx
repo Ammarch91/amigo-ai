@@ -136,7 +136,7 @@ export default async function AdminPaymentsPage({
                     )}
                   </td>
                   <td className="px-4 py-4">
-                    <p className="text-zinc-200">{customerName ?? "Guest"}</p>
+                    <p className="text-zinc-200">{customerName ?? "Account removed"}</p>
                     <p className="text-xs text-zinc-500">{customerEmail ?? ""}</p>
                   </td>
                   <td className="px-4 py-4 text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</td>
