@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export function SubscriptionActions({
   subscriptionId,
@@ -14,6 +15,7 @@ export function SubscriptionActions({
   stripeManaged?: boolean;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [pending, setPending] = useState<string | null>(null);
   const [days, setDays] = useState(14);
 
@@ -42,6 +44,42 @@ export function SubscriptionActions({
     }
   }
 
+  async function endTrial() {
+    const confirmed = await confirm({
+      title: "End the trial now?",
+      description: "The saved card will be charged immediately and the trial will end.",
+      confirmLabel: "End trial and charge",
+      cancelLabel: "Keep trial running",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    await act({ action: "end_trial" }, "end_trial");
+  }
+
+  async function cancelAtPeriodEnd() {
+    const confirmed = await confirm({
+      title: "Cancel this plan?",
+      description: "The plan will be cancelled at the end of the current billing period.",
+      confirmLabel: "Cancel plan",
+      cancelLabel: "Keep plan",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    await act({ action: "cancel" }, "cancel");
+  }
+
+  async function cancelSchedule() {
+    const confirmed = await confirm({
+      title: "Cancel this recurring schedule?",
+      description: "Future recurring billing for this subscription will stop.",
+      confirmLabel: "Cancel schedule",
+      cancelLabel: "Keep schedule",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    await act({ action: "cancel" }, "cancel");
+  }
+
   const cancelled = ["cancelled", "expired"].includes(status);
 
   if (stripeManaged) {
@@ -52,10 +90,7 @@ export function SubscriptionActions({
             <button
               type="button"
               disabled={pending !== null}
-              onClick={() => {
-                if (confirm("End the trial now and charge the saved card immediately?"))
-                  act({ action: "end_trial" }, "end_trial");
-              }}
+              onClick={() => void endTrial()}
               className="rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 disabled:opacity-40"
             >
               {pending === "end_trial" ? "Ending…" : "End trial now"}
@@ -85,10 +120,7 @@ export function SubscriptionActions({
           <button
             type="button"
             disabled={pending !== null}
-            onClick={() => {
-              if (confirm("Cancel this plan at the end of the current period?"))
-                act({ action: "cancel" }, "cancel");
-            }}
+            onClick={() => void cancelAtPeriodEnd()}
             className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 disabled:opacity-40"
           >
             {pending === "cancel" ? "Cancelling…" : "Cancel plan"}
@@ -133,9 +165,7 @@ export function SubscriptionActions({
         <button
           type="button"
           disabled={pending !== null}
-          onClick={() => {
-            if (confirm("Cancel this recurring schedule?")) act({ action: "cancel" }, "cancel");
-          }}
+          onClick={() => void cancelSchedule()}
           className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 disabled:opacity-40"
         >
           Cancel

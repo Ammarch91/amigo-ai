@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   Check,
   CircleAlert,
@@ -59,6 +60,7 @@ function formatWhen(value: string | null) {
 }
 
 export function IntegrationSettings({ apiBase }: { apiBase: string }) {
+  const confirm = useConfirm();
   const [data, setData] = useState<ListData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -192,7 +194,13 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
   }
 
   async function removeWebhook(webhook: WebhookRecord) {
-    if (!window.confirm("Delete this webhook? Its delivery history will be removed.")) return;
+    const confirmed = await confirm({
+      title: "Delete this webhook?",
+      description: "Deleting the webhook also removes its delivery history. This cannot be undone.",
+      confirmLabel: "Delete webhook",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusyId(webhook.id);
     try {
       const res = await fetch(`${apiBase}/${webhook.id}`, { method: "DELETE" });
@@ -207,15 +215,16 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
     }
   }
 
-  function rotateSecret(webhook: WebhookRecord) {
-    if (
-      !window.confirm(
-        "Rotate the signing secret? Any integration still using the old secret will be rejected until you update it.",
-      )
-    ) {
-      return;
-    }
-    void patchWebhook(webhook, { rotateSecret: true }, "Signing secret rotated");
+  async function rotateSecret(webhook: WebhookRecord) {
+    const confirmed = await confirm({
+      title: "Rotate the signing secret?",
+      description:
+        "Any integration still using the old secret will be rejected until you update it with the new secret.",
+      confirmLabel: "Rotate secret",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    await patchWebhook(webhook, { rotateSecret: true }, "Signing secret rotated");
   }
 
   const webhooksEnabled = data?.featureEnabled !== false;
@@ -433,7 +442,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => rotateSecret(webhook)}
+                      onClick={() => void rotateSecret(webhook)}
                       disabled={busy}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white transition hover:bg-white/5 disabled:opacity-60"
                     >

@@ -9,6 +9,7 @@ import {
   RotateCw,
   X,
 } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Booking = {
   id: number;
@@ -59,6 +60,7 @@ function formatTime(value: string, timeZone: string) {
 }
 
 export function BookingManager({ projectId }: { projectId: number }) {
+  const confirm = useConfirm();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -143,7 +145,14 @@ export function BookingManager({ projectId }: { projectId: number }) {
   );
 
   async function cancelBooking(booking: Booking) {
-    if (!window.confirm("Cancel this booking? The Google Calendar event is removed too.")) return;
+    const confirmed = await confirm({
+      title: "Cancel this booking?",
+      description: "The Google Calendar event will be removed too. This cannot be undone.",
+      confirmLabel: "Cancel booking",
+      cancelLabel: "Keep booking",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusyId(booking.id);
     try {
       const res = await fetch(`${apiBase}/${booking.id}`, {

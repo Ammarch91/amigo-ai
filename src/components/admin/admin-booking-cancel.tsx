@@ -4,13 +4,22 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2, X } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export function AdminBookingCancel({ bookingId }: { bookingId: number }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
 
   async function cancel() {
-    if (!window.confirm("Cancel this booking? The Google Calendar event is removed too.")) return;
+    const confirmed = await confirm({
+      title: "Cancel this booking?",
+      description: "The Google Calendar event will be removed too. This cannot be undone.",
+      confirmLabel: "Cancel booking",
+      cancelLabel: "Keep booking",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusy(true);
     try {
       const res = await fetch(`/api/admin/bookings/${bookingId}`, {

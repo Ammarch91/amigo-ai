@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { BookingManager } from "@/components/booking-manager";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   CalendarClock,
   Check,
@@ -82,6 +83,7 @@ function Toggle({
 }
 
 export function GoogleSettings({ projectId }: { projectId: number }) {
+  const confirm = useConfirm();
   const apiBase = `/api/google/status?projectId=${projectId}`;
   const [status, setStatus] = useState<GoogleStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -206,7 +208,15 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
   }
 
   async function disconnect() {
-    if (!window.confirm("Disconnect Google? Booking and email notifications will stop.")) return;
+    const confirmed = await confirm({
+      title: "Disconnect Google?",
+      description:
+        "Booking and email notifications will stop until you reconnect your Google account.",
+      confirmLabel: "Disconnect Google",
+      cancelLabel: "Keep connected",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setDisconnecting(true);
     try {
       const res = await fetch("/api/google/disconnect", { method: "POST" });

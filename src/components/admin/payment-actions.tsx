@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export function PaymentActions({
   payment,
@@ -13,6 +14,7 @@ export function PaymentActions({
   compact?: boolean;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [pending, setPending] = useState<string | null>(null);
 
   async function patch(payload: Record<string, unknown>, label: string) {
@@ -34,6 +36,27 @@ export function PaymentActions({
     }
   }
 
+  async function verifyPayment() {
+    const confirmed = await confirm({
+      title: "Verify this payment?",
+      description: `Mark ${payment.transactionId} as verified paid after reviewing the uploaded evidence and confirming funds arrived.`,
+      confirmLabel: "Verify paid",
+    });
+    if (!confirmed) return;
+    await patch({ action: "verify" }, "verify");
+  }
+
+  async function refundPayment() {
+    const confirmed = await confirm({
+      title: "Mark this payment as refunded?",
+      description: "It will no longer count as collected revenue.",
+      confirmLabel: "Mark refunded",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    await patch({ action: "set_status", status: "refunded" }, "refund");
+  }
+
   if (compact) {
     return (
       <div className="flex flex-wrap gap-2">
@@ -41,11 +64,7 @@ export function PaymentActions({
           <button
             type="button"
             disabled={pending !== null}
-            onClick={() => {
-              if (confirm(`Mark ${payment.transactionId} as verified paid after reviewing the uploaded evidence and confirming funds arrived?`)) {
-                patch({ action: "verify" }, "verify");
-              }
-            }}
+            onClick={() => void verifyPayment()}
             className="rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
           >
             {pending === "verify" ? "Verifying…" : "Verify paid"}
@@ -65,11 +84,7 @@ export function PaymentActions({
           <button
             type="button"
             disabled={pending !== null}
-            onClick={() => {
-              if (confirm("Mark this payment as refunded? It will no longer count as collected revenue.")) {
-                patch({ action: "set_status", status: "refunded" }, "refund");
-              }
-            }}
+            onClick={() => void refundPayment()}
             className="rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 disabled:opacity-50"
           >
             {pending === "refund" ? "Saving…" : "Mark refunded"}

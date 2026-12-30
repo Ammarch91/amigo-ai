@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export function AssistantDeleteButton({
   projectId,
@@ -13,12 +14,17 @@ export function AssistantDeleteButton({
   title: string;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [pending, setPending] = useState(false);
 
   async function remove() {
-    const confirmed = window.confirm(
-      `Delete "${title}"? This permanently removes the assistant, its conversations, leads and bookings.`,
-    );
+    const confirmed = await confirm({
+      title: `Delete "${title}"?`,
+      description:
+        "This permanently removes the assistant, its conversations, leads and bookings. This cannot be undone.",
+      confirmLabel: "Delete assistant",
+      tone: "danger",
+    });
     if (!confirmed) return;
 
     setPending(true);

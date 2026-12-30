@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { formatMoney } from "@/lib/format";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Plan = {
   id: number;
@@ -98,6 +99,7 @@ function linesToArray(value: string) {
 
 export function PackagesManager({ packages }: { packages: Plan[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [editing, setEditing] = useState<Plan | "new" | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -201,7 +203,13 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
   }
 
   async function archive(plan: Plan) {
-    if (!confirm(`Archive "${plan.name}"? It will be hidden from the public pricing page.`)) return;
+    const confirmed = await confirm({
+      title: `Archive "${plan.name}"?`,
+      description: "This plan will be hidden from the public pricing page.",
+      confirmLabel: "Archive plan",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       const res = await fetch(`/api/admin/packages?id=${plan.id}`, { method: "DELETE" });
       const json = await res.json();

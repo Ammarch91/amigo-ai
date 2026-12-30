@@ -31,6 +31,7 @@ import {
 import { AGENT_TEMPLATES, type AgentTemplate } from "@/lib/agent-templates";
 import { formatDateTime } from "@/lib/format";
 import { StatusBadge } from "@/components/ui-blocks";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none";
@@ -71,6 +72,7 @@ export function AgentBuilder({
   onSaved?: (agent: AgentData) => void;
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [form, setForm] = useState<AgentInput>(() => agentInputFrom(initialAgent, defaultBusinessName));
   const [agentId, setAgentId] = useState<number | null>(initialAgent?.id ?? null);
   const [savedAt, setSavedAt] = useState<string | null>(initialAgent?.updatedAt ?? null);
@@ -120,7 +122,7 @@ export function AgentBuilder({
     setDirty(true);
   }
 
-  function applyTemplate(template: AgentTemplate) {
+  async function applyTemplate(template: AgentTemplate) {
     const hasContent =
       form.name.trim().length > 0 ||
       form.goal.trim().length > 0 ||
@@ -130,8 +132,16 @@ export function AgentBuilder({
       form.products.length > 0 ||
       form.faqs.length > 0 ||
       form.conversationQuestions.length > 0;
-    if (hasContent && !window.confirm("This will replace the current agent fields. Continue?")) {
-      return;
+    if (hasContent) {
+      const confirmed = await confirm({
+        title: "Replace current agent fields?",
+        description:
+          "Loading this template will replace the name, goal, tone, greeting, products and FAQs you have already entered.",
+        confirmLabel: "Load template",
+        cancelLabel: "Keep current fields",
+        tone: "danger",
+      });
+      if (!confirmed) return;
     }
     setForm((prev) => ({
       ...prev,
@@ -298,7 +308,7 @@ export function AgentBuilder({
             <button
               key={template.id}
               type="button"
-              onClick={() => applyTemplate(template)}
+              onClick={() => void applyTemplate(template)}
               className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-left transition hover:border-violet-500/40 hover:bg-white/[0.04]"
             >
               <p className="text-sm font-medium text-white">{template.name}</p>

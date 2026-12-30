@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { CheckCheck, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Notification = {
   id: number;
@@ -17,6 +18,7 @@ type Notification = {
 
 export function NotificationsList({ notifications }: { notifications: Notification[] }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
@@ -61,7 +63,13 @@ export function NotificationsList({ notifications }: { notifications: Notificati
   }
 
   async function deleteOne(id: number) {
-    if (!window.confirm("Delete this notification? This cannot be undone.")) return;
+    const confirmed = await confirm({
+      title: "Delete this notification?",
+      description: "This notification will be permanently removed. This cannot be undone.",
+      confirmLabel: "Delete notification",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setDeletingId(id);
     try {
       const res = await fetch("/api/admin/settings", {
@@ -81,7 +89,13 @@ export function NotificationsList({ notifications }: { notifications: Notificati
   }
 
   async function deleteAll() {
-    if (!window.confirm("Delete all notifications? This cannot be undone.")) return;
+    const confirmed = await confirm({
+      title: "Delete all notifications?",
+      description: "Every admin notification will be permanently removed. This cannot be undone.",
+      confirmLabel: "Delete all",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setDeletingAll(true);
     try {
       const res = await fetch("/api/admin/settings", {
