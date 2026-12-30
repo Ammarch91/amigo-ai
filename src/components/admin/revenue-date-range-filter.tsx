@@ -10,9 +10,11 @@ const inputClass =
 export function RevenueDateRangeFilter({
   from,
   to,
+  view,
 }: {
   from: string;
   to: string;
+  view: "monthly" | "yearly";
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -27,6 +29,7 @@ export function RevenueDateRangeFilter({
     event.preventDefault();
     if (invalid) return;
     const params = new URLSearchParams();
+    if (view === "yearly") params.set("view", "yearly");
     params.set("from", fromValue);
     params.set("to", toValue);
     startTransition(() => {
@@ -36,7 +39,7 @@ export function RevenueDateRangeFilter({
 
   function reset() {
     startTransition(() => {
-      router.push(pathname, { scroll: false });
+      router.push(view === "yearly" ? `${pathname}?view=yearly` : pathname, { scroll: false });
     });
   }
 
@@ -94,7 +97,7 @@ export function RevenueDateRangeFilter({
         type="button"
         onClick={reset}
         disabled={pending}
-        title="Reset to last 12 months"
+        title="Reset to default range"
         className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/5 disabled:opacity-40"
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

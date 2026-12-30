@@ -17,6 +17,7 @@ import { formatMoney, formatDate } from "@/lib/format";
 import { revenueByPeriod } from "@/lib/revenue";
 import { RevenueAreaChart } from "@/components/admin/charts";
 import { RevenueDateRangeFilter } from "@/components/admin/revenue-date-range-filter";
+import { RevenueViewFilter } from "@/components/admin/revenue-view-filter";
 
 export const metadata = { title: "Admin dashboard" };
 
@@ -81,16 +82,20 @@ const rangeFormatter = new Intl.DateTimeFormat("en-GB", {
 export default async function AdminOverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string; to?: string }>;
+  searchParams: Promise<{ view?: string; from?: string; to?: string }>;
 }) {
   const params = await searchParams;
+  const view: "monthly" | "yearly" = params.view === "yearly" ? "yearly" : "monthly";
   const now = new Date();
   const currentYear = now.getUTCFullYear();
   const currentMonth = now.getUTCMonth();
   const startOfMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
   const startOfYear = new Date(Date.UTC(currentYear, 0, 1));
 
-  const defaultFromDate = new Date(Date.UTC(currentYear, currentMonth - 11, 1));
+  const defaultFromDate =
+    view === "yearly"
+      ? new Date(Date.UTC(currentYear - 4, 0, 1))
+      : new Date(Date.UTC(currentYear, currentMonth - 11, 1));
   const defaultToDate = new Date(
     Date.UTC(currentYear, currentMonth, now.getUTCDate(), 23, 59, 59, 999),
   );
@@ -114,20 +119,14 @@ export default async function AdminOverviewPage({
     rangeTo.getUTCDate(),
   );
   const rangeDays = Math.max(1, Math.round((endDayUTC - startDayUTC) / DAY_MS) + 1);
-  const granularity: "day" | "month" = rangeDays <= 45 ? "day" : "month";
 
   let trendPoints: SeriesPoint[];
-  if (granularity === "day") {
-    trendPoints = Array.from({ length: rangeDays }, (_, index) => {
-      const date = new Date(startDayUTC + index * DAY_MS);
-      const year = date.getUTCFullYear();
-      const month = date.getUTCMonth();
-      const day = date.getUTCDate();
-      return {
-        key: `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-        label: `${day} ${MONTH_SHORT[month]}`,
-        fullLabel: `${day} ${MONTH_LONG[month]} ${year}`,
-      };
+  if (view === "yearly") {
+    const startYear = rangeFrom.getUTCFullYear();
+    const endYear = rangeTo.getUTCFullYear();
+    trendPoints = Array.from({ length: endYear - startYear + 1 }, (_, index) => {
+      const year = startYear + index;
+      return { key: String(year), label: String(year), fullLabel: `Year ${year}` };
     });
   } else {
     const startYear = rangeFrom.getUTCFullYear();
@@ -151,12 +150,6 @@ export default async function AdminOverviewPage({
   const previousFrom = new Date(startDayUTC - rangeDays * DAY_MS);
   const previousTo = new Date(startDayUTC - 1);
 
-  const yearlyStartYear = currentYear - 4;
-  const yearlyPoints: SeriesPoint[] = Array.from({ length: 5 }, (_, index) => {
-    const year = yearlyStartYear + index;
-    return { key: String(year), label: String(year), fullLabel: `Year ${year}` };
-  });
-
   const [
     totalRevenueRow,
     monthRevenueRow,
@@ -174,7 +167,6 @@ export default async function AdminOverviewPage({
     latestProjects,
     trendRows,
     previousTrendRow,
-    yearlyRows,
   ] = await Promise.all([
     db.select({ v: sum(payments.amountCents) }).from(payments).where(eq(payments.status, "paid")),
     db.select({ v: sum(payments.amountCents) }).from(payments).where(and(eq(payments.status, "paid"), gte(payments.paidAt, startOfMonth))),
@@ -206,7 +198,7 @@ export default async function AdminOverviewPage({
       .leftJoin(users, eq(projects.customerId, users.id))
       .orderBy(desc(projects.createdAt))
       .limit(5),
-    revenueByPeriod(rangeFrom, rangeTo, granularity),
+    revenueByPeriod(rangeFrom, rangeTo, view === "yearly" ? "year" : "month"),
     db
       .select({ v: sum(payments.amountCents) })
       .from(payments)
@@ -217,11 +209,6 @@ export default async function AdminOverviewPage({
           lte(payments.paidAt, previousTo),
         ),
       ),
-    revenueByPeriod(
-      new Date(Date.UTC(yearlyStartYear, 0, 1)),
-      new Date(Date.UTC(currentYear, 11, 31, 23, 59, 59)),
-      "year",
-    ),
   ]);
 
   const totalRevenue = Number(totalRevenueRow[0]?.v ?? 0);
@@ -231,17 +218,15 @@ export default async function AdminOverviewPage({
   const outstanding = Number(outstandingRow[0]?.v ?? 0);
 
   const trendSeries = fillSeries(trendPoints, trendRows);
-  const yearlySeries = fillSeries(yearlyPoints, yearlyRows);
   const trendTotal = trendSeries.reduce((total, point) => total + point.amountCents, 0);
   const previousTrendTotal = Number(previousTrendRow[0]?.v ?? 0);
   const trendDelta =
     previousTrendTotal > 0
       ? ((trendTotal - previousTrendTotal) / previousTrendTotal) * 100
       : null;
-  const yearlyTotal = yearlySeries.reduce((total, point) => total + point.amountCents, 0);
 
   const rangeLabel = `${rangeFormatter.format(rangeFrom)} – ${rangeFormatter.format(rangeTo)}`;
-  const trendTitle = granularity === "day" ? "Daily revenue" : "Monthly revenue";
+  const trendTitle = view === "yearly" ? "Yearly revenue" : "Monthly revenue";
 
   const monthlyProjected = await db
     .select({ v: sum(subscriptions.amountCents) })
@@ -266,20 +251,28 @@ export default async function AdminOverviewPage({
         <StatCard label="Outstanding invoices" value={formatMoney(outstanding)} hint="Not counted as revenue" />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">{trendTitle}</h2>
-            <p className="mt-1 text-xs text-zinc-500">
-              {rangeLabel} · {granularity === "day" ? "by day" : "by month"} · verified payments
-            </p>
+      <div className="mt-8">
+        <Card>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">{trendTitle}</h2>
+              <p className="mt-1 text-xs text-zinc-500">
+                {rangeLabel} · by {view === "yearly" ? "year" : "month"} · verified payments
+              </p>
+            </div>
+            <RevenueViewFilter
+              value={view}
+              from={requestedFrom && requestedTo && requestedFrom <= requestedTo ? params.from : undefined}
+              to={requestedFrom && requestedTo && requestedFrom <= requestedTo ? params.to : undefined}
+            />
           </div>
 
           <div className="mt-4">
             <RevenueDateRangeFilter
-              key={`${dateParamValue(rangeFrom)}:${dateParamValue(rangeTo)}`}
+              key={`${view}:${dateParamValue(rangeFrom)}:${dateParamValue(rangeTo)}`}
               from={dateParamValue(rangeFrom)}
               to={dateParamValue(rangeTo)}
+              view={view}
             />
           </div>
 
@@ -312,21 +305,11 @@ export default async function AdminOverviewPage({
           </p>
 
           <div className="mt-5">
-            <RevenueAreaChart data={trendSeries} height={300} />
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Yearly revenue</h2>
-            <p className="mt-1 text-xs text-zinc-500">Last 5 years · verified payments</p>
-          </div>
-          <div className="mt-4 flex flex-wrap items-end gap-2">
-            <p className="text-3xl font-semibold tracking-tight text-white">{formatMoney(yearlyTotal)}</p>
-            <span className="pb-1 text-xs text-zinc-500">total since {yearlyStartYear}</span>
-          </div>
-          <div className="mt-5">
-            <RevenueAreaChart data={yearlySeries} height={300} color="#e879f9" />
+            <RevenueAreaChart
+              data={trendSeries}
+              height={320}
+              color={view === "yearly" ? "#e879f9" : "#a78bfa"}
+            />
           </div>
         </Card>
       </div>
