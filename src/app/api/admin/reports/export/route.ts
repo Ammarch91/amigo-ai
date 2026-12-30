@@ -2,7 +2,7 @@ import { and, eq, gte, lte, inArray, asc, desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { payments, orders, invoices, user as users } from "@/lib/schema";
 import { requireAdminSession, logAdminAction } from "@/lib/api";
-import { revenueByPeriod, revenueByService, revenueByPaymentType, revenueByCustomer, revenueByPackage } from "@/lib/revenue";
+import { revenueByPeriod, revenueByService, revenueByPaymentType, revenueByCustomer, revenueByPlan } from "@/lib/revenue";
 
 function csvCell(value: string | number | null | undefined) {
   const text = value == null ? "" : String(value);
@@ -47,7 +47,7 @@ export async function GET(req: Request) {
       data.map((r) => [r.service ?? "Unassigned", (Number(r.amountCents) / 100).toFixed(2)]),
     );
   } else if (type === "by_package") {
-    const data = await revenueByPackage(from, to);
+    const data = await revenueByPlan(from, to);
     csv = toCsv(
       ["package", "revenue_usd"],
       data.map((r) => [r.package ?? "Unassigned", (Number(r.amountCents) / 100).toFixed(2)]),

@@ -1,5 +1,6 @@
 import { db } from "./db";
 import { and, eq, gte, lte, sql, desc, asc } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import {
   invoices,
   invoiceItems,
@@ -123,21 +124,25 @@ export async function revenueByCustomer(from?: Date, to?: Date) {
     .limit(50);
 }
 
-export async function revenueByPackage(from?: Date, to?: Date) {
+export async function revenueByPlan(from?: Date, to?: Date) {
+  const subscriptionPackages = alias(pricingPackages, "subscription_packages");
+  const planName = sql<string | null>`coalesce(${pricingPackages.name}, ${subscriptionPackages.name})`;
   const conditions = [eq(payments.status, "paid")];
   if (from) conditions.push(gte(payments.paidAt, from));
   if (to) conditions.push(lte(payments.paidAt, to));
 
   return db
     .select({
-      package: pricingPackages.name,
+      package: planName.as("package"),
       amountCents: sql<string>`coalesce(sum(${payments.amountCents}), 0)`.as("amountCents"),
     })
     .from(payments)
     .leftJoin(orders, eq(payments.orderId, orders.id))
     .leftJoin(pricingPackages, eq(orders.packageId, pricingPackages.id))
+    .leftJoin(subscriptions, eq(payments.subscriptionId, subscriptions.id))
+    .leftJoin(subscriptionPackages, eq(subscriptions.packageId, subscriptionPackages.id))
     .where(and(...conditions))
-    .groupBy(pricingPackages.name)
+    .groupBy(planName)
     .orderBy(sql`sum(${payments.amountCents}) desc`);
 }
 

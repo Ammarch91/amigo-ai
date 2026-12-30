@@ -1,14 +1,24 @@
 import Link from "next/link";
-import { CalendarRange, CircleDollarSign, Download, Percent, RotateCcw, TrendingUp, Wallet, XCircle } from "lucide-react";
+import {
+  CalendarRange,
+  CircleDollarSign,
+  Download,
+  Percent,
+  RotateCcw,
+  TrendingUp,
+  Wallet,
+  XCircle,
+} from "lucide-react";
 import { and, eq, gte, lte, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { payments, invoices } from "@/lib/schema";
 import { PageHeader, SectionHeader, StatCard, Card } from "@/components/ui-blocks";
-import { RevenueLineChart, CategoryPieChart } from "@/components/admin/charts";
-import { formatMoney } from "@/lib/format";
+import { RevenueAreaChart, CategoryPieChart } from "@/components/admin/charts";
+import { RevenueDateRangeFilter } from "@/components/admin/revenue-date-range-filter";
+import { formatMoney, titleCase } from "@/lib/format";
 import {
   revenueByPeriod,
-  revenueByService,
+  revenueByPlan,
   revenueByPaymentType,
   revenueByCustomer,
 } from "@/lib/revenue";
@@ -32,11 +42,13 @@ export default async function AdminReportsPage({
 
   const spanDays = Math.max(1, Math.round((to.getTime() - from.getTime()) / (24 * 60 * 60 * 1000)));
   const granularity: "day" | "month" = spanDays > 120 ? "month" : "day";
+  const fromValue = toDateInput(from);
+  const toValue = toDateInput(to);
 
-  const [series, byService, byType, byCustomer, totals, outstanding, refunds, failedCount] =
+  const [series, byPlan, byType, byCustomer, totals, outstanding, refunds, failedCount] =
     await Promise.all([
       revenueByPeriod(from, to, granularity),
-      revenueByService(from, to),
+      revenueByPlan(from, to),
       revenueByPaymentType(from, to),
       revenueByCustomer(from, to),
       db
@@ -58,18 +70,15 @@ export default async function AdminReportsPage({
     ]);
 
   const totalRevenueCents = Number(totals[0]?.total ?? 0);
-  const oneTimeCents = byType
-    .filter((t) => t.paymentType === "one_time" || t.paymentType === "setup")
-    .reduce((sum, t) => sum + Number(t.amountCents), 0);
   const recurringCents = byType
     .filter((t) => t.paymentType === "recurring" || t.paymentType === "subscription")
     .reduce((sum, t) => sum + Number(t.amountCents), 0);
+  const oneTimeCents = Math.max(totalRevenueCents - recurringCents, 0);
 
-  const query = `from=${toDateInput(from)}&to=${toDateInput(to)}`;
+  const query = `from=${fromValue}&to=${toValue}`;
   const exportTypes: { type: string; label: string }[] = [
     { type: "daily", label: "Daily revenue" },
-    { type: "by_service", label: "By service" },
-    { type: "by_package", label: "By package" },
+    { type: "by_package", label: "By plan" },
     { type: "by_customer", label: "By customer" },
     { type: "by_payment_type", label: "One-time vs recurring" },
     { type: "invoices_outstanding", label: "Outstanding invoices" },
@@ -85,32 +94,33 @@ export default async function AdminReportsPage({
         description="Only verified (paid) payments count as revenue. Unverified or failed payments are excluded."
       />
 
-      <form className="brand-card mb-6 flex flex-wrap items-end gap-3 p-4" action="/admin/reports">
+      <div className="brand-card mb-6 flex flex-wrap items-end justify-between gap-4 p-4">
         <div>
-          <label htmlFor="rp-from" className="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">From</label>
-          <input id="rp-from" type="date" name="from" defaultValue={toDateInput(from)} className="brand-input w-[170px]" />
+          <p className="brand-eyebrow">Reporting period</p>
+          <p className="mt-1.5 text-xs text-zinc-500">
+            {spanDays} day{spanDays === 1 ? "" : "s"} · grouped by {granularity} · verified payments
+          </p>
         </div>
-        <div>
-          <label htmlFor="rp-to" className="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">To</label>
-          <input id="rp-to" type="date" name="to" defaultValue={toDateInput(to)} className="brand-input w-[170px]" />
-        </div>
-        <button type="submit" className="brand-btn-primary">
-          Apply
-        </button>
-      </form>
+        <RevenueDateRangeFilter
+          key={`${fromValue}:${toValue}`}
+          from={fromValue}
+          to={toValue}
+          view="monthly"
+        />
+      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Verified revenue"
           value={formatMoney(totalRevenueCents)}
-          hint={`${toDateInput(from)} → ${toDateInput(to)}`}
+          hint={`${fromValue} → ${toValue}`}
           icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
           tone="emerald"
         />
         <StatCard
           label="One-time"
           value={formatMoney(oneTimeCents)}
-          hint="Setup & project fees"
+          hint="Setup, project & custom fees"
           icon={<CircleDollarSign className="h-4 w-4" aria-hidden="true" />}
           tone="violet"
         />
@@ -142,103 +152,134 @@ export default async function AdminReportsPage({
           icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
           tone="amber"
         />
-        <StatCard
-          label="Period"
-          value={`${spanDays} days`}
-          hint={granularity === "month" ? "Grouped by month" : "Grouped by day"}
-          icon={<CalendarRange className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
-        />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <SectionHeader title="Revenue over time" />
-          <div className="mt-4">
-            {series.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">No verified payments in this period.</p>
-            ) : (
-              <RevenueLineChart data={series} />
-            )}
+      <Card className="mt-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Revenue over time
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              {fromValue} → {toValue} · by {granularity} · verified payments
+            </p>
           </div>
+          <p className="text-2xl font-semibold tracking-tight text-white">
+            {formatMoney(totalRevenueCents)}
+          </p>
+        </div>
+        <div className="mt-5">
+          {series.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/10 py-14 text-center">
+              <TrendingUp className="h-5 w-5 text-zinc-500" aria-hidden="true" />
+              <p className="mt-2 text-sm text-zinc-400">No verified payments in this period</p>
+              <p className="mt-1 text-xs text-zinc-500">
+                Adjust the date range or verify pending payments.
+              </p>
+            </div>
+          ) : (
+            <RevenueAreaChart data={series} height={300} />
+          )}
+        </div>
+      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card>
+          <SectionHeader
+            title="By payment type"
+            description="Verified revenue split by billing model."
+          />
+          {byType.length === 0 ? (
+            <p className="py-10 text-center text-sm text-zinc-500">No data in this period.</p>
+          ) : (
+            <>
+              <CategoryPieChart
+                data={byType.map((t) => ({
+                  name: titleCase(t.paymentType),
+                  value: Number(t.amountCents),
+                }))}
+              />
+              <ul className="mt-3 space-y-1.5 text-sm">
+                {byType.map((t) => (
+                  <li key={t.paymentType} className="flex justify-between text-zinc-400">
+                    <span>{titleCase(t.paymentType)}</span>
+                    <span className="text-zinc-200">{formatMoney(Number(t.amountCents))}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </Card>
 
         <Card>
-          <SectionHeader title="By one-time vs recurring" />
-          <div>
-            {byType.length === 0 ? (
-              <p className="py-10 text-center text-sm text-zinc-500">No data.</p>
-            ) : (
-              <>
-                <CategoryPieChart
-                  data={byType.map((t) => ({
-                    name: t.paymentType.replace(/_/g, " "),
-                    value: Number(t.amountCents),
-                  }))}
-                />
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  {byType.map((t) => (
-                    <li key={t.paymentType} className="flex justify-between text-zinc-400">
-                      <span className="capitalize">{t.paymentType.replace(/_/g, " ")}</span>
-                      <span className="text-zinc-200">{formatMoney(Number(t.amountCents))}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
+          <SectionHeader
+            title="Revenue by plan"
+            description="Where the money comes from, grouped by plan."
+          />
+          <ul className="space-y-2.5 text-sm">
+            {byPlan.map((r) => (
+              <li
+                key={r.package ?? "unassigned"}
+                className="flex justify-between border-b border-white/[0.06] pb-2.5 text-zinc-400 last:border-0"
+              >
+                <span>{r.package ?? "Unassigned / legacy"}</span>
+                <span className="text-zinc-200">{formatMoney(Number(r.amountCents))}</span>
+              </li>
+            ))}
+            {byPlan.length === 0 && (
+              <li className="py-8 text-center text-sm text-zinc-500">No data in this period.</li>
             )}
-          </div>
+          </ul>
         </Card>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
-          <SectionHeader title="Revenue by service" />
-          <ul className="space-y-2.5 text-sm">
-            {byService.map((r) => (
-              <li key={r.service ?? "unassigned"} className="flex justify-between border-b border-white/[0.06] pb-2.5 text-zinc-400 last:border-0">
-                <span>{r.service ?? "Unassigned"}</span>
-                <span className="text-zinc-200">{formatMoney(Number(r.amountCents))}</span>
-              </li>
-            ))}
-            {byService.length === 0 && <li className="text-zinc-500">No data.</li>}
-          </ul>
-        </Card>
-
-        <Card>
-          <SectionHeader title="Top customers" />
+          <SectionHeader
+            title="Top customers"
+            description="Highest verified spend in the selected range."
+          />
           <ul className="space-y-2.5 text-sm">
             {byCustomer.slice(0, 8).map((r) => (
-              <li key={r.customerId ?? r.email ?? "unknown"} className="flex justify-between border-b border-white/[0.06] pb-2.5 text-zinc-400 last:border-0">
+              <li
+                key={r.customerId ?? r.email ?? "unknown"}
+                className="flex justify-between border-b border-white/[0.06] pb-2.5 text-zinc-400 last:border-0"
+              >
                 <span className="truncate">{r.name ?? r.email ?? "Unknown"}</span>
                 <span className="text-zinc-200">{formatMoney(Number(r.amountCents))}</span>
               </li>
             ))}
-            {byCustomer.length === 0 && <li className="text-zinc-500">No data.</li>}
+            {byCustomer.length === 0 && (
+              <li className="py-8 text-center text-sm text-zinc-500">No data in this period.</li>
+            )}
           </ul>
+        </Card>
+
+        <Card>
+          <SectionHeader
+            title="Export CSV"
+            description="Exports respect the selected date range (where applicable)."
+          />
+          <div className="flex flex-wrap gap-2">
+            {exportTypes.map((e) => (
+              <a
+                key={e.type}
+                href={`/api/admin/reports/export?type=${e.type}&${query}`}
+                className="brand-btn-secondary py-2 text-xs"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" /> {e.label}
+              </a>
+            ))}
+          </div>
         </Card>
       </div>
 
-      <Card className="mt-6">
-        <SectionHeader
-          title="Export CSV"
-          description="Exports respect the selected date range (where applicable)."
-        />
-        <div className="flex flex-wrap gap-2">
-          {exportTypes.map((e) => (
-            <a
-              key={e.type}
-              href={`/api/admin/reports/export?type=${e.type}&${query}`}
-              className="brand-btn-secondary py-2 text-xs"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" /> {e.label}
-            </a>
-          ))}
-        </div>
-      </Card>
-
       <p className="mt-6 text-xs text-zinc-500">
-        Need a different view? Review individual <Link href="/admin/payments" className="text-violet-300 hover:text-violet-200">payments</Link>.
-        {series.length === 0 && <span className="ml-1">No verified revenue in this window yet.</span>}
+        Need a different view? Review individual{" "}
+        <Link href="/admin/payments" className="text-violet-300 hover:text-violet-200">
+          payments
+        </Link>
+        .
       </p>
     </div>
   );
