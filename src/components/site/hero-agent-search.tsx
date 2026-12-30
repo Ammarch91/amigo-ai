@@ -242,7 +242,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
       </div>
 
       <p className="mt-4 text-center text-xs text-zinc-500">
-        Pick an assistant, add your card, and it is ready to train — no credit card required to start.
+        Pick an assistant, save a card for the 14-day trial, and it is ready to train — cancel anytime.
       </p>
     </div>
   );

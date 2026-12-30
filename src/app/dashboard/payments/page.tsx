@@ -37,14 +37,14 @@ export default async function MyPaymentsPage({
         eyebrow="Billing"
         title="Payments"
         icon={<Wallet className="h-5 w-5" aria-hidden="true" />}
-        description="Payment requests and verified payments on your account."
+        description="Subscription charges collected automatically through Stripe."
       />
 
       {rows.length === 0 ? (
         <EmptyState
           icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
           title="No payments yet"
-          description="When we issue a payment request for your subscription it will appear here."
+          description="Your subscription charges will appear here after your first payment."
         />
       ) : (
         <div className="brand-card overflow-hidden">

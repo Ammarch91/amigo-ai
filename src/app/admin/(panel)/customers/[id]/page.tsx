@@ -155,7 +155,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                     {" · "}
                     {sub.stripeSubscriptionId
                       ? `Stripe${sub.paymentMethodLast4 ? ` · ${sub.paymentMethodBrand ?? "Card"} •••• ${sub.paymentMethodLast4}` : ""}`
-                      : "Manual invoice"}
+                      : "Not linked to Stripe"}
                   </p>
                   <p className="mt-0.5 text-xs text-zinc-500">
                     Started {formatDate(sub.startDate)} ·{" "}

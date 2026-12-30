@@ -91,7 +91,7 @@ export default async function AdminSubscriptionsPage({
                     <p className="text-xs text-zinc-500">
                       {sub.stripeSubscriptionId
                         ? `Stripe${sub.paymentMethodLast4 ? ` · ${sub.paymentMethodBrand ?? "Card"} •••• ${sub.paymentMethodLast4}` : ""}`
-                        : "Manual invoice"}
+                        : "Not linked to Stripe"}
                     </p>
                   </td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(sub.startDate)}</td>

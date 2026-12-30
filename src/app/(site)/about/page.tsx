@@ -142,8 +142,8 @@ export default async function AboutPage() {
               See how far you get in a free trial
             </h2>
             <p className="mt-1 text-sm text-zinc-400">
-              Build a real assistant on your own content. No card required, cancel
-              anytime.
+              Build a real assistant on your own content. Cancel anytime during the
+              14-day trial.
             </p>
           </div>
           <div className="relative flex shrink-0 flex-col gap-3 sm:flex-row">

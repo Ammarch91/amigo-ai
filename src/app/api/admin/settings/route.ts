@@ -59,17 +59,6 @@ export async function PATCH(req: Request) {
               orderPrefix: z.string().trim().max(12).optional(),
             })
             .optional(),
-          payoneer: z
-            .object({
-              enabled: z.boolean().optional(),
-              accountName: z.string().trim().max(160).optional(),
-              accountEmail: z.string().trim().max(200).optional(),
-              paymentLink: z.string().trim().max(500).optional(),
-              paymentInstructions: z.string().trim().max(4000).optional(),
-              referencePrefix: z.string().trim().max(12).optional(),
-              mode: z.enum(["manual_request", "payment_link"]).optional(),
-            })
-            .optional(),
           email: z
             .object({
               enabled: z.boolean().optional(),

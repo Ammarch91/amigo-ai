@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Building2, Loader2, Mail, Wallet } from "lucide-react";
+import { Building2, Loader2, Mail } from "lucide-react";
 import { SectionHeader } from "@/components/ui-blocks";
 
 type Settings = {
@@ -19,15 +19,6 @@ type Settings = {
   invoicePrefix: string;
   invoiceTerms: string;
   orderPrefix: string;
-  payoneer: {
-    enabled: boolean;
-    accountName: string;
-    accountEmail: string;
-    paymentLink: string;
-    paymentInstructions: string;
-    referencePrefix: string;
-    mode: "manual_request" | "payment_link";
-  };
   emailNotifications: {
     enabled: boolean;
     provider: string;
@@ -38,7 +29,7 @@ type Settings = {
 export function SettingsForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [tab, setTab] = useState<"business" | "payoneer" | "email">("business");
+  const [tab, setTab] = useState<"business" | "email">("business");
   const [form, setForm] = useState({
     ...settings,
     taxRatePercent: String((settings.taxRateBps / 100).toFixed(2)),
@@ -63,7 +54,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           invoiceTerms: form.invoiceTerms,
           orderPrefix: form.orderPrefix,
         },
-        payoneer: form.payoneer,
         email: form.emailNotifications,
       };
       const res = await fetch("/api/admin/settings", {
@@ -84,7 +74,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
 
   const tabs = [
     { id: "business", label: "Business", icon: Building2 },
-    { id: "payoneer", label: "Payoneer", icon: Wallet },
     { id: "email", label: "Email", icon: Mail },
   ] as const;
 
@@ -136,38 +125,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           <label className="flex items-center gap-2.5 text-sm text-zinc-300">
             <input type="checkbox" checked={form.taxEnabled} onChange={(e) => setForm({ ...form, taxEnabled: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
             Apply tax to new invoices
-          </label>
-        </div>
-      )}
-
-      {tab === "payoneer" && (
-        <div className="brand-card space-y-5 p-6">
-          <SectionHeader title="Payoneer collection" description="Customer payment instructions and reference settings." />
-          <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.05] p-4 text-sm leading-relaxed text-amber-200/90">
-            No Payoneer API is connected. Payments are verified manually: you confirm the transfer in Payoneer,
-            then record and verify it in the Payments screen. Recurring plans are manually invoiced and never
-            auto-charged. Never store card numbers or CVVs.
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Account name" value={form.payoneer.accountName} onChange={(v) => setForm({ ...form, payoneer: { ...form.payoneer, accountName: v } })} />
-            <Field label="Account email" value={form.payoneer.accountEmail} onChange={(v) => setForm({ ...form, payoneer: { ...form.payoneer, accountEmail: v } })} />
-            <Field label="Payment link (optional)" value={form.payoneer.paymentLink} onChange={(v) => setForm({ ...form, payoneer: { ...form.payoneer, paymentLink: v } })} />
-            <Field label="Reference prefix" value={form.payoneer.referencePrefix} onChange={(v) => setForm({ ...form, payoneer: { ...form.payoneer, referencePrefix: v } })} />
-            <div>
-              <label htmlFor="st-mode" className="mb-1.5 block text-sm text-zinc-300">Collection mode</label>
-              <select id="st-mode" value={form.payoneer.mode} onChange={(e) => setForm({ ...form, payoneer: { ...form.payoneer, mode: e.target.value as "manual_request" | "payment_link" } })} className="brand-input">
-                <option value="manual_request">Manual payment request</option>
-                <option value="payment_link">Payment link</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <label htmlFor="st-instructions" className="mb-1.5 block text-sm text-zinc-300">Payment instructions</label>
-            <textarea id="st-instructions" rows={4} value={form.payoneer.paymentInstructions} onChange={(e) => setForm({ ...form, payoneer: { ...form.payoneer, paymentInstructions: e.target.value } })} className="brand-input" />
-          </div>
-          <label className="flex items-center gap-2.5 text-sm text-zinc-300">
-            <input type="checkbox" checked={form.payoneer.enabled} onChange={(e) => setForm({ ...form, payoneer: { ...form.payoneer, enabled: e.target.checked } })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
-            Show Payoneer instructions to customers at checkout
           </label>
         </div>
       )}

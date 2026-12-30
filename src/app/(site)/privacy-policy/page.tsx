@@ -43,16 +43,16 @@ export default async function PrivacyPolicyPage() {
             <h2 className="text-lg font-semibold text-white">How we use it</h2>
             <p className="mt-2 text-base leading-relaxed text-zinc-400">
               We use this information to scope, deliver and support your project,
-              to issue invoices, to process payments through Payoneer, and to
+              to issue invoices, to process payments through Stripe, and to
               communicate about your order. We do not sell your data.
             </p>
           </section>
           <section className="py-6">
             <h2 className="text-lg font-semibold text-white">Payments</h2>
             <p className="mt-2 text-base leading-relaxed text-zinc-400">
-              Payments are handled by Payoneer. We never see or store your card
-              details or CVV. We store only the payment reference, amount,
-              currency, date and verification status.
+              Payments are processed by Stripe. Your card details are entered on
+              Stripe&apos;s secure checkout and never touch our servers. We store only
+              the payment reference, amount, currency, date and status.
             </p>
           </section>
           <section className="py-6">

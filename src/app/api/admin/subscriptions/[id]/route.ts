@@ -1,17 +1,14 @@
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { subscriptions, invoices, invoiceItems, payments, notifications } from "@/lib/schema";
+import { subscriptions, notifications } from "@/lib/schema";
 import { fail, handleError, ok, requireAdminSession, logAdminAction } from "@/lib/api";
-import { buildPaymentRequest, paymentInstructionsBlock } from "@/lib/payoneer";
-import { invoiceNumber, transactionId } from "@/lib/ids";
-import { getSettings } from "@/lib/settings";
 import { getStripe, stripeConfigured } from "@/lib/stripe";
 import { syncStripeSubscription } from "@/lib/billing";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 
 const schema = z.object({
-  action: z.enum(["set_status", "generate_invoice", "cancel", "end_trial", "extend_trial"]),
+  action: z.enum(["set_status", "cancel", "end_trial", "extend_trial"]),
   status: z.enum(["active", "past_due", "cancelled", "expired", "trialing"]).optional(),
   days: z.number().int().min(1).max(365).optional(),
 });
@@ -143,97 +140,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         .where(eq(subscriptions.id, subId));
       await logAdminAction(admin.id, "subscription.set_status", "subscription", subId, { to: input.status });
       return ok({ updated: true });
-    }
-
-    if (input.action === "generate_invoice") {
-      if (["cancelled", "expired"].includes(sub.status)) {
-        return fail("This subscription is no longer active.", 409);
-      }
-      const settings = await getSettings();
-      const taxRateBps = settings.taxEnabled ? settings.taxRateBps : 0;
-      const taxCents = Math.round((sub.amountCents * taxRateBps) / 10000);
-      const totalCents = sub.amountCents + taxCents;
-      const request = await buildPaymentRequest({
-        amountCents: totalCents,
-        currency: sub.currency,
-      });
-      const due = addDays(now, 7);
-
-      const [invoice] = await db
-        .insert(invoices)
-        .values({
-          invoiceNumber: invoiceNumber(settings.invoicePrefix || "AM"),
-          userId: sub.userId,
-          orderId: sub.orderId,
-          subscriptionId: sub.id,
-          status: "awaiting_payment",
-          currency: sub.currency,
-          issueDate: format(now, "yyyy-MM-dd"),
-          dueDate: format(due, "yyyy-MM-dd"),
-          subtotalCents: sub.amountCents,
-          taxRateBps,
-          taxCents,
-          totalCents,
-          paymentInstructions: paymentInstructionsBlock(
-            request,
-            `Recurring invoice ${sub.subscriptionNumber}`,
-          ),
-          notes: "Recurring service invoice. Billed manually — payment must be verified after receipt.",
-        })
-        .returning();
-
-      await db.insert(invoiceItems).values({
-        invoiceId: invoice!.id,
-        description: `Recurring service — ${sub.subscriptionNumber} (${sub.billingInterval})`,
-        quantity: 1,
-        unitPriceCents: sub.amountCents,
-        amountCents: sub.amountCents,
-        serviceId: sub.serviceId,
-        packageId: sub.packageId,
-      });
-
-      await db.insert(payments).values({
-        transactionId: transactionId(),
-        orderId: sub.orderId,
-        invoiceId: invoice!.id,
-        subscriptionId: sub.id,
-        userId: sub.userId,
-        amountCents: totalCents,
-        currency: sub.currency,
-        provider: "payoneer",
-        paymentType: "recurring",
-        paymentReference: request.reference,
-        status: "pending",
-        notes: "Recurring invoice payment request issued (manual collection).",
-      });
-
-      const next = new Date(now);
-      if (sub.billingInterval === "year") next.setUTCFullYear(next.getUTCFullYear() + 1);
-      else next.setUTCMonth(next.getUTCMonth() + 1);
-
-      await db
-        .update(subscriptions)
-        .set({
-          lastBilledDate: format(now, "yyyy-MM-dd"),
-          nextBillingDate: format(next, "yyyy-MM-dd"),
-          updatedAt: now,
-        })
-        .where(eq(subscriptions.id, sub.id));
-
-      await db.insert(notifications).values({
-        userId: sub.userId,
-        audience: "customer",
-        type: "payment_request",
-        title: `Invoice ${invoice!.invoiceNumber} is ready`,
-        body: `Your recurring invoice is ready. Pay via Payoneer using reference ${request.reference}.`,
-        link: `/dashboard/invoices/${invoice!.id}`,
-      });
-
-      await logAdminAction(admin.id, "subscription.generate_invoice", "subscription", subId, {
-        invoiceId: invoice!.id,
-      });
-
-      return ok({ invoiceId: invoice!.id, paymentReference: request.reference });
     }
 
     return ok({ updated: true });

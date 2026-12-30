@@ -36,20 +36,10 @@ export function PaymentActions({
     }
   }
 
-  async function verifyPayment() {
-    const confirmed = await confirm({
-      title: "Verify this payment?",
-      description: `Mark ${payment.transactionId} as verified paid after reviewing the uploaded evidence and confirming funds arrived.`,
-      confirmLabel: "Verify paid",
-    });
-    if (!confirmed) return;
-    await patch({ action: "verify" }, "verify");
-  }
-
   async function refundPayment() {
     const confirmed = await confirm({
       title: "Mark this payment as refunded?",
-      description: "It will no longer count as collected revenue.",
+      description: "It will no longer count as collected revenue. Issue the actual refund in Stripe first.",
       confirmLabel: "Mark refunded",
       tone: "danger",
     });
@@ -60,17 +50,6 @@ export function PaymentActions({
   if (compact) {
     return (
       <div className="flex flex-wrap gap-2">
-        {payment.status !== "paid" && (
-          <button
-            type="button"
-            disabled={pending !== null}
-            onClick={() => void verifyPayment()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-50"
-          >
-            {pending === "verify" && <Loader2 className="h-3 w-3 animate-spin" />}
-            {pending === "verify" ? "Verifying…" : "Verify paid"}
-          </button>
-        )}
         {payment.status !== "failed" && payment.status !== "paid" && (
           <button
             type="button"
@@ -95,19 +74,19 @@ export function PaymentActions({
     );
   }
 
+  if (payment.status !== "paid") return null;
+
   return (
     <div className="flex flex-wrap gap-2">
-      {payment.status !== "paid" && (
-        <button
-          type="button"
-          disabled={pending !== null}
-          onClick={() => patch({ action: "verify" }, "verify")}
-          className="brand-btn-primary"
-        >
-          {pending === "verify" && <Loader2 className="h-4 w-4 animate-spin" />}
-          Verify payment
-        </button>
-      )}
+      <button
+        type="button"
+        disabled={pending !== null}
+        onClick={() => void refundPayment()}
+        className="brand-btn-secondary"
+      >
+        {pending === "refund" && <Loader2 className="h-4 w-4 animate-spin" />}
+        Mark refunded
+      </button>
     </div>
   );
 }

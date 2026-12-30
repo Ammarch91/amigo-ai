@@ -27,9 +27,6 @@ export async function PATCH(req: Request) {
       if (status.data === "paid") patch.paidAt = new Date();
     }
     if (typeof body.notes === "string") patch.notes = body.notes.slice(0, 2000);
-    if (typeof body.paymentInstructions === "string") {
-      patch.paymentInstructions = body.paymentInstructions.slice(0, 4000);
-    }
     if (typeof body.dueDate === "string") patch.dueDate = body.dueDate;
     if (typeof body.billingName === "string") patch.billingName = body.billingName.slice(0, 160);
     if (typeof body.billingEmail === "string") patch.billingEmail = body.billingEmail.slice(0, 200);

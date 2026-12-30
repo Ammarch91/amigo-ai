@@ -31,7 +31,6 @@ export function SubscriptionActions({
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Action failed.");
       const messages: Record<string, string> = {
-        generate_invoice: "Invoice and payment request created",
         end_trial: "Trial ended",
         extend_trial: "Trial extended",
         cancel: "Subscription updated",
@@ -136,38 +135,10 @@ export function SubscriptionActions({
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      <button
-        type="button"
-        disabled={pending !== null || cancelled}
-        onClick={() => act({ action: "generate_invoice" }, "invoice")}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-40"
-      >
-        {pending === "invoice" && <Loader2 className="h-3 w-3 animate-spin" />}
-        {pending === "invoice" ? "Generating…" : "Generate next invoice"}
-      </button>
-      {status === "active" && (
-        <button
-          type="button"
-          disabled={pending !== null}
-          onClick={() => act({ action: "set_status", status: "past_due" }, "past_due")}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 transition hover:bg-orange-500/10 disabled:opacity-40"
-        >
-          {pending === "past_due" && <Loader2 className="h-3 w-3 animate-spin" />}
-          Mark past due
-        </button>
-      )}
-      {status === "past_due" && (
-        <button
-          type="button"
-          disabled={pending !== null}
-          onClick={() => act({ action: "set_status", status: "active" }, "active")}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs text-emerald-300 transition hover:bg-emerald-500/10 disabled:opacity-40"
-        >
-          {pending === "active" && <Loader2 className="h-3 w-3 animate-spin" />}
-          Reactivate
-        </button>
-      )}
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs text-zinc-500">
+        Legacy subscription not linked to Stripe — no automatic billing.
+      </span>
       {!cancelled && (
         <button
           type="button"

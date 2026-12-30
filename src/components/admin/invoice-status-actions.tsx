@@ -12,18 +12,15 @@ export function InvoiceStatusActions({
   invoiceId,
   status,
   dueDate,
-  paymentInstructions,
 }: {
   invoiceId: number;
   status: string;
   dueDate: string;
-  paymentInstructions: string;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [nextStatus, setNextStatus] = useState(status);
   const [due, setDue] = useState(dueDate);
-  const [instructions, setInstructions] = useState(paymentInstructions);
 
   async function save() {
     setPending(true);
@@ -31,7 +28,7 @@ export function InvoiceStatusActions({
       const res = await fetch("/api/admin/invoices", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: invoiceId, status: nextStatus, dueDate: due, paymentInstructions: instructions }),
+        body: JSON.stringify({ id: invoiceId, status: nextStatus, dueDate: due }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not update invoice.");
@@ -71,16 +68,6 @@ export function InvoiceStatusActions({
             className="brand-input [color-scheme:dark]"
           />
         </div>
-      </div>
-      <div>
-        <label htmlFor="inv-instr" className="mb-1.5 block text-sm text-zinc-300">Payment instructions</label>
-        <textarea
-          id="inv-instr"
-          rows={4}
-          value={instructions}
-          onChange={(e) => setInstructions(e.target.value)}
-          className="brand-input"
-        />
       </div>
       <button type="button" onClick={save} disabled={pending} className="brand-btn-primary">
         {pending && <Loader2 className="h-4 w-4 animate-spin" />} Save changes

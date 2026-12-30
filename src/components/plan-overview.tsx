@@ -173,7 +173,7 @@ export function PlanOverview({
         grandfather: false,
       }));
       setNotice(
-        `You're now on ${data.planName}. Your new limits apply right away, and your next invoice will reflect the new price — nothing is charged automatically.`,
+        `You're now on ${data.planName}. Your new limits apply right away, and Stripe will prorate the difference on your next invoice.`,
       );
       toast.success(`Switched to ${data.planName}`);
       setConfirmPlan(null);
@@ -493,10 +493,8 @@ export function PlanOverview({
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Recommended
                   </span>
                 ) : null}
-                <h3 className="text-xl font-semibold text-white">{plan.name}</h3>
-                <p className="mt-2 min-h-12 text-sm leading-relaxed text-zinc-400">
-                  {plan.description}
-                </p>
+                <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
+                <p className="mt-1.5 text-xs text-zinc-500">{limitSummary(plan.limits)}</p>
                 <div className="mt-5 flex items-baseline gap-1.5">
                   <span className="text-3xl font-bold tracking-tight text-white tabular-nums">
                     {formatMoney(price, plan.currency)}
@@ -505,12 +503,9 @@ export function PlanOverview({
                     /{cycle === "yearly" ? "year" : "month"}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-zinc-500">
-                  {limitSummary(plan.limits)}
-                </p>
                 {plan.features.length > 0 ? (
-                  <ul className="mt-5 flex-1 space-y-3 text-sm text-zinc-300">
-                    {plan.features.map((feature) => (
+                  <ul className="mt-5 flex-1 space-y-2.5 text-sm text-zinc-300">
+                    {plan.features.slice(0, 3).map((feature) => (
                       <li key={feature} className="flex items-start gap-2.5">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" aria-hidden="true" />
                         <span>{feature}</span>

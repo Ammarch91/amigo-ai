@@ -12,6 +12,16 @@ import {
 } from "@/lib/pricing";
 import { BillingToggle } from "./billing-toggle";
 
+function limitLine(plan: PublicPricingPlan) {
+  const assistants =
+    plan.maxAssistants === null ? "Unlimited assistants" : `${plan.maxAssistants} assistant${plan.maxAssistants === 1 ? "" : "s"}`;
+  const conversations =
+    plan.monthlyConversations === null
+      ? "unlimited conversations"
+      : `${plan.monthlyConversations.toLocaleString()} conversations/mo`;
+  return `${assistants} · ${conversations}`;
+}
+
 export function PricingPlans({
   plans,
   template = null,
@@ -43,7 +53,7 @@ export function PricingPlans({
         <BillingToggle value={billing} onChange={setBilling} maxSavings={maxSavings} />
         <p className="max-w-xl text-center text-xs leading-relaxed text-zinc-500">
           {billing === "yearly" ? "Billed annually. " : "Billed monthly. "}
-          Every plan starts with a 14-day free trial — cancel anytime, no card required.
+          Every plan starts with a 14-day free trial — cancel anytime before it ends.
         </p>
       </div>
 
@@ -51,7 +61,6 @@ export function PricingPlans({
         {plans.map((plan) => {
           const price = planPriceCents(plan, billing);
           const savings = planSavingsPercent(plan);
-          const monthlyEquivalent = Math.round(plan.yearlyPriceCents / 12);
 
           return (
             <article
@@ -68,12 +77,10 @@ export function PricingPlans({
                 </span>
               )}
 
-              <h3 className="text-xl font-semibold text-white">{plan.name}</h3>
-              <p className="mt-2 min-h-12 text-sm leading-relaxed text-zinc-400">
-                {plan.description}
-              </p>
+              <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
+              <p className="mt-1.5 text-xs text-zinc-500">{limitLine(plan)}</p>
 
-              <div className="mt-6 flex items-baseline gap-1.5">
+              <div className="mt-5 flex items-baseline gap-1.5">
                 <span className="text-4xl font-bold tracking-tight text-white">
                   {formatMoney(price, plan.currency)}
                 </span>
@@ -81,39 +88,23 @@ export function PricingPlans({
                   /{billing === "yearly" ? "year" : "month"}
                 </span>
               </div>
-              <div className="mt-2 min-h-10 text-xs leading-relaxed text-zinc-500">
-                <p>
-                  {billing === "yearly"
-                    ? `Billed annually${savings > 0 ? ` · save ${savings}%` : ""}`
-                    : "Billed monthly"}
-                </p>
-                {billing === "yearly" && plan.monthlyPriceCents > 0 && (
-                  <p>Equivalent to {formatMoney(monthlyEquivalent, plan.currency)}/month</p>
-                )}
-              </div>
+              <p className="mt-1.5 text-xs text-zinc-500">
+                {billing === "yearly"
+                  ? `Billed yearly${savings > 0 ? ` · save ${savings}%` : ""}`
+                  : "Billed monthly to your saved card"}
+              </p>
 
-              {(plan.setupPriceCents > 0 || plan.deliveryDays) && (
-                <div className="mt-2 space-y-1 text-xs text-zinc-500">
-                  {plan.setupPriceCents > 0 && (
-                    <p>+ {formatMoney(plan.setupPriceCents, plan.currency)} one-time setup</p>
-                  )}
-                  {plan.deliveryDays ? <p>Launch in about {plan.deliveryDays} days</p> : null}
-                </div>
-              )}
-
-              {plan.features.length > 0 && (
-                <ul className="mt-6 flex-1 space-y-3 text-sm text-zinc-300">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5">
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-violet-400"
-                        aria-hidden="true"
-                      />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <ul className="mt-6 flex-1 space-y-2.5 text-sm text-zinc-300">
+                {plan.features.slice(0, 3).map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-violet-400"
+                      aria-hidden="true"
+                    />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
 
               <Link
                 href={

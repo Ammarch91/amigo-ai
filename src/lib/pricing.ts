@@ -13,6 +13,9 @@ export type PublicPricingPlan = {
   features: string[];
   deliveryDays: number | null;
   isFeatured: boolean;
+  maxAssistants: number | null;
+  monthlyConversations: number | null;
+  maxWebhooks: number | null;
 };
 
 export function planPriceCents(plan: PublicPricingPlan, cycle: BillingCycle) {

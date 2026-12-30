@@ -53,8 +53,8 @@ export async function SiteFooter() {
                 Ready to launch your first AI assistant?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Start a free trial, build an assistant in minutes and publish it to
-                your website. No credit card required.
+                Start a 14-day free trial, build an assistant in minutes and publish it
+                to your website. Cancel anytime.
               </p>
             </div>
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">

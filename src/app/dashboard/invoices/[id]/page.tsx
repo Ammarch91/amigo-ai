@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { Download, Receipt } from "lucide-react";
 import { db } from "@/lib/db";
-import { invoices, invoiceItems, payments, paymentEvidence, subscriptions } from "@/lib/schema";
+import { invoices, invoiceItems, payments, subscriptions } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 import { BackLink, PageHeader, SectionHeader, StatusBadge, Card } from "@/components/ui-blocks";
@@ -29,18 +29,6 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
     .orderBy(desc(payments.createdAt))
     .limit(1);
   const payment = paymentRows[0] ?? null;
-  const evidence = payment
-    ? await db
-        .select({
-          id: paymentEvidence.id,
-          fileName: paymentEvidence.fileName,
-          sizeBytes: paymentEvidence.sizeBytes,
-          createdAt: paymentEvidence.createdAt,
-        })
-        .from(paymentEvidence)
-        .where(eq(paymentEvidence.paymentId, payment.id))
-        .orderBy(desc(paymentEvidence.createdAt))
-    : [];
   const settings = await getSettings();
 
   let stripe: { brand: string | null; last4: string | null } | null = null;
@@ -151,16 +139,6 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                   }
                 : null
             }
-            instructions={invoice.paymentInstructions}
-            payoneer={{
-              enabled: settings.payoneer.enabled,
-              accountName: settings.payoneer.accountName,
-              accountEmail: settings.payoneer.accountEmail,
-              paymentLink:
-                settings.payoneer.mode === "payment_link" ? settings.payoneer.paymentLink : "",
-              paymentInstructions: settings.payoneer.paymentInstructions,
-            }}
-            evidence={evidence}
             stripe={stripe}
             invoiceStatus={invoice.status}
             invoiceNumber={invoice.invoiceNumber}

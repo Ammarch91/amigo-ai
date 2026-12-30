@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { user as users } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
+import { stripeConfigured } from "@/lib/stripe";
 import { PageHeader, SectionHeader, Card } from "@/components/ui-blocks";
 import { SettingsForm } from "@/components/admin/settings-form";
 
@@ -41,7 +42,7 @@ export default async function AdminSettingsPage() {
         eyebrow="Operations"
         title="Settings"
         icon={<Settings className="h-5 w-5" aria-hidden="true" />}
-        description="Business profile, Payoneer payment instructions, invoicing and email."
+        description="Business profile, invoicing and email. Payments are billed automatically through Stripe."
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -55,13 +56,9 @@ export default async function AdminSettingsPage() {
             <div>
               <StatusRow label="PostgreSQL database" ok note="Connected via Drizzle ORM." />
               <StatusRow
-                label="Payoneer"
-                ok={Boolean(
-                  settings.payoneer.enabled &&
-                    (settings.payoneer.accountEmail ||
-                      (settings.payoneer.mode === "payment_link" && settings.payoneer.paymentLink)),
-                )}
-                note="Manual verification only — no official Payoneer API is connected."
+                label="Stripe billing"
+                ok={stripeConfigured()}
+                note="Subscriptions, trials and invoices are charged automatically by Stripe."
               />
               <StatusRow
                 label="Email provider"
@@ -110,9 +107,9 @@ export default async function AdminSettingsPage() {
             <SectionHeader title="Security notes" />
             <ul className="space-y-2 text-xs leading-relaxed text-zinc-500">
               <li>Admin access is enforced server-side on every admin page and API route.</li>
-              <li>Only verified (paid) payments are counted as revenue.</li>
+              <li>Only payments confirmed by Stripe are counted as revenue.</li>
               <li>Card numbers and CVVs are never collected or stored.</li>
-              <li>Recurring plans are manually invoiced — never auto-charged.</li>
+              <li>Recurring plans are charged automatically by Stripe — card data never touches our servers.</li>
             </ul>
           </Card>
         </div>

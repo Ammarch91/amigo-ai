@@ -51,10 +51,7 @@ export default async function DashboardOverview() {
       listConversationsForUser(userId, { pageSize: 5 }),
     ]);
 
-  const pendingPayments = paymentRows.filter((p) =>
-    ["pending", "awaiting_verification", "processing"].includes(p.status),
-  );
-  const nextPayment = pendingPayments[0] ?? null;
+  const nextPayment = paymentRows.find((p) => p.status === "failed") ?? null;
   const activeSub =
     subRows.find((s) => s.status === "active" || s.status === "trialing") ?? null;
   const trialActive = activeSub?.status === "trialing";
@@ -149,18 +146,16 @@ export default async function DashboardOverview() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-5">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300">
-              Payment action needed
+              Payment failed
             </p>
             <p className="mt-1.5 text-sm text-zinc-200">
               {formatMoney(nextPayment.amountCents, nextPayment.currency)}
-              {nextPayment.paymentReference ? ` · Ref ${nextPayment.paymentReference}` : ""} ·{" "}
-              {nextPayment.status === "awaiting_verification"
-                ? "evidence under review"
-                : "awaiting your payment"}
+              {nextPayment.paymentReference ? ` · Ref ${nextPayment.paymentReference}` : ""} · update
+              your card so Stripe can retry the charge.
             </p>
           </div>
-          <Link href="/dashboard/payments" className="brand-btn-primary">
-            View payment details <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <Link href="/dashboard/payment-method" className="brand-btn-primary">
+            Update payment method <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       )}

@@ -37,6 +37,9 @@ export async function listPublishedPlans(): Promise<PublicPricingPlan[]> {
       features: pkg.features,
       deliveryDays: pkg.deliveryDays,
       isFeatured: pkg.isFeatured,
+      maxAssistants: pkg.maxAssistants,
+      monthlyConversations: pkg.monthlyConversations,
+      maxWebhooks: pkg.maxWebhooks,
     };
   });
 }

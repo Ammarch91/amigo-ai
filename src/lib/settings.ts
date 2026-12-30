@@ -15,15 +15,6 @@ export type BusinessSettings = {
   invoicePrefix: string;
   invoiceTerms: string;
   orderPrefix: string;
-  payoneer: {
-    enabled: boolean;
-    accountName: string;
-    accountEmail: string;
-    paymentLink: string;
-    paymentInstructions: string;
-    referencePrefix: string;
-    mode: "manual_request" | "payment_link";
-  };
   emailNotifications: {
     enabled: boolean;
     provider: string;
@@ -44,16 +35,6 @@ export const defaultSettings: BusinessSettings = {
   invoicePrefix: "AM",
   invoiceTerms: "Payment due within the stated due date.",
   orderPrefix: "AM",
-  payoneer: {
-    enabled: false,
-    accountName: "",
-    accountEmail: "",
-    paymentLink: "",
-    paymentInstructions:
-      "Pay via Payoneer using the payment reference shown on your invoice. Send the receipt to us so we can verify and release your project.",
-    referencePrefix: "AM",
-    mode: "manual_request",
-  },
   emailNotifications: {
     enabled: false,
     provider: "console",
@@ -68,8 +49,6 @@ export async function getSettings(): Promise<BusinessSettings> {
     const value = row.value as Record<string, unknown>;
     if (row.key === "business") {
       Object.assign(merged, value);
-    } else if (row.key === "payoneer") {
-      merged.payoneer = { ...merged.payoneer, ...(value as object) } as BusinessSettings["payoneer"];
     } else if (row.key === "email") {
       merged.emailNotifications = {
         ...merged.emailNotifications,
@@ -82,7 +61,6 @@ export async function getSettings(): Promise<BusinessSettings> {
 
 export async function saveSettings(patch: {
   business?: Partial<BusinessSettings>;
-  payoneer?: Partial<BusinessSettings["payoneer"]>;
   email?: Partial<BusinessSettings["emailNotifications"]>;
 }) {
   const existing = await db.select().from(settings);
@@ -94,12 +72,6 @@ export async function saveSettings(patch: {
     upserts.push({
       key: "business",
       value: { ...(current.business as object | undefined), ...patch.business } as never,
-    });
-  }
-  if (patch.payoneer) {
-    upserts.push({
-      key: "payoneer",
-      value: { ...(current.payoneer as object | undefined), ...patch.payoneer } as never,
     });
   }
   if (patch.email) {

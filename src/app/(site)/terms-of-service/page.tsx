@@ -51,10 +51,10 @@ export default async function TermsPage() {
           <section className="py-6">
             <h2 className="text-lg font-semibold text-white">Payment</h2>
             <p className="mt-2 text-base leading-relaxed text-zinc-400">
-              Payment is due by the date shown on your invoice and is collected
-              through Payoneer. Work on a project begins once payment is received
-              and verified by our team. Recurring management plans are invoiced
-              each period; they are not automatically charged.
+              Payment is collected automatically through Stripe using the card
+              saved at checkout. Plans start with a 14-day free trial, then renew
+              each billing period until cancelled. Work on a project begins once
+              payment is received.
             </p>
           </section>
           <section className="py-6">
