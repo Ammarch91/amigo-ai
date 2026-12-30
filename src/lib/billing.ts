@@ -256,6 +256,10 @@ async function upsertStripeInvoice(
     return existing[0].id;
   }
 
+  // A $0 invoice means there was nothing to charge — e.g. the $0 invoice Stripe
+  // generates when a free trial starts. Don't create a customer-facing invoice.
+  if (amount <= 0) return null;
+
   const [created] = await db
     .insert(invoices)
     .values({
