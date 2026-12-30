@@ -95,7 +95,7 @@ export function PricingPlans({
               </p>
 
               <ul className="mt-6 flex-1 space-y-2.5 text-sm text-zinc-300">
-                {plan.features.slice(0, 3).map((feature) => (
+                {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5">
                     <Check
                       className="mt-0.5 h-4 w-4 shrink-0 text-violet-400"
