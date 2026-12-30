@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   agents,
+  bookings,
   customerProfiles,
+  googleConnections,
   payments,
+  projectGoogleSettings,
   projects,
+  projectWebhooks,
   subscriptions,
   user as users,
 } from "@/lib/schema";
@@ -39,6 +43,41 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
   const collected = paymentRows
     .filter((p) => p.status === "paid")
     .reduce((sum, p) => sum + p.amountCents, 0);
+
+  const projectIds = projectRows.map(({ project }) => project.id);
+  const [googleRows, googleSettingRows, webhookCountRows, bookingCountRows] = await Promise.all([
+    db.select().from(googleConnections).where(eq(googleConnections.userId, id)).limit(1),
+    projectIds.length
+      ? db
+          .select()
+          .from(projectGoogleSettings)
+          .where(inArray(projectGoogleSettings.projectId, projectIds))
+      : [],
+    projectIds.length
+      ? db
+          .select({ projectId: projectWebhooks.projectId, count: sql<string>`count(*)` })
+          .from(projectWebhooks)
+          .where(inArray(projectWebhooks.projectId, projectIds))
+          .groupBy(projectWebhooks.projectId)
+      : [],
+    projectIds.length
+      ? db
+          .select({ projectId: bookings.projectId, count: sql<string>`count(*)` })
+          .from(bookings)
+          .where(and(inArray(bookings.projectId, projectIds), eq(bookings.status, "confirmed")))
+          .groupBy(bookings.projectId)
+      : [],
+  ]);
+  const googleConnection = googleRows[0];
+  const googleSettingsByProject = new Map(
+    googleSettingRows.map((row) => [row.projectId, row]),
+  );
+  const webhookCountByProject = new Map(
+    webhookCountRows.map((row) => [row.projectId, Number(row.count)]),
+  );
+  const bookingCountByProject = new Map(
+    bookingCountRows.map((row) => [row.projectId, Number(row.count)]),
+  );
 
   return (
     <div>
@@ -108,6 +147,67 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         />
 
         <div className="space-y-6">
+          <Card>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Integrations
+            </h2>
+            <p className="mt-3 text-xs text-zinc-500">Google account</p>
+            <p className="mt-0.5 text-sm text-zinc-200">
+              {googleConnection
+                ? googleConnection.email || "Connected"
+                : "Not connected"}
+            </p>
+            <div className="mt-4 space-y-3">
+              {projectRows.map(({ project: p }) => {
+                const settings = googleSettingsByProject.get(p.id);
+                const bookingOn = Boolean(settings?.bookingEnabled);
+                const notifyOn = Boolean(settings?.notifyEnabled);
+                const sheetOn = Boolean(settings?.sheetId);
+                const bookingsCount = bookingCountByProject.get(p.id) ?? 0;
+                const webhooksCount = webhookCountByProject.get(p.id) ?? 0;
+                return (
+                  <div key={p.id} className="rounded-xl border border-white/10 p-3">
+                    <Link
+                      href={`/admin/projects/${p.id}`}
+                      className="text-sm font-medium text-white hover:text-violet-200"
+                    >
+                      {p.title}
+                    </Link>
+                    <dl className="mt-2 grid gap-1.5 text-xs sm:grid-cols-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-zinc-500">Calendar booking</dt>
+                        <dd className={bookingOn ? "text-emerald-300" : "text-zinc-400"}>
+                          {bookingOn
+                            ? `Enabled · ${bookingsCount} booking${bookingsCount === 1 ? "" : "s"}`
+                            : "Off"}
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-zinc-500">Lead notifications</dt>
+                        <dd className={notifyOn ? "text-emerald-300" : "text-zinc-400"}>
+                          {notifyOn
+                            ? sheetOn
+                              ? "Gmail + Sheets"
+                              : "Gmail"
+                            : "Off"}
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-zinc-500">Webhooks</dt>
+                        <dd className={webhooksCount > 0 ? "text-zinc-200" : "text-zinc-400"}>
+                          {webhooksCount} configured
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                );
+              })}
+              {projectRows.length === 0 && (
+                <p className="text-sm text-zinc-500">No assistants yet.</p>
+              )}
+            </div>
+          </Card>
+
           <Card>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Payments</h2>
             <ul className="mt-4 space-y-2 text-sm">
