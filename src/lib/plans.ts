@@ -3,11 +3,15 @@ import { db } from "./db";
 import {
   agents,
   conversations,
+  notifications,
   pricingPackages,
   projectWebhooks,
   projects,
   subscriptions,
+  user as users,
 } from "./schema";
+import { sendEmail } from "./email";
+import { appUrl } from "./app-url";
 
 export type SubscriptionRow = typeof subscriptions.$inferSelect;
 export type PackageRow = typeof pricingPackages.$inferSelect;
@@ -262,6 +266,84 @@ async function conversationExists(projectId: number, sessionId: string) {
   return Boolean(rows[0]);
 }
 
+const USAGE_WARNING_RATIO = 0.8;
+
+/**
+ * Warn the workspace owner once per month when their conversation quota is
+ * nearly used up or exhausted. Dedupe is based on notification type + month so
+ * a busy workspace never gets spammed on every incoming chat message.
+ */
+export async function maybeNotifyUsage(
+  ownerId: string,
+  used: number,
+  limit: number | null,
+) {
+  if (limit === null || limit <= 0) return;
+  const ratio = used / limit;
+  if (ratio < USAGE_WARNING_RATIO) return;
+
+  const reached = used >= limit;
+  const type = reached ? "usage_limit_reached" : "usage_warning";
+  const since = startOfUtcMonth();
+
+  const existing = await db
+    .select({ id: notifications.id })
+    .from(notifications)
+    .where(
+      and(
+        eq(notifications.userId, ownerId),
+        eq(notifications.audience, "customer"),
+        eq(notifications.type, type),
+        gte(notifications.createdAt, since),
+      ),
+    )
+    .limit(1);
+  if (existing[0]) return;
+
+  const percent = Math.min(100, Math.round(ratio * 100));
+  const title = reached
+    ? "Conversation limit reached"
+    : `${percent}% of your monthly conversations used`;
+  const body = reached
+    ? `You've used all ${limit.toLocaleString()} conversations included this month. New chats are paused until next month or until you upgrade. Existing conversations keep working.`
+    : `You've used ${used.toLocaleString()} of ${limit.toLocaleString()} conversations this month (${percent}%). Upgrade your plan to avoid your assistant pausing when the limit is reached.`;
+
+  await db.insert(notifications).values({
+    userId: ownerId,
+    audience: "customer",
+    type,
+    title,
+    body,
+    link: "/dashboard/plan",
+  });
+
+  try {
+    const owner = await db
+      .select({ email: users.email, name: users.name })
+      .from(users)
+      .where(eq(users.id, ownerId))
+      .limit(1);
+    const email = owner[0]?.email;
+    if (email) {
+      await sendEmail({
+        to: email,
+        subject: reached
+          ? "Your AI assistant has paused — conversation limit reached"
+          : `${percent}% of your monthly conversations used`,
+        body: [
+          `Hi ${owner[0]?.name?.split(" ")[0] || "there"},`,
+          "",
+          body,
+          "",
+          `Review usage and upgrade: ${appUrl("/dashboard/plan")}`,
+        ].join("\n"),
+      });
+    }
+  } catch (err) {
+    console.error("[plans] usage alert email failed", err);
+  }
+}
+
 export async function checkConversationAccess(
   projectId: number,
   sessionId?: string | null,
@@ -279,6 +361,11 @@ export async function checkConversationAccess(
   const ownerId = await getProjectOwnerId(projectId);
   if (!ownerId) return { ok: false, message: "This chat isn't available right now." };
   const used = await getMonthlyConversationCount(ownerId);
+  try {
+    await maybeNotifyUsage(ownerId, used, limit);
+  } catch (err) {
+    console.error("[plans] usage alert failed", err);
+  }
   if (used < limit) return { ok: true };
   if (sessionId && (await conversationExists(projectId, sessionId))) return { ok: true };
   return {

@@ -55,6 +55,7 @@ export function PublicAgentChat({
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [quotaReached, setQuotaReached] = useState(false);
 
   const [leadOpen, setLeadOpen] = useState(false);
   const [leadSent, setLeadSent] = useState(false);
@@ -104,8 +105,15 @@ export function PublicAgentChat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history, sessionId: getSessionId() }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error ?? "The assistant could not reply.");
+      const json = await res.json().catch(() => null);
+      if (res.status === 402) {
+        setMessages(history.slice(0, -1));
+        setInput("");
+        setQuotaReached(true);
+        setLeadOpen(true);
+        return;
+      }
+      if (!res.ok || !json?.ok) throw new Error(json?.error ?? "The assistant could not reply.");
       setMessages((prev) => [...prev, { role: "assistant", content: String(json.data.reply) }]);
     } catch (err) {
       const message =
@@ -122,6 +130,7 @@ export function PublicAgentChat({
     setMessages([]);
     setInput("");
     setChatError(null);
+    setQuotaReached(false);
     sessionIdRef.current = null;
   }
 
@@ -234,7 +243,7 @@ export function PublicAgentChat({
         )}
       </div>
 
-      {chatError && (
+      {chatError && !quotaReached && (
         <div
           className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
           role="alert"
@@ -243,7 +252,17 @@ export function PublicAgentChat({
         </div>
       )}
 
-      {messages.length === 0 && !sending && starters.length > 0 && (
+      {quotaReached && (
+        <div
+          className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200"
+          role="status"
+        >
+          This assistant can&apos;t take new chats right now. Leave your details below and the team
+          will follow up with you.
+        </div>
+      )}
+
+      {messages.length === 0 && !sending && !quotaReached && starters.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
           {starters.map((question) => (
             <button
@@ -408,48 +427,50 @@ export function PublicAgentChat({
         </form>
       )}
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void sendMessage(input);
-        }}
-        className="mt-4 flex items-end gap-2"
-      >
-        <label htmlFor={`public-agent-input-${projectId}`} className="sr-only">
-          Message
-        </label>
-        <input
-          id={`public-agent-input-${projectId}`}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your message…"
-          maxLength={2000}
-          autoComplete="off"
-          disabled={sending}
-          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none disabled:opacity-60"
-        />
-        <button
-          type="submit"
-          disabled={sending || !input.trim()}
-          className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-          style={brandGradient}
+      {!quotaReached && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void sendMessage(input);
+          }}
+          className="mt-4 flex items-end gap-2"
         >
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          <span className="hidden sm:inline">{sending ? "Sending…" : "Send"}</span>
-        </button>
-        {messages.length > 0 && (
-          <button
-            type="button"
-            onClick={resetChat}
+          <label htmlFor={`public-agent-input-${projectId}`} className="sr-only">
+            Message
+          </label>
+          <input
+            id={`public-agent-input-${projectId}`}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Type your message…"
+            maxLength={2000}
+            autoComplete="off"
             disabled={sending}
-            aria-label="Start a new chat"
-            title="Start a new chat"
-            className="rounded-xl border border-white/10 p-2.5 text-zinc-400 transition hover:border-violet-500/40 hover:text-white disabled:opacity-50"
+            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none disabled:opacity-60"
+          />
+          <button
+            type="submit"
+            disabled={sending || !input.trim()}
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            style={brandGradient}
           >
-            <RotateCcw className="h-4 w-4" />
+            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            <span className="hidden sm:inline">{sending ? "Sending…" : "Send"}</span>
           </button>
-        )}
-      </form>
+          {messages.length > 0 && (
+            <button
+              type="button"
+              onClick={resetChat}
+              disabled={sending}
+              aria-label="Start a new chat"
+              title="Start a new chat"
+              className="rounded-xl border border-white/10 p-2.5 text-zinc-400 transition hover:border-violet-500/40 hover:text-white disabled:opacity-50"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          )}
+        </form>
+      )}
       <p className="mt-2 text-xs text-zinc-500">
         Replies are generated by AI and may occasionally be inaccurate. Don&apos;t share payment
         details.

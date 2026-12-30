@@ -18,8 +18,9 @@ import { PageHeader, StatCard, EmptyState, SectionHeader } from "@/components/ui
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDateTime } from "@/lib/format";
 import { getWorkspaceAnalytics, listConversationsForUser } from "@/lib/conversations";
-import { getAssistantCount, getUserPlan } from "@/lib/plans";
+import { getAssistantCount, getMonthlyConversationCount, getUserPlan } from "@/lib/plans";
 import { AnalyticsBars } from "@/components/analytics-bars";
+import { UsageBanner } from "@/components/dashboard/usage-banner";
 
 export const metadata = { title: "Dashboard" };
 
@@ -52,6 +53,7 @@ export default async function DashboardOverview() {
     ]);
 
   const nextPayment = paymentRows.find((p) => p.status === "failed") ?? null;
+  const conversationsThisMonth = await getMonthlyConversationCount(userId);
   const activeSub =
     subRows.find((s) => s.status === "active" || s.status === "trialing") ?? null;
   const trialActive = activeSub?.status === "trialing";
@@ -74,6 +76,8 @@ export default async function DashboardOverview() {
           )
         }
       />
+
+      <UsageBanner used={conversationsThisMonth} limit={plan.limits.monthlyConversations} />
 
       {!plan.hasAccess ? (
         <div className="relative mb-6 overflow-hidden rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-600/20 via-violet-500/10 to-fuchsia-600/15 p-5 sm:p-6">
