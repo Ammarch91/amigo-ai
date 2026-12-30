@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import { invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
-import { InvoiceCreateForm } from "@/components/admin/invoice-create-form";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Invoices — Admin" };
@@ -21,32 +20,23 @@ export default async function AdminInvoicesPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, totalPages);
 
-  const [rows, customers] = await Promise.all([
-    db
-      .select({
-        invoice: invoices,
-        customerName: users.name,
-        customerEmail: users.email,
-      })
-      .from(invoices)
-      .leftJoin(users, eq(invoices.userId, users.id))
-      .orderBy(desc(invoices.createdAt))
-      .limit(PAGE_SIZE)
-      .offset((current - 1) * PAGE_SIZE),
-    db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
-  ]);
+  const rows = await db
+    .select({
+      invoice: invoices,
+      customerName: users.name,
+      customerEmail: users.email,
+    })
+    .from(invoices)
+    .leftJoin(users, eq(invoices.userId, users.id))
+    .orderBy(desc(invoices.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   return (
     <div>
       <PageHeader
         title="Invoices"
-        description="Generate and track invoices. Stripe subscription invoices update automatically. Marking an invoice paid here does not record a payment — verify the transfer before recording it manually."
-        action={
-          <InvoiceCreateForm
-            customers={customers.map((c) => ({ id: c.id, label: `${c.name} (${c.email})` }))}
-            orders={[]}
-          />
-        }
+        description="Stripe subscription invoices are generated and updated automatically. Review them here, download PDFs and send payment reminders for any pending invoices."
       />
 
       {rows.length === 0 ? (
