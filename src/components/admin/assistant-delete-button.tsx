@@ -1,0 +1,54 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Loader2, Trash2 } from "lucide-react";
+
+export function AssistantDeleteButton({
+  projectId,
+  title,
+}: {
+  projectId: number;
+  title: string;
+}) {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+
+  async function remove() {
+    const confirmed = window.confirm(
+      `Delete "${title}"? This permanently removes the assistant, its conversations, leads and bookings.`,
+    );
+    if (!confirmed) return;
+
+    setPending(true);
+    try {
+      const res = await fetch(`/api/admin/projects?id=${projectId}`, { method: "DELETE" });
+      const json = await res.json();
+      if (res.status === 401 || res.status === 403) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete assistant.");
+      toast.success("Assistant deleted");
+      router.push("/admin/projects");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete assistant.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={remove}
+      disabled={pending}
+      className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-sm font-medium text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+    >
+      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+      Delete assistant
+    </button>
+  );
+}

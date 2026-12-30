@@ -71,8 +71,8 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     await db.insert(notifications).values({
       audience: "admin",
       type: "agent_updated",
-      title: `Agent updated: ${project.title}`,
-      body: `${auth.session.user.email} updated the AI agent configuration.`,
+      title: `Assistant updated: ${project.title}`,
+      body: `${auth.session.user.email} updated the assistant configuration.`,
       link: `/admin/projects/${projectId}`,
     });
     return ok(serializeAgent(saved));

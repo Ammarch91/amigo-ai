@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
+  agents,
   customerProfiles,
   payments,
   projects,
@@ -12,6 +13,7 @@ import {
 import { PageHeader, StatusBadge, Card, StatCard } from "@/components/ui-blocks";
 import { CustomerNotesForm } from "@/components/admin/customer-notes-form";
 import { SubscriptionActions } from "@/components/admin/subscription-actions";
+import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
 import { formatMoney, formatDate } from "@/lib/format";
 
 export const metadata = { title: "Customer — Admin" };
@@ -25,7 +27,12 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
   const [profileRows, paymentRows, projectRows, subRows] = await Promise.all([
     db.select().from(customerProfiles).where(eq(customerProfiles.userId, id)).limit(1),
     db.select().from(payments).where(eq(payments.userId, id)).orderBy(desc(payments.createdAt)),
-    db.select().from(projects).where(eq(projects.customerId, id)).orderBy(desc(projects.createdAt)),
+    db
+      .select({ project: projects, agentStatus: agents.status })
+      .from(projects)
+      .leftJoin(agents, eq(agents.projectId, projects.id))
+      .where(eq(projects.customerId, id))
+      .orderBy(desc(projects.createdAt)),
     db.select().from(subscriptions).where(eq(subscriptions.userId, id)).orderBy(desc(subscriptions.createdAt)),
   ]);
   const profile = profileRows[0];
@@ -45,7 +52,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Projects" value={String(projectRows.length)} />
+        <StatCard label="Assistants" value={String(projectRows.length)} />
         <StatCard label="Subscriptions" value={String(subRows.length)} />
         <StatCard label="Verified revenue" value={formatMoney(collected)} />
       </div>
@@ -117,17 +124,17 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           </Card>
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Projects</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Assistants</h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {projectRows.map((p) => (
+              {projectRows.map(({ project: p, agentStatus }) => (
                 <li key={p.id}>
                   <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3 transition hover:border-violet-500/40">
                     <span className="text-white">{p.title}</span>
-                    <StatusBadge status={p.status} />
+                    <AssistantStatusBadge status={agentStatus} />
                   </Link>
                 </li>
               ))}
-              {projectRows.length === 0 && <li className="text-zinc-500">No projects.</li>}
+              {projectRows.length === 0 && <li className="text-zinc-500">No assistants yet.</li>}
             </ul>
           </Card>
         </div>

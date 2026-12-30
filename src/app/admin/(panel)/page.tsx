@@ -2,6 +2,7 @@ import Link from "next/link";
 import { count, desc, eq, gte, sql, sum, isNull, and } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
+  agents,
   payments,
   projects,
   subscriptions,
@@ -11,6 +12,7 @@ import {
   pricingPackages,
 } from "@/lib/schema";
 import { PageHeader, StatCard, StatusBadge, Card } from "@/components/ui-blocks";
+import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
 import { formatMoney, formatDate, formatDateTime } from "@/lib/format";
 import { revenueByPeriod, revenueByService, revenueByPaymentType } from "@/lib/revenue";
 import { RevenueBarChart, CategoryPieChart, pieColors } from "@/components/admin/charts";
@@ -28,8 +30,8 @@ export default async function AdminOverviewPage() {
     yearRevenueRow,
     customerCountRow,
     newCustomerRow,
-    activeProjectsRow,
-    completedProjectsRow,
+    assistantTotalRow,
+    publishedAssistantsRow,
     activeSubsRow,
     pendingPaymentsRow,
     failedPaymentsRow,
@@ -50,8 +52,8 @@ export default async function AdminOverviewPage() {
     db.select({ v: sum(payments.amountCents) }).from(payments).where(and(eq(payments.status, "paid"), gte(payments.paidAt, startOfYear))),
     db.select({ v: count() }).from(users).where(eq(users.role, "customer")),
     db.select({ v: count() }).from(users).where(and(eq(users.role, "customer"), gte(users.createdAt, startOfMonth))),
-    db.select({ v: count() }).from(projects).where(sql`${projects.status} not in ('completed','cancelled')`),
-    db.select({ v: count() }).from(projects).where(eq(projects.status, "completed")),
+    db.select({ v: count() }).from(projects),
+    db.select({ v: count() }).from(agents).where(eq(agents.status, "ready")),
     db.select({ v: count() }).from(subscriptions).where(eq(subscriptions.status, "active")),
     db.select({ v: sum(payments.amountCents), c: count() }).from(payments).where(sql`${payments.status} in ('pending','awaiting_verification','processing')`),
     db.select({ v: count() }).from(payments).where(eq(payments.status, "failed")),
@@ -70,7 +72,13 @@ export default async function AdminOverviewPage() {
       .limit(6),
     db.select({ payment: payments, customerName: users.name }).from(payments).leftJoin(users, eq(payments.userId, users.id)).orderBy(desc(payments.createdAt)).limit(6),
     db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)).limit(5),
-    db.select().from(projects).orderBy(desc(projects.createdAt)).limit(5),
+    db
+      .select({ project: projects, agentStatus: agents.status, customerName: users.name })
+      .from(projects)
+      .leftJoin(agents, eq(agents.projectId, projects.id))
+      .leftJoin(users, eq(projects.customerId, users.id))
+      .orderBy(desc(projects.createdAt))
+      .limit(5),
     db.select().from(notifications).where(and(eq(notifications.audience, "admin"), isNull(notifications.readAt))).orderBy(desc(notifications.createdAt)).limit(6),
     revenueByPeriod(new Date(now.getUTCFullYear(), now.getUTCMonth() - 11, 1), new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59), "month"),
     revenueByPeriod(new Date(now.getUTCFullYear() - 4, 0, 1), new Date(now.getUTCFullYear(), 11, 31, 23, 59, 59), "year"),
@@ -110,7 +118,7 @@ export default async function AdminOverviewPage() {
         <StatCard label="Refunded" value={formatMoney(refunded)} />
         <StatCard label="Total customers" value={String(customerCountRow[0]?.v ?? 0)} hint={`${newCustomerRow[0]?.v ?? 0} new this month`} />
         <StatCard label="Pending payments" value={String(pendingPaymentsRow[0]?.c ?? 0)} hint={`${formatMoney(pendingAmount)} awaiting`} />
-        <StatCard label="Active projects" value={String(activeProjectsRow[0]?.v ?? 0)} hint={`${completedProjectsRow[0]?.v ?? 0} completed`} />
+        <StatCard label="AI assistants" value={String(assistantTotalRow[0]?.v ?? 0)} hint={`${publishedAssistantsRow[0]?.v ?? 0} published`} />
         <StatCard label="Active subscriptions" value={String(activeSubsRow[0]?.v ?? 0)} hint={`${formatMoney(Number(monthlyProjected[0]?.v ?? 0))} projected per period`} />
         <StatCard label="Failed payments" value={String(failedPaymentsRow[0]?.v ?? 0)} />
         <StatCard label="Outstanding invoices" value={formatMoney(outstanding)} hint="Not counted as revenue" />
@@ -259,22 +267,24 @@ export default async function AdminOverviewPage() {
 
         <Card>
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recent projects</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recent assistants</h2>
             <Link href="/admin/projects" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
           </div>
           <ul className="mt-4 space-y-3">
-            {latestProjects.map((p) => (
-              <li key={p.id}>
-                <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 transition hover:border-violet-500/40">
+            {latestProjects.map(({ project, agentStatus, customerName }) => (
+              <li key={project.id}>
+                <Link href={`/admin/projects/${project.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 transition hover:border-violet-500/40">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-white">{p.title}</p>
-                    <p className="mt-0.5 text-xs text-zinc-500">{p.progress}% · {formatDate(p.createdAt)}</p>
+                    <p className="truncate text-sm font-medium text-white">{project.title}</p>
+                    <p className="mt-0.5 truncate text-xs text-zinc-500">
+                      {customerName ?? "Account removed"} · {formatDate(project.createdAt)}
+                    </p>
                   </div>
-                  <StatusBadge status={p.status} />
+                  <AssistantStatusBadge status={agentStatus} />
                 </Link>
               </li>
             ))}
-            {latestProjects.length === 0 && <p className="text-sm text-zinc-500">No projects yet.</p>}
+            {latestProjects.length === 0 && <p className="text-sm text-zinc-500">No assistants yet.</p>}
           </ul>
         </Card>
       </div>

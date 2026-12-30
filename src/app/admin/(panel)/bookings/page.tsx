@@ -21,7 +21,7 @@ export default async function AdminBookingsPage() {
     <div>
       <PageHeader
         title="Bookings"
-        description="Calls booked by visitors through published agents, synced with Google Calendar."
+        description="Calls booked by visitors through published assistants, synced with Google Calendar."
       />
 
       {rows.length === 0 ? (
@@ -56,7 +56,7 @@ export default async function AdminBookingsPage() {
                           </span>
                         </p>
                         <p className="mt-1 text-xs text-zinc-500">
-                          {projectTitle ?? "Project"}
+                          {projectTitle ?? "Assistant"}
                           {customerEmail ? ` · ${customerEmail}` : ""}
                         </p>
                         {booking.notes ? (

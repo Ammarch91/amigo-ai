@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { projects, services, user as users, orders } from "@/lib/schema";
-import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
+import { agents, conversations, leads, projects, user as users } from "@/lib/schema";
+import { PageHeader, StatCard, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
-import { ProjectForm } from "@/components/admin/project-form";
+import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
-export const metadata = { title: "Projects — Admin" };
+export const metadata = { title: "Assistants — Admin" };
 
 export default async function AdminProjectsPage({
   searchParams,
@@ -16,78 +16,133 @@ export default async function AdminProjectsPage({
 }) {
   const params = await searchParams;
   const page = parsePage(params.page);
-  const [countRow] = await db.select({ count: sql<string>`count(*)` }).from(projects);
-  const total = Number(countRow?.count ?? 0);
+
+  const [countRow, publishedRow, conversationRow, leadRow] = await Promise.all([
+    db.select({ count: sql<string>`count(*)` }).from(projects),
+    db.select({ count: sql<string>`count(*)` }).from(agents).where(eq(agents.status, "ready")),
+    db.select({ count: sql<string>`count(*)` }).from(conversations),
+    db.select({ count: sql<string>`count(*)` }).from(leads),
+  ]);
+
+  const total = Number(countRow[0]?.count ?? 0);
+  const published = Number(publishedRow[0]?.count ?? 0);
+  const inSetup = Math.max(0, total - published);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, totalPages);
 
-  const [rows, customers, serviceRows, orderRows] = await Promise.all([
-    db
-      .select({ project: projects, customerName: users.name, customerEmail: users.email, serviceTitle: services.title })
-      .from(projects)
-      .leftJoin(users, eq(projects.customerId, users.id))
-      .leftJoin(services, eq(projects.serviceId, services.id))
-      .orderBy(desc(projects.createdAt))
-      .limit(PAGE_SIZE)
-      .offset((current - 1) * PAGE_SIZE),
-    db.select().from(users).where(eq(users.role, "customer")).orderBy(desc(users.createdAt)),
-    db.select().from(services).orderBy(services.sortOrder),
-    db
-      .select({ id: orders.id, orderNumber: orders.orderNumber, customerId: orders.userId })
-      .from(orders)
-      .orderBy(desc(orders.createdAt)),
-  ]);
+  const rows = await db
+    .select({
+      project: projects,
+      customerName: users.name,
+      customerEmail: users.email,
+      agentName: agents.name,
+      agentStatus: agents.status,
+      businessName: agents.businessName,
+      industry: agents.industry,
+      conversationCount: sql<string>`(select count(*) from ${conversations} where ${conversations.projectId} = ${projects.id})`,
+      leadCount: sql<string>`(select count(*) from ${leads} where ${leads.projectId} = ${projects.id})`,
+    })
+    .from(projects)
+    .leftJoin(users, eq(projects.customerId, users.id))
+    .leftJoin(agents, eq(agents.projectId, projects.id))
+    .orderBy(desc(projects.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   return (
     <div>
       <PageHeader
-        title="Projects"
-        description="Delivery projects linked to orders and customers."
-        action={
-          <ProjectForm
-            customers={customers.map((c) => ({ id: c.id, label: `${c.name} (${c.email})` }))}
-            services={serviceRows.map((s) => ({ id: s.id, label: s.title }))}
-            orders={orderRows.map((o) => ({ id: o.id, label: o.orderNumber, customerId: o.customerId }))}
-          />
-        }
+        title="AI assistants"
+        description="Assistants customers have created and configured themselves, with publishing status and activity."
       />
 
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Assistants" value={String(total)} hint="Created by customers" />
+        <StatCard label="Published" value={String(published)} hint="Live on a public chat page" />
+        <StatCard label="In setup" value={String(inSetup)} hint="Draft, testing or not configured" />
+        <StatCard
+          label="Conversations"
+          value={String(Number(conversationRow[0]?.count ?? 0))}
+          hint={`${Number(leadRow[0]?.count ?? 0)} leads captured`}
+        />
+      </div>
+
       {rows.length === 0 ? (
-        <EmptyState title="No projects yet" description="Create a project from a paid order or directly here." />
+        <EmptyState
+          title="No assistants yet"
+          description="Assistants appear here as soon as a customer creates one from their dashboard."
+        />
       ) : (
         <div className="brand-card">
           <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
-              <tr>
-                <th className="px-4 py-3.5 font-medium">Project</th>
-                <th className="px-4 py-3.5 font-medium">Customer</th>
-                <th className="px-4 py-3.5 font-medium">Service</th>
-                <th className="px-4 py-3.5 font-medium">Progress</th>
-                <th className="px-4 py-3.5 font-medium">Deadline</th>
-                <th className="px-4 py-3.5 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {rows.map(({ project, customerName, customerEmail, serviceTitle }) => (
-                <tr key={project.id} className="transition hover:bg-white/[0.02]">
-                  <td className="px-4 py-4">
-                    <Link href={`/admin/projects/${project.id}`} className="font-medium text-violet-300 hover:text-violet-200">
-                      {project.title}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-4">
-                    <p className="text-zinc-200">{customerName ?? "—"}</p>
-                    <p className="text-xs text-zinc-500">{customerEmail}</p>
-                  </td>
-                  <td className="px-4 py-4 text-zinc-300">{serviceTitle ?? "—"}</td>
-                  <td className="px-4 py-4 text-zinc-300">{project.progress}%</td>
-                  <td className="px-4 py-4 text-zinc-400">{formatDate(project.deadline)}</td>
-                  <td className="px-4 py-4"><StatusBadge status={project.status} /></td>
+            <table className="w-full min-w-[900px] text-left text-sm">
+              <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+                <tr>
+                  <th className="px-4 py-3.5 font-medium">Assistant</th>
+                  <th className="px-4 py-3.5 font-medium">Customer</th>
+                  <th className="px-4 py-3.5 font-medium">Business</th>
+                  <th className="px-4 py-3.5 font-medium">Status</th>
+                  <th className="px-4 py-3.5 font-medium">Activity</th>
+                  <th className="px-4 py-3.5 font-medium">Created</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {rows.map(
+                  ({
+                    project,
+                    customerName,
+                    customerEmail,
+                    agentName,
+                    agentStatus,
+                    businessName,
+                    industry,
+                    conversationCount,
+                    leadCount,
+                  }) => (
+                    <tr key={project.id} className="transition hover:bg-white/[0.02]">
+                      <td className="px-4 py-4">
+                        <Link
+                          href={`/admin/projects/${project.id}`}
+                          className="font-medium text-violet-300 hover:text-violet-200"
+                        >
+                          {project.title}
+                        </Link>
+                        <p className="text-xs text-zinc-500">
+                          {agentName ? `Agent: ${agentName}` : "Agent not configured"}
+                        </p>
+                      </td>
+                      <td className="px-4 py-4">
+                        {customerName || customerEmail ? (
+                          <>
+                            <p className="text-zinc-200">{customerName ?? "Customer"}</p>
+                            <p className="text-xs text-zinc-500">{customerEmail}</p>
+                          </>
+                        ) : (
+                          <span className="text-xs text-zinc-500">Account removed</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4">
+                        <p className="text-zinc-300">{businessName || "—"}</p>
+                        {industry && <p className="text-xs text-zinc-500">{industry}</p>}
+                      </td>
+                      <td className="px-4 py-4">
+                        <AssistantStatusBadge status={agentStatus} />
+                      </td>
+                      <td className="px-4 py-4 text-zinc-400">
+                        <p>
+                          {Number(conversationCount)} conversation
+                          {Number(conversationCount) === 1 ? "" : "s"}
+                        </p>
+                        <p className="text-xs text-zinc-500">
+                          {Number(leadCount)} lead{Number(leadCount) === 1 ? "" : "s"} captured
+                        </p>
+                      </td>
+                      <td className="px-4 py-4 text-zinc-400">{formatDate(project.createdAt)}</td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
           </div>
           <Pager page={current} total={total} basePath="/admin/projects" />
         </div>

@@ -1,15 +1,25 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, desc, eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { projects, projectMilestones, services, user as users, orders } from "@/lib/schema";
-import { PageHeader, StatusBadge } from "@/components/ui-blocks";
-import { ProjectEditor } from "@/components/admin/project-editor";
-import { AgentWorkspace } from "@/components/agent-workspace";
-import { getAgentByProject, serializeAgent } from "@/lib/agents";
+import { bookings, conversations, leads, projects, user as users } from "@/lib/schema";
+import { PageHeader, StatCard } from "@/components/ui-blocks";
+import { AssistantStatusBadge } from "@/components/admin/assistant-status-badge";
+import { AssistantDeleteButton } from "@/components/admin/assistant-delete-button";
+import { getAgentByProject } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
 
-export const metadata = { title: "Project — Admin" };
+export const metadata = { title: "Assistant — Admin" };
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-zinc-500">{label}</dt>
+      <dd className="mt-0.5 break-words text-zinc-200">{children}</dd>
+    </div>
+  );
+}
 
 export default async function AdminProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,14 +31,9 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
       project: projects,
       customerName: users.name,
       customerEmail: users.email,
-      serviceTitle: services.title,
-      orderNumber: orders.orderNumber,
-      orderBusinessName: orders.businessName,
     })
     .from(projects)
     .leftJoin(users, eq(projects.customerId, users.id))
-    .leftJoin(services, eq(projects.serviceId, services.id))
-    .leftJoin(orders, eq(projects.orderId, orders.id))
     .where(eq(projects.id, projectId))
     .limit(1);
 
@@ -36,100 +41,172 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
   if (!row) notFound();
   const { project } = row;
 
-  const [milestones, agentRow] = await Promise.all([
-    db
-      .select()
-      .from(projectMilestones)
-      .where(eq(projectMilestones.projectId, project.id))
-      .orderBy(asc(projectMilestones.sortOrder)),
+  const [agent, statsRows] = await Promise.all([
     getAgentByProject(project.id),
+    db
+      .select({
+        conversations: sql<string>`(select count(*) from ${conversations} where ${conversations.projectId} = ${projects.id})`,
+        leads: sql<string>`(select count(*) from ${leads} where ${leads.projectId} = ${projects.id})`,
+        bookings: sql<string>`(select count(*) from ${bookings} where ${bookings.projectId} = ${projects.id} and ${bookings.status} = 'confirmed')`,
+      })
+      .from(projects)
+      .where(eq(projects.id, project.id))
+      .limit(1),
   ]);
-  const agent = agentRow ? serializeAgent(agentRow) : null;
 
-  const orderOptions = await db
-    .select({ id: orders.id, orderNumber: orders.orderNumber })
-    .from(orders)
-    .where(eq(orders.userId, project.customerId))
-    .orderBy(desc(orders.createdAt));
+  const stats = statsRows[0];
+  const lastUpdated = agent?.updatedAt ?? project.updatedAt;
+  const isPublished = agent?.status === "ready";
 
   return (
     <div>
-      <Link href="/admin/projects" className="text-sm text-violet-300 hover:text-violet-200">← Back to projects</Link>
+      <Link href="/admin/projects" className="text-sm text-violet-300 hover:text-violet-200">
+        ← Back to assistants
+      </Link>
       <div className="mt-4">
         <PageHeader
           title={project.title}
-          description={`${row.customerName ?? "Customer"} · ${row.serviceTitle ?? "Custom"}${row.orderNumber ? ` · Order ${row.orderNumber}` : ""}`}
-          action={<StatusBadge status={project.status} />}
+          description={`${row.customerName ?? row.customerEmail ?? "Account removed"} · Created ${formatDate(project.createdAt)}`}
+          action={<AssistantStatusBadge status={agent?.status} />}
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <ProjectEditor
-          project={{
-            id: project.id,
-            title: project.title,
-            description: project.description,
-            status: project.status,
-            progress: project.progress,
-            deadline: project.deadline,
-            internalNotes: project.internalNotes,
-            orderId: project.orderId,
-          }}
-          orders={orderOptions.map((o) => ({ id: o.id, label: o.orderNumber }))}
-          milestones={milestones.map((m) => ({
-            id: m.id,
-            title: m.title,
-            description: m.description,
-            status: m.status,
-            dueDate: m.dueDate,
-          }))}
-        />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Conversations" value={String(Number(stats?.conversations ?? 0))} />
+        <StatCard label="Leads captured" value={String(Number(stats?.leads ?? 0))} />
+        <StatCard label="Confirmed bookings" value={String(Number(stats?.bookings ?? 0))} />
+        <StatCard label="Last updated" value={formatDate(lastUpdated)} hint="Assistant configuration" />
+      </div>
 
-        <aside className="brand-card h-fit p-6 text-sm">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Summary</h2>
-          <dl className="mt-4 space-y-3">
-            <div>
-              <dt className="text-zinc-500">Customer</dt>
-              <dd className="text-zinc-200">{row.customerName}</dd>
-              <dd className="text-xs text-zinc-500">{row.customerEmail}</dd>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+        <section className="brand-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+              Assistant configuration
+            </h2>
+            <AssistantStatusBadge status={agent?.status} />
+          </div>
+
+          {project.description && (
+            <p className="mt-4 text-sm leading-relaxed text-zinc-400">{project.description}</p>
+          )}
+
+          {!agent ? (
+            <div className="mt-5 rounded-xl border border-dashed border-white/15 p-5">
+              <p className="text-sm font-medium text-white">Not configured yet</p>
+              <p className="mt-1 text-sm text-zinc-400">
+                This customer has created an assistant but hasn&apos;t saved its configuration. It
+                can&apos;t be published or receive conversations until they do.
+              </p>
             </div>
-            <div>
-              <dt className="text-zinc-500">Created</dt>
-              <dd className="text-zinc-200">{formatDate(project.createdAt)}</dd>
+          ) : (
+            <>
+              <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+                <Detail label="Assistant name">{agent.name || "—"}</Detail>
+                <Detail label="Business name">{agent.businessName || "—"}</Detail>
+                <Detail label="Industry">{agent.industry || "—"}</Detail>
+                <Detail label="Tone">{agent.tone || "—"}</Detail>
+                <Detail label="Language">{agent.language || "—"}</Detail>
+                <Detail label="Greeting">{agent.greeting || "—"}</Detail>
+                <div className="sm:col-span-2">
+                  <Detail label="Goal">{agent.goal || "—"}</Detail>
+                </div>
+              </dl>
+
+              <div className="mt-6 border-t border-white/10 pt-5">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+                  Knowledge & content
+                </h3>
+                <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                  <Detail label="Knowledge base">
+                    {agent.knowledgeBase
+                      ? `${agent.knowledgeBase.length.toLocaleString()} characters`
+                      : "Not added"}
+                  </Detail>
+                  <Detail label="Website">
+                    {agent.websiteUrl ? (
+                      <a
+                        href={agent.websiteUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-violet-300 hover:text-violet-200"
+                      >
+                        {agent.websiteUrl}
+                      </a>
+                    ) : (
+                      "Not added"
+                    )}
+                  </Detail>
+                  <Detail label="Website content scanned">
+                    {agent.websiteContent
+                      ? `${agent.websiteContent.length.toLocaleString()} characters`
+                      : "Not scanned"}
+                  </Detail>
+                  <Detail label="Products">{String(agent.products.length)}</Detail>
+                  <Detail label="FAQs">{String(agent.faqs.length)}</Detail>
+                  <Detail label="Conversation starters">
+                    {String(agent.conversationQuestions.length)}
+                  </Detail>
+                </dl>
+              </div>
+            </>
+          )}
+        </section>
+
+        <aside className="space-y-6">
+          <section className="brand-card h-fit p-6 text-sm">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Customer</h2>
+            <dl className="mt-4 space-y-3">
+              <Detail label="Name">{row.customerName ?? "Account removed"}</Detail>
+              {row.customerEmail && <Detail label="Email">{row.customerEmail}</Detail>}
+              <Detail label="Created">{formatDate(project.createdAt)}</Detail>
+              <Detail label="Last saved">{formatDate(lastUpdated)}</Detail>
+              {row.customerName || row.customerEmail ? (
+                <div>
+                  <dt className="text-zinc-500">Customer record</dt>
+                  <dd>
+                    <Link
+                      href={`/admin/customers/${project.customerId}`}
+                      className="text-violet-300 hover:text-violet-200"
+                    >
+                      View customer
+                    </Link>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </section>
+
+          <section className="brand-card p-6 text-sm">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Public page</h2>
+            {isPublished ? (
+              <a
+                href={`/a/${project.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200"
+              >
+                Open public chat page ↗
+              </a>
+            ) : (
+              <p className="mt-3 text-zinc-500">
+                Not published. The public chat page is only available once the customer marks the
+                assistant as ready.
+              </p>
+            )}
+          </section>
+
+          <section className="brand-card p-6 text-sm">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Actions</h2>
+            <p className="mt-3 text-xs text-zinc-500">
+              Assistants are created and configured by customers. Use this view for support,
+              monitoring and moderation.
+            </p>
+            <div className="mt-4">
+              <AssistantDeleteButton projectId={project.id} title={project.title} />
             </div>
-            <div>
-              <dt className="text-zinc-500">Deadline</dt>
-              <dd className="text-zinc-200">{formatDate(project.deadline)}</dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Order</dt>
-              <dd className="text-zinc-200">
-                {row.orderNumber ? (
-                  <span className="text-zinc-300">{row.orderNumber}</span>
-                ) : (
-                  <span className="text-zinc-500">Not linked to an order</span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-zinc-500">Customer record</dt>
-              <dd>
-                <Link href={`/admin/customers/${project.customerId}`} className="text-violet-300">
-                  View customer
-                </Link>
-              </dd>
-            </div>
-          </dl>
+          </section>
         </aside>
-      </div>
-
-      <div className="mt-6">
-        <AgentWorkspace
-          apiBase={`/api/admin/projects/${project.id}/agent`}
-          projectId={project.id}
-          initialAgent={agent}
-          defaultBusinessName={row.orderBusinessName ?? ""}
-        />
       </div>
     </div>
   );

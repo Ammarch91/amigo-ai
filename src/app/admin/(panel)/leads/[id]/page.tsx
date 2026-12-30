@@ -131,7 +131,7 @@ export default async function AdminLeadDetailPage({
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Summary</h2>
             <dl className="mt-4 space-y-3">
               <div>
-                <dt className="text-zinc-500">Project</dt>
+                <dt className="text-zinc-500">Assistant</dt>
                 <dd className="text-zinc-200">
                   {row.projectId ? (
                     <Link href={`/admin/projects/${row.projectId}`} className="text-violet-300">

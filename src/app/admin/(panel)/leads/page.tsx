@@ -64,7 +64,7 @@ export default async function AdminLeadsPage({
     <div>
       <PageHeader
         title="Leads"
-        description="People who shared their details through your published agents."
+        description="People who shared their details through published assistants."
         action={
           <a
             href={exportHref}
@@ -134,7 +134,7 @@ export default async function AdminLeadsPage({
               <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
                 <tr>
                   <th className="px-5 py-3.5 font-medium">Lead</th>
-                  <th className="px-5 py-3.5 font-medium">Project</th>
+                  <th className="px-5 py-3.5 font-medium">Assistant</th>
                   <th className="px-5 py-3.5 font-medium">Message</th>
                   <th className="px-5 py-3.5 font-medium">Received</th>
                   <th className="px-5 py-3.5 font-medium">Status</th>
