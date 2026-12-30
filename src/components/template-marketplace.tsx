@@ -31,7 +31,7 @@ type ProjectOption = {
   agentStatus: string;
 };
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
+export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Support: LifeBuoy,
   Sales: TrendingUp,
   Booking: CalendarClock,

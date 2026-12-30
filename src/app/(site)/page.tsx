@@ -17,8 +17,10 @@ import {
   Workflow,
 } from "lucide-react";
 import { listPublishedPlans } from "@/lib/catalog";
+import { AGENT_TEMPLATES } from "@/lib/agent-templates";
 import { findVerifiedWorkspaceByDomain, getFirstReadyProject } from "@/lib/workspace";
 import { PricingPlans } from "@/components/site/pricing-plans";
+import { HeroAgentSearch } from "@/components/site/hero-agent-search";
 
 const features = [
   {
@@ -130,6 +132,13 @@ export default async function HomePage() {
   }
 
   const plans = await listPublishedPlans();
+  const heroTemplates = AGENT_TEMPLATES.map((template) => ({
+    id: template.id,
+    name: template.name,
+    category: template.category,
+    description: template.description,
+    tags: template.tags,
+  }));
 
   return (
     <div>
@@ -148,21 +157,11 @@ export default async function HomePage() {
               support assistant — train it on your content, connect your tools and
               publish it to your site. All in one self-serve dashboard.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Link
-                href="/auth/sign-up"
-                className="brand-glow inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-3 font-medium text-white transition hover:opacity-90"
-              >
-                Start free trial <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/pricing"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-medium text-white transition hover:bg-white/5"
-              >
-                View pricing
-              </Link>
-            </div>
-            <p className="mt-4 text-xs text-zinc-500">No credit card required · Cancel anytime</p>
+            <p className="mx-auto mt-3 text-sm text-zinc-500">
+              Search the assistant you want to build — we have {heroTemplates.length} ready-made
+              blueprints you can tailor in minutes.
+            </p>
+            <HeroAgentSearch templates={heroTemplates} />
           </div>
         </div>
       </section>

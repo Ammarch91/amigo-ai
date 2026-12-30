@@ -10,6 +10,7 @@ import { getUserPlan, planPriceForInterval, resolveLimitsFromPackage } from "@/l
 import { formatMoney } from "@/lib/format";
 import { normalizeInterval } from "@/lib/billing";
 import { stripeConfigured, STRIPE_TRIAL_DAYS } from "@/lib/stripe";
+import { getAgentTemplate } from "@/lib/agent-templates";
 import { PaymentMethodForm } from "@/components/subscribe/payment-method-form";
 
 export const metadata: Metadata = { title: "Start your subscription" };
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Start your subscription" };
 export default async function SubscribePaymentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string; billing?: string; canceled?: string }>;
+  searchParams: Promise<{ plan?: string; billing?: string; canceled?: string; template?: string }>;
 }) {
   const session = await getSession();
   if (!session?.user) redirect("/auth/sign-in");
@@ -25,6 +26,9 @@ export default async function SubscribePaymentPage({
   const params = await searchParams;
   const slug = params.plan?.trim();
   if (!slug) redirect("/pricing");
+
+  const templateId = params.template?.trim() || null;
+  const template = templateId ? getAgentTemplate(templateId) : null;
 
   const allPlans = await db
     .select()
@@ -45,8 +49,11 @@ export default async function SubscribePaymentPage({
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "";
   const paymentsReady = stripeConfigured() && Boolean(publishableKey);
 
-  const switchHref = (targetSlug: string, billing: string) =>
-    `/subscribe/payment?plan=${encodeURIComponent(targetSlug)}&billing=${billing}`;
+  const switchHref = (targetSlug: string, billing: string) => {
+    const query = new URLSearchParams({ plan: targetSlug, billing });
+    if (templateId) query.set("template", templateId);
+    return `/subscribe/payment?${query.toString()}`;
+  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#05040a] px-4 py-10 sm:py-14">
@@ -125,6 +132,16 @@ export default async function SubscribePaymentPage({
               </div>
             </div>
 
+            {template ? (
+              <p className="mt-4 rounded-xl border border-violet-500/30 bg-violet-500/[0.06] px-3.5 py-2.5 text-sm text-violet-100">
+                <span className="text-zinc-400">Your assistant:</span>{" "}
+                <span className="font-medium text-white">{template.name}</span>{" "}
+                <span className="text-xs text-zinc-400">
+                  — we&apos;ll set it up for you the moment your trial starts.
+                </span>
+              </p>
+            ) : null}
+
             {features.length > 0 ? (
               <ul className="mt-4 grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
                 {features.map((feature) => (
@@ -192,6 +209,7 @@ export default async function SubscribePaymentPage({
                 billingInterval={interval}
                 planName={plan.name}
                 publishableKey={publishableKey}
+                templateId={templateId}
               />
             ) : (
               <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">

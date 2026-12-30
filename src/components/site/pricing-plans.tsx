@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { formatMoney } from "@/lib/format";
@@ -12,7 +12,15 @@ import {
 } from "@/lib/pricing";
 import { BillingToggle } from "./billing-toggle";
 
-export function PricingPlans({ plans }: { plans: PublicPricingPlan[] }) {
+export function PricingPlans({
+  plans,
+  template = null,
+  signedIn = false,
+}: {
+  plans: PublicPricingPlan[];
+  template?: string | null;
+  signedIn?: boolean;
+}) {
   const [billing, setBilling] = useState<BillingCycle>("monthly");
   const maxSavings = Math.max(0, ...plans.map(planSavingsPercent));
 
@@ -103,7 +111,15 @@ export function PricingPlans({ plans }: { plans: PublicPricingPlan[] }) {
               )}
 
               <Link
-                href={`/auth/sign-up?plan=${encodeURIComponent(plan.slug)}&billing=${billing}`}
+                href={
+                  signedIn
+                    ? `/subscribe/payment?plan=${encodeURIComponent(plan.slug)}&billing=${billingParam}${
+                        template ? `&template=${encodeURIComponent(template)}` : ""
+                      }`
+                    : `/auth/sign-up?plan=${encodeURIComponent(plan.slug)}&billing=${billingParam}${
+                        template ? `&template=${encodeURIComponent(template)}` : ""
+                      }`
+                }
                 className={`mt-7 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition ${
                   plan.isFeatured
                     ? "brand-glow bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"

@@ -16,10 +16,12 @@ export function AuthForm({
   mode,
   planSlug = null,
   billingInterval = null,
+  templateId = null,
 }: {
   mode: "sign-in" | "sign-up";
   planSlug?: string | null;
   billingInterval?: "month" | "year" | null;
+  templateId?: string | null;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -88,7 +90,10 @@ export function AuthForm({
       if (isSignUp && planSlug) {
         const query = new URLSearchParams({ plan: planSlug });
         if (billingInterval) query.set("billing", billingInterval);
+        if (templateId) query.set("template", templateId);
         router.push(`/subscribe/payment?${query.toString()}`);
+      } else if (templateId) {
+        router.push(`/start?template=${encodeURIComponent(templateId)}`);
       } else {
         router.push("/dashboard");
       }

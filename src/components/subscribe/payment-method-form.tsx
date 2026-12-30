@@ -19,10 +19,12 @@ function Inner({
   packageId,
   billingInterval,
   planName,
+  templateId,
 }: {
   packageId: number;
   billingInterval: "month" | "year";
   planName: string;
+  templateId?: string | null;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -62,7 +64,9 @@ function Inner({
         setError(json.error ?? "We couldn't start your subscription. Please try again.");
         return;
       }
-      router.push("/dashboard");
+      router.push(
+        templateId ? `/start?template=${encodeURIComponent(templateId)}` : "/dashboard",
+      );
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -114,16 +118,23 @@ export function PaymentMethodForm({
   billingInterval,
   planName,
   publishableKey,
+  templateId = null,
 }: {
   packageId: number;
   billingInterval: "month" | "year";
   planName: string;
   publishableKey: string;
+  templateId?: string | null;
 }) {
   const stripePromise = useMemo(() => loadStripe(publishableKey), [publishableKey]);
   return (
     <Elements stripe={stripePromise}>
-      <Inner packageId={packageId} billingInterval={billingInterval} planName={planName} />
+      <Inner
+        packageId={packageId}
+        billingInterval={billingInterval}
+        planName={planName}
+        templateId={templateId}
+      />
     </Elements>
   );
 }
