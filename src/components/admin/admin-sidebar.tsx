@@ -17,6 +17,7 @@ import {
   Receipt,
   Repeat,
   Settings,
+  ShieldCheck,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -58,6 +59,7 @@ const sections: { heading?: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/notifications", label: "Notifications", icon: Bell },
       { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy },
+      { href: "/admin/admins", label: "Admin users", icon: ShieldCheck },
       { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },

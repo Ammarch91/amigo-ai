@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { Settings } from "lucide-react";
 import { db } from "@/lib/db";
@@ -88,9 +89,11 @@ export default async function AdminSettingsPage() {
               {adminUsers.length === 0 && <li className="text-xs text-zinc-500">No admin users found.</li>}
             </ul>
             <p className="mt-3 text-xs text-zinc-500">
-              To add another admin, set ADMIN_EMAIL and ADMIN_PASSWORD and run{" "}
-              <code className="rounded bg-white/5 px-1">bun run admin:setup</code>. There is no public admin registration page.
+              Add teammates, promote existing accounts and suspend access from the admin users page.
             </p>
+            <Link href="/admin/admins" className="brand-btn-secondary mt-3 text-xs">
+              Manage admin users
+            </Link>
           </Card>
 
           <Card>
