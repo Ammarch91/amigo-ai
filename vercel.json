@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron/lead-rescue",
-      "schedule": "0 * * * *"
+      "schedule": "0 14 * * *"
     }
   ]
 }
