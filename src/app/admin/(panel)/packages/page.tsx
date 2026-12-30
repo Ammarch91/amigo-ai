@@ -4,7 +4,7 @@ import { pricingPackages } from "@/lib/schema";
 import { PageHeader } from "@/components/ui-blocks";
 import { PackagesManager } from "@/components/admin/packages-manager";
 
-export const metadata = { title: "Pricing management — Admin" };
+export const metadata = { title: "Plans & pricing — Admin" };
 
 export default async function AdminPackagesPage() {
   const packages = await db
@@ -16,7 +16,7 @@ export default async function AdminPackagesPage() {
   return (
     <div>
       <PageHeader
-        title="Pricing management"
+        title="Plans & pricing"
         description="Manage the three public plans shown on the homepage and pricing page. Recurring plans bill automatically through Stripe after the free trial."
       />
       <PackagesManager

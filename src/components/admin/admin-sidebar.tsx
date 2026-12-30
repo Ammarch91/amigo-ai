@@ -7,7 +7,6 @@ import {
   Bell,
   Bot,
   CalendarClock,
-  ChevronDown,
   CircleDollarSign,
   CreditCard,
   Inbox,
@@ -24,20 +23,37 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
-const nav = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/payments", label: "Payments", icon: CreditCard },
-  { href: "/admin/subscriptions", label: "Subscriptions", icon: Repeat },
-  { href: "/admin/invoices", label: "Invoices", icon: Receipt },
-  { href: "/admin/projects", label: "Assistants", icon: Bot },
-  { href: "/admin/leads", label: "Leads", icon: Inbox },
-  { href: "/admin/bookings", label: "Bookings", icon: CalendarClock },
-  { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/packages", label: "Pricing management", icon: CircleDollarSign },
-  { href: "/admin/reports", label: "Revenue & reports", icon: TrendingUp },
-  { href: "/admin/notifications", label: "Notifications", icon: Bell },
-  { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+const sections = [
+  {
+    items: [{ href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true }],
+  },
+  {
+    heading: "Customers",
+    items: [
+      { href: "/admin/customers", label: "Customers", icon: Users },
+      { href: "/admin/projects", label: "Assistants", icon: Bot },
+      { href: "/admin/leads", label: "Leads", icon: Inbox },
+      { href: "/admin/bookings", label: "Bookings", icon: CalendarClock },
+    ],
+  },
+  {
+    heading: "Billing",
+    items: [
+      { href: "/admin/subscriptions", label: "Subscriptions", icon: Repeat },
+      { href: "/admin/payments", label: "Payments", icon: CreditCard },
+      { href: "/admin/invoices", label: "Invoices", icon: Receipt },
+      { href: "/admin/reports", label: "Revenue & reports", icon: TrendingUp },
+      { href: "/admin/packages", label: "Plans & pricing", icon: CircleDollarSign },
+    ],
+  },
+  {
+    heading: "Operations",
+    items: [
+      { href: "/admin/notifications", label: "Notifications", icon: Bell },
+      { href: "/admin/tickets", label: "Support tickets", icon: LifeBuoy },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
+    ],
+  },
 ];
 
 export function AdminSidebar({
@@ -80,31 +96,44 @@ export function AdminSidebar({
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {nav.map((item) => {
-          const Icon = item.icon;
-          const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
-          const showBadge = item.href === "/admin/notifications" && unreadCount > 0;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition ${
-                active
-                  ? "bg-violet-500/15 text-white"
-                  : "text-zinc-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <Icon className="h-4 w-4" /> {item.label}
-              {showBadge && (
-                <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                  {unreadCount > 99 ? "99+" : unreadCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+      <nav aria-label="Admin navigation" className="flex-1 space-y-5 overflow-y-auto p-3">
+        {sections.map((section, index) => (
+          <div key={section.heading ?? `section-${index}`} className="space-y-1">
+            {section.heading ? (
+              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                {section.heading}
+              </p>
+            ) : null}
+            {section.items.map((item) => {
+              const Icon = item.icon;
+              const active =
+                "exact" in item && item.exact
+                  ? pathname === item.href
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const showBadge = item.href === "/admin/notifications" && unreadCount > 0;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition ${
+                    active
+                      ? "bg-violet-500/15 text-white"
+                      : "text-zinc-400 hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${active ? "text-violet-300" : ""}`} /> {item.label}
+                  {showBadge && (
+                    <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="border-t border-white/10 p-4">
