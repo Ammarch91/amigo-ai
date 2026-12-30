@@ -162,7 +162,7 @@ export function WorkspaceBrandingForm({
               <div>
                 <h2 className="text-lg font-semibold text-white">Brand identity</h2>
                 <p className="mt-1 text-sm text-zinc-400">
-                  Used on your published chat pages. Leave a field blank to keep the BotFlow defaults.
+                  Used on your published chat pages. Leave a field blank to keep the Amigo defaults.
                 </p>
               </div>
             </div>
@@ -265,9 +265,9 @@ export function WorkspaceBrandingForm({
 
             <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
               <div>
-                <p className="text-sm text-zinc-200">Hide BotFlow branding</p>
+                <p className="text-sm text-zinc-200">Hide Amigo branding</p>
                 <p className="mt-0.5 text-xs text-zinc-500">
-                  Removes “Powered by BotFlow AI” from your public chat footer.
+                  Removes “Powered by Amigo AI” from your public chat footer.
                 </p>
                 {!plan.whiteLabel ? (
                   <p className="mt-1 text-xs text-violet-300">
@@ -281,7 +281,7 @@ export function WorkspaceBrandingForm({
               <Toggle
                 checked={plan.whiteLabel && form.hideBranding}
                 onChange={(value) => update("hideBranding", value)}
-                label="Hide BotFlow branding"
+                label="Hide Amigo branding"
                 disabled={!plan.whiteLabel}
               />
             </div>
@@ -351,7 +351,9 @@ export function WorkspaceBrandingForm({
                       <p className="break-all text-zinc-300">
                         Name:{" "}
                         <code className="rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
-                          _botflow-verify.{form.customDomain}
+                          {form.domainToken.startsWith("botflow-verify=")
+                            ? `_botflow-verify.${form.customDomain}`
+                            : `_amigo-verify.${form.customDomain}`}
                         </code>
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
@@ -455,7 +457,7 @@ export function WorkspaceBrandingForm({
                   <p>{brandLabel}</p>
                 ) : (
                   <p>
-                    Powered by <span className="text-zinc-400">BotFlow AI</span>
+                    Powered by <span className="text-zinc-400">Amigo AI</span>
                   </p>
                 )}
               </div>

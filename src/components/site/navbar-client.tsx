@@ -40,11 +40,11 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
         <div className="flex h-14 items-center gap-2 rounded-full border border-white/10 bg-gradient-to-r from-[#292838] to-[#23222d] px-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_44px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:gap-3 sm:px-3">
           <Link
             href="/"
-            aria-label="BotFlow AI home"
+            aria-label="Amigo AI home"
             className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5 text-white"
           >
             <Hexagon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
-            <span className="text-[17px] font-bold tracking-tight">BotFlow AI</span>
+            <span className="text-[17px] font-bold tracking-tight">Amigo AI</span>
           </Link>
 
           <span className="hidden h-5 w-px shrink-0 bg-white/10 lg:block" aria-hidden="true" />

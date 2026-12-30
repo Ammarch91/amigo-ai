@@ -156,7 +156,7 @@ export default async function HomePage() {
               <span className="brand-gradient-text"> in minutes</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400">
-              BotFlow AI gives small teams everything they need to launch a
+              Amigo AI gives small teams everything they need to launch a
               support assistant — train it on your content, connect your tools and
               publish it to your site. All in one self-serve dashboard.
             </p>
@@ -274,7 +274,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2 className="text-3xl font-bold tracking-tight text-white">
-              Teams that switched to BotFlow AI
+              Teams that switched to Amigo AI
             </h2>
             <p className="mt-3 text-zinc-400">
               Bakeries, clinics, trades and online stores running support on

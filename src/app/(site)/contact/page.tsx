@@ -23,7 +23,7 @@ export default async function ContactPage() {
       <PageHero
         eyebrow="Contact"
         icon={MessageSquare}
-        title="Questions about BotFlow AI?"
+        title="Questions about Amigo AI?"
         highlight="We are happy to help"
         description="Ask about plans, setup or your account. Existing customers can open a support ticket straight from the dashboard for the fastest response."
         primary={{ href: "/auth/sign-up", label: "Start free trial" }}
@@ -88,7 +88,7 @@ export default async function ContactPage() {
                 Most answers live in the product
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                BotFlow AI is a self-serve platform. Create an account, pick a plan
+                Amigo AI is a self-serve platform. Create an account, pick a plan
                 and build your first assistant without waiting for a call. If you get
                 stuck, our team is one message away.
               </p>

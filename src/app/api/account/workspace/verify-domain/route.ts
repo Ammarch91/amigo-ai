@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { workspaceSettings } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { getOrCreateWorkspace, serializeWorkspace, verifyDomainToken } from "@/lib/workspace";
+import { getOrCreateWorkspace, serializeWorkspace, verifyDomainToken, domainVerifyHost } from "@/lib/workspace";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 
 export async function POST() {
@@ -25,10 +25,11 @@ export async function POST() {
 
     const verified = await verifyDomainToken(workspace.customDomain, workspace.domainToken);
     if (!verified) {
+      const recordName = domainVerifyHost(workspace.customDomain, workspace.domainToken);
       return fail(
-        `We couldn't find the TXT record yet. Add ${workspace.domainToken} at _botflow-verify.${workspace.customDomain}, wait for DNS to propagate, then try again.`,
+        `We couldn't find the TXT record yet. Add ${workspace.domainToken} at ${recordName}, wait for DNS to propagate, then try again.`,
         422,
-        { recordName: `_botflow-verify.${workspace.customDomain}`, recordValue: workspace.domainToken },
+        { recordName, recordValue: workspace.domainToken },
       );
     }
 

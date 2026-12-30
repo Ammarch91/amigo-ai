@@ -1,5 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
 
+// Keep this salt stable: it derives the key that encrypts stored Google OAuth
+// tokens, so changing it would make existing encrypted tokens unreadable.
 const SALT = "botflow-google-token-v1";
 
 function key() {

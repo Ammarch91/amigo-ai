@@ -33,13 +33,15 @@ export async function ensurePlanProductId(plan: PlanLike): Promise<string> {
   const stripe = getStripe();
   const marker = String(plan.id);
   const existing = await stripe.products.list({ active: true, limit: 100 });
-  const match = existing.data.find((p) => p.metadata?.botflowPackageId === marker);
+  const match = existing.data.find(
+    (p) => p.metadata?.amigoPackageId === marker || p.metadata?.botflowPackageId === marker,
+  );
   if (match) return match.id;
 
   const product = await stripe.products.create({
     name: `${plan.name} plan`,
     description: plan.tagline || undefined,
-    metadata: { botflowPackageId: marker },
+    metadata: { amigoPackageId: marker, botflowPackageId: marker },
   });
   return product.id;
 }

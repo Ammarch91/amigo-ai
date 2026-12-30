@@ -39,8 +39,8 @@ export type BusinessSettings = {
 };
 
 export const defaultSettings: BusinessSettings = {
-  businessName: "BotFlow AI",
-  legalName: "BotFlow AI",
+  businessName: "Amigo AI",
+  legalName: "Amigo AI",
   email: "",
   phone: "",
   website: "",
@@ -51,9 +51,9 @@ export const defaultSettings: BusinessSettings = {
   defaultCurrency: "USD",
   taxEnabled: false,
   taxRateBps: 0,
-  invoicePrefix: "BF",
+  invoicePrefix: "AM",
   invoiceTerms: "Payment due within the stated due date.",
-  orderPrefix: "BF",
+  orderPrefix: "AM",
   payoneer: {
     enabled: false,
     accountName: "",
@@ -61,7 +61,7 @@ export const defaultSettings: BusinessSettings = {
     paymentLink: "",
     paymentInstructions:
       "Pay via Payoneer using the payment reference shown on your invoice. Send the receipt to us so we can verify and release your project.",
-    referencePrefix: "BF",
+    referencePrefix: "AM",
     autoCollection: false,
     mode: "manual_request",
   },

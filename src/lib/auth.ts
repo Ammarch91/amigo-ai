@@ -8,7 +8,7 @@ import * as schema from "./schema";
 const isProd = process.env.NODE_ENV === "production";
 
 export const auth = betterAuth({
-  appName: "BotFlow AI",
+  appName: "Amigo AI",
   baseURL: process.env.BETTER_AUTH_URL
     ? process.env.BETTER_AUTH_URL
     : {

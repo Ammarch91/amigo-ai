@@ -43,7 +43,7 @@ export default async function MySubscriptionsPage() {
                     {packageName ?? "Recurring plan"}
                   </h2>
                   <p className="mt-0.5 text-sm text-zinc-400">
-                    {serviceTitle ?? "BotFlow AI"} · {sub.subscriptionNumber}
+                    {serviceTitle ?? "Amigo AI"} · {sub.subscriptionNumber}
                   </p>
                 </div>
                 <StatusBadge status={sub.status} />

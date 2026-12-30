@@ -43,7 +43,7 @@ export async function POST(_req: Request, context: { params: Promise<{ id: strin
     await sendGmail({
       accessToken: token.accessToken,
       to: recipient,
-      subject: "BotFlow AI test notification",
+      subject: "Amigo AI test notification",
       body: `This is a test notification for "${project.title}". If you can read this, Gmail delivery is working.`,
     });
 

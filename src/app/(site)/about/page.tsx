@@ -45,7 +45,7 @@ export default async function AboutPage() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-3xl space-y-5">
           <h2 className="text-2xl font-bold tracking-tight text-white">
-            Why we built BotFlow AI
+            Why we built Amigo AI
           </h2>
           <p className="text-base leading-relaxed text-zinc-400">
             Most small businesses lose hours answering the same questions and
@@ -53,7 +53,7 @@ export default async function AboutPage() {
             and expensive, and DIY tools still needed a developer.
           </p>
           <p className="text-base leading-relaxed text-zinc-400">
-            BotFlow AI closes that gap. It is a complete, self-serve platform: train
+            Amigo AI closes that gap. It is a complete, self-serve platform: train
             an assistant on your content, connect the tools it needs and publish it
             to your website in an afternoon. No project managers, no fixed-price
             proposals, no waiting.

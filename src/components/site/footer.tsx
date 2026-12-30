@@ -78,11 +78,11 @@ export async function SiteFooter() {
           <div className="lg:col-span-2">
             <Link
               href="/"
-              aria-label="BotFlow AI home"
+              aria-label="Amigo AI home"
               className="inline-flex items-center gap-2 text-white"
             >
               <Hexagon className="h-[20px] w-[20px]" strokeWidth={1.8} aria-hidden="true" />
-              <span className="text-[17px] font-bold tracking-tight">BotFlow AI</span>
+              <span className="text-[17px] font-bold tracking-tight">Amigo AI</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
               Build, train and publish AI support assistants for your website.

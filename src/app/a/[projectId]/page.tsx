@@ -54,7 +54,7 @@ export default async function PublicAgentPage({
       ? findProjectSettings(id).then((settings) => Boolean(settings?.bookingEnabled))
       : Promise.resolve(false),
   ]);
-  const brandLabel = branding.brandName.trim() || "BotFlow AI";
+  const brandLabel = branding.brandName.trim() || "Amigo AI";
   const brandInitial = brandLabel.slice(0, 1).toUpperCase();
 
   return (
@@ -97,7 +97,7 @@ export default async function PublicAgentPage({
               <span className="truncate text-sm font-semibold text-white">{brandLabel}</span>
             ) : (
               <span className="text-sm font-semibold text-white">
-                BotFlow <span className="brand-gradient-text">AI</span>
+                Amigo <span className="brand-gradient-text">AI</span>
               </span>
             )}
           </Link>
@@ -158,7 +158,7 @@ export default async function PublicAgentPage({
             </a>
           </p>
         ) : null}
-        {branding.hideBranding ? <p>{brandLabel}</p> : <p>Powered by BotFlow AI</p>}
+        {branding.hideBranding ? <p>{brandLabel}</p> : <p>Powered by Amigo AI</p>}
       </footer>
     </div>
   );

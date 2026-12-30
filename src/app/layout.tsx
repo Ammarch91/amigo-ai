@@ -10,11 +10,11 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: {
-    default: "BotFlow AI — AI Automation Agency for Small Businesses",
-    template: "%s — BotFlow AI",
+    default: "Amigo AI — AI Automation Agency for Small Businesses",
+    template: "%s — Amigo AI",
   },
   description:
-    "BotFlow AI is an AI automation agency building customer support chatbots, lead generation bots, workflow automation and business integrations for small businesses in the USA and UK.",
+    "Amigo AI is an AI automation agency building customer support chatbots, lead generation bots, workflow automation and business integrations for small businesses in the USA and UK.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

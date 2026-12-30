@@ -36,7 +36,7 @@ export async function buildInvoicePdf(invoiceId: number): Promise<Buffer | null>
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
 
-    doc.fontSize(20).fillColor("#111827").text(settings.businessName || "BotFlow AI", { continued: false });
+    doc.fontSize(20).fillColor("#111827").text(settings.businessName || "Amigo AI", { continued: false });
     if (settings.email) doc.fontSize(9).fillColor("#6b7280").text(settings.email);
     if (settings.address) doc.fontSize(9).fillColor("#6b7280").text(settings.address);
 

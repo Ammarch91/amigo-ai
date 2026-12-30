@@ -77,7 +77,7 @@ export async function PATCH(req: Request) {
     if (input.hideBranding === true && !hasPlanFeature(plan, "whiteLabel")) {
       return fail(
         plan.hasAccess
-          ? "White-label branding is available on the Scale plan. Upgrade to hide BotFlow branding."
+          ? "White-label branding is available on the Scale plan. Upgrade to hide Amigo branding."
           : "Choose a plan to use white-label branding.",
         402,
       );

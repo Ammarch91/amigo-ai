@@ -49,7 +49,7 @@ export async function sendEmail(input: EmailInput): Promise<EmailResult> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: settings.emailNotifications.fromAddress || "BotFlow AI <onboarding@resend.dev>",
+      from: settings.emailNotifications.fromAddress || "Amigo AI <onboarding@resend.dev>",
       to: [input.to],
       subject: input.subject,
       text: input.body,

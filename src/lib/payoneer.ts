@@ -1,7 +1,7 @@
 /**
  * Payoneer integration.
  *
- * BotFlow AI collects through the owner's Payoneer business account. This
+ * Amigo AI collects through the owner's Payoneer business account. This
  * module intentionally does NOT call Payoneer endpoints: Payoneer's public
  * API access is limited to certain account types and no official API
  * credentials are configured for this deployment.
@@ -47,7 +47,7 @@ export async function buildPaymentRequest(input: {
     automatedCollection: false,
     amountCents: input.amountCents,
     currency,
-    reference: paymentReference(settings.payoneer.referencePrefix || "BF"),
+    reference: paymentReference(settings.payoneer.referencePrefix || "AM"),
     paymentLink: settings.payoneer.paymentLink || null,
     instructions: settings.payoneer.paymentInstructions,
     accountName: settings.payoneer.accountName,

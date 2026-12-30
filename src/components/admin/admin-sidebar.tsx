@@ -60,7 +60,7 @@ export function AdminSidebar({ email, name }: { email: string; name: string }) {
             <Bot className="h-4 w-4 text-white" />
           </span>
           <span className="text-sm font-semibold text-white">
-            BotFlow <span className="brand-gradient-text">Admin</span>
+            Amigo <span className="brand-gradient-text">Admin</span>
           </span>
         </Link>
         <button
@@ -118,7 +118,7 @@ export function AdminSidebar({ email, name }: { email: string; name: string }) {
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#0b0913] px-4 lg:hidden">
-        <Link href="/admin" className="text-sm font-semibold text-white">BotFlow Admin</Link>
+        <Link href="/admin" className="text-sm font-semibold text-white">Amigo Admin</Link>
         <button
           type="button"
           onClick={() => setOpen(true)}

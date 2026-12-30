@@ -54,7 +54,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
               >
                 <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
                   <span className="font-medium text-zinc-300">
-                    {message.authorRole === "admin" ? "BotFlow AI Support" : "You"}
+                    {message.authorRole === "admin" ? "Amigo AI Support" : "You"}
                   </span>
                   <span>{formatDateTime(message.createdAt)}</span>
                 </div>

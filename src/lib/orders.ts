@@ -68,7 +68,7 @@ export async function createOrder(input: CreateOrderInput) {
   const chargedNowCents = paymentType === "recurring" ? (pkg?.setupPriceCents ?? 0) + periodCents : 0;
   const recurringAmountCents = periodCents;
 
-  const number = makeOrderNumber(settings.orderPrefix || "BF");
+  const number = makeOrderNumber(settings.orderPrefix || "AM");
 
   const inserted = await db
     .insert(orders)
@@ -124,7 +124,7 @@ export async function createOrder(input: CreateOrderInput) {
   const dashboardLink = appUrl(`/dashboard/orders/${order.orderNumber}`);
   await sendEmail({
     to: order.guestEmail,
-    subject: `We received your BotFlow AI order ${order.orderNumber}`,
+    subject: `We received your Amigo AI order ${order.orderNumber}`,
     body: [
       `Hi ${order.customerName},`,
       "",

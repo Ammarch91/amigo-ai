@@ -1,10 +1,10 @@
 /**
- * Create (or promote) the first BotFlow AI admin.
+ * Create (or promote) the first Amigo AI admin.
  *
  * Credentials are NEVER hardcoded. Provide them via environment variables:
  *   ADMIN_EMAIL     required
  *   ADMIN_PASSWORD  required, minimum 8 characters
- *   ADMIN_NAME      optional (defaults to "BotFlow Admin")
+ *   ADMIN_NAME      optional (defaults to "Amigo Admin")
  *
  * Usage:
  *   ADMIN_EMAIL=you@company.com ADMIN_PASSWORD='a-strong-password' bun run admin:setup
@@ -23,7 +23,7 @@ import { user, account } from "./schema/auth-schema";
 async function main() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
-  const name = process.env.ADMIN_NAME?.trim() || "BotFlow Admin";
+  const name = process.env.ADMIN_NAME?.trim() || "Amigo Admin";
 
   if (!email || !password) {
     console.error(

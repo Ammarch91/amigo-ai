@@ -175,7 +175,7 @@ export async function scanWebsite(rawUrl: string) {
         redirect: "manual",
         signal: AbortSignal.timeout(12_000),
         headers: {
-          "User-Agent": "BotFlowAI-SiteScanner/1.0",
+          "User-Agent": "AmigoAI-SiteScanner/1.0",
           Accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
         },
       });

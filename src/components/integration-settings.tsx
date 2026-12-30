@@ -269,7 +269,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
                 required
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
-                placeholder="https://example.com/hooks/botflow"
+                placeholder="https://example.com/hooks/amigo"
                 className={inputClass}
                 disabled={!webhooksEnabled}
               />
@@ -319,7 +319,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
                   Signing secret — copy it now
                 </p>
                 <p className="mt-1 text-xs text-zinc-400">
-                  This is only shown once. Verify the X-BotFlow-Signature header
+                  This is only shown once. Verify the X-Amigo-Signature header
                   with this secret.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -345,12 +345,12 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
         <h2 className="text-sm font-semibold text-white">How to verify deliveries</h2>
         <ul className="mt-3 space-y-2 text-sm text-zinc-400">
           <li>
-            <code className="text-violet-200">X-BotFlow-Event</code> is the event
+            <code className="text-violet-200">X-Amigo-Event</code> is the event
             name, currently <code className="text-violet-200">lead.created</code>{" "}
             or <code className="text-violet-200">webhook.test</code>.
           </li>
           <li>
-            <code className="text-violet-200">X-BotFlow-Signature</code> is an
+            <code className="text-violet-200">X-Amigo-Signature</code> is an
             HMAC SHA-256 of the raw request body using your signing secret.
           </li>
           <li>Deliveries time out after 7 seconds. Reply with a 2xx status to acknowledge.</li>

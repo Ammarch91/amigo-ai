@@ -1,5 +1,5 @@
 /**
- * Idempotent seed script for BotFlow AI.
+ * Idempotent seed script for Amigo AI.
  *
  * Safe to run multiple times:
  *  - Services, pricing packages and settings are upserted by slug/key.
@@ -35,7 +35,7 @@ import {
 } from "./schema";
 import { user, account } from "./schema/auth-schema";
 
-const SAMPLE_PASSWORD = process.env.SEED_CUSTOMER_PASSWORD || "BotFlowDemo123!";
+const SAMPLE_PASSWORD = process.env.SEED_CUSTOMER_PASSWORD || "AmigoDemo123!";
 const allowSamples = process.env.NODE_ENV !== "production" || process.env.SEED_SAMPLES === "true";
 
 const SERVICE_SEED = [
@@ -364,11 +364,11 @@ async function seedSettings() {
     {
       key: "business",
       value: {
-        businessName: "BotFlow AI",
-        legalName: "BotFlow AI",
-        email: "hello@botflow.ai",
+        businessName: "Amigo AI",
+        legalName: "Amigo AI",
+        email: "hello@amigo.ai",
         phone: "",
-        website: "https://botflow.ai",
+        website: "https://amigo.ai",
         logoUrl: "",
         address: "",
         country: "",
@@ -376,9 +376,9 @@ async function seedSettings() {
         defaultCurrency: "USD",
         taxEnabled: false,
         taxRateBps: 0,
-        invoicePrefix: "BF",
+        invoicePrefix: "AM",
         invoiceTerms: "Payment due within the stated due date. Recurring plans are invoiced manually each period.",
-        orderPrefix: "BF",
+        orderPrefix: "AM",
       },
     },
     {
@@ -390,7 +390,7 @@ async function seedSettings() {
         paymentLink: "",
         paymentInstructions:
           "Pay via Payoneer using the payment reference shown on your invoice. Send the receipt to us so we can verify and release your project.",
-        referencePrefix: "BF",
+        referencePrefix: "AM",
         autoCollection: false,
         mode: "manual_request",
       },
@@ -936,7 +936,7 @@ async function seedSampleData(ids: { serviceIds: Map<string, number>; packageIds
 }
 
 async function main() {
-  console.info("Seeding BotFlow AI…");
+  console.info("Seeding Amigo AI…");
   const ids = await seedServicesAndPackages();
   await seedSettings();
   await seedSampleData(ids);

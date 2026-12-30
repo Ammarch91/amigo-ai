@@ -36,7 +36,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Bot className="h-5 w-5 text-white" />
             </span>
             <span className="text-lg font-semibold text-white">
-              BotFlow <span className="brand-gradient-text">AI</span>
+              Amigo <span className="brand-gradient-text">AI</span>
             </span>
           </Link>
           <div className="flex items-center gap-3">

@@ -120,12 +120,12 @@ export function AuthForm({
       >
         <div className="rounded-3xl border border-white/10 bg-[#0f0a1e] p-6 shadow-[0_40px_140px_-50px_rgba(139,92,246,0.55)] sm:p-10">
           <div className="flex justify-center">
-            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="BotFlow AI home">
+            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
                 <Bot className="h-6 w-6 text-white" aria-hidden="true" />
               </span>
               <span className="text-xl font-semibold tracking-tight text-white">
-                BotFlow <span className="brand-gradient-text">AI</span>
+                Amigo <span className="brand-gradient-text">AI</span>
               </span>
             </Link>
           </div>
@@ -317,7 +317,7 @@ export function AuthForm({
               </>
             ) : (
               <>
-                New to BotFlow AI?{" "}
+                New to Amigo AI?{" "}
                 <Link
                   href={
                     templateId

@@ -159,7 +159,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       const [invoice] = await db
         .insert(invoices)
         .values({
-          invoiceNumber: invoiceNumber(settings.invoicePrefix || "BF"),
+          invoiceNumber: invoiceNumber(settings.invoicePrefix || "AM"),
           userId: sub.userId,
           orderId: sub.orderId,
           subscriptionId: sub.id,

@@ -65,12 +65,12 @@ export default async function SubscribePaymentPage({
 
       <div className="relative mx-auto w-full max-w-3xl">
         <div className="flex justify-center">
-          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="BotFlow AI home">
+          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
               <Bot className="h-6 w-6 text-white" aria-hidden="true" />
             </span>
             <span className="text-xl font-semibold tracking-tight text-white">
-              BotFlow <span className="brand-gradient-text">AI</span>
+              Amigo <span className="brand-gradient-text">AI</span>
             </span>
           </Link>
         </div>

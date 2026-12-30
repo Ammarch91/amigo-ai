@@ -33,7 +33,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       event: "webhook.test",
       projectId: ids.projectId,
       createdAt: new Date().toISOString(),
-      message: "This is a test delivery from BotFlow AI.",
+      message: "This is a test delivery from Amigo AI.",
     });
 
     return ok(result);

@@ -136,7 +136,17 @@ export function normalizeHost(host: string | null | undefined) {
 }
 
 export function newDomainToken() {
-  return `botflow-verify=${randomBytes(16).toString("hex")}`;
+  return `amigo-verify=${randomBytes(16).toString("hex")}`;
+}
+
+/**
+ * The DNS host that holds the verification TXT record for a given token.
+ * Workspaces created before the Amigo rename still carry a `botflow-verify=`
+ * token, so they keep being verified at the legacy host.
+ */
+export function domainVerifyHost(domain: string, token: string) {
+  const legacy = token.startsWith("botflow-verify=");
+  return `${legacy ? "_botflow-verify" : "_amigo-verify"}.${domain}`;
 }
 
 export async function domainTakenByOther(domain: string, userId: string) {
@@ -179,12 +189,16 @@ export async function getFirstReadyProject(userId: string) {
 }
 
 export async function verifyDomainToken(domain: string, token: string) {
-  const host = `_botflow-verify.${domain}`;
-  try {
-    const records = await resolveTxt(host);
-    const flat = records.map((chunks) => chunks.join(""));
-    return flat.some((record) => record.includes(token));
-  } catch {
-    return false;
+  // Check the host matching this token, plus the legacy host for compatibility.
+  const hosts = new Set([domainVerifyHost(domain, token), `_botflow-verify.${domain}`]);
+  for (const host of hosts) {
+    try {
+      const records = await resolveTxt(host);
+      const flat = records.map((chunks) => chunks.join(""));
+      if (flat.some((record) => record.includes(token))) return true;
+    } catch {
+      continue;
+    }
   }
+  return false;
 }

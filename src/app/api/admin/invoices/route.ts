@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     const [invoice] = await db
       .insert(invoices)
       .values({
-        invoiceNumber: invoiceNumber(settings.invoicePrefix || "BF"),
+        invoiceNumber: invoiceNumber(settings.invoicePrefix || "AM"),
         userId: data.userId ?? null,
         orderId: data.orderId ?? null,
         subscriptionId: data.subscriptionId ?? null,

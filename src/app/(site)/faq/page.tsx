@@ -11,9 +11,9 @@ const groups = [
     title: "Getting started",
     items: [
       {
-        question: "What is BotFlow AI?",
+        question: "What is Amigo AI?",
         answer:
-          "BotFlow AI is a self-serve platform for building AI support assistants for your website. You train an assistant on your own content, connect the tools you use and publish it in minutes — no code required.",
+          "Amigo AI is a self-serve platform for building AI support assistants for your website. You train an assistant on your own content, connect the tools you use and publish it in minutes — no code required.",
       },
       {
         question: "How do I get started?",

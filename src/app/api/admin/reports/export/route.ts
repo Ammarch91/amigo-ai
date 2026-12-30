@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   const { from, to } = parseRange(url);
 
   let csv = "";
-  let filename = `botflow-report-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+  let filename = `amigo-report-${type}-${new Date().toISOString().slice(0, 10)}.csv`;
 
   if (type === "daily" || type === "monthly" || type === "yearly") {
     const granularity = type === "daily" ? "day" : type === "monthly" ? "month" : "year";
@@ -79,7 +79,7 @@ export async function GET(req: Request) {
       ["invoice", "status", "total_usd", "due_date"],
       data.map((r) => [r.invoiceNumber, r.status, (r.total / 100).toFixed(2), r.dueDate]),
     );
-    filename = `botflow-report-outstanding-${new Date().toISOString().slice(0, 10)}.csv`;
+    filename = `amigo-report-outstanding-${new Date().toISOString().slice(0, 10)}.csv`;
   } else if (type === "payments") {
     const data = await db
       .select({
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
         r.createdAt.toISOString(),
       ]),
     );
-    filename = `botflow-report-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+    filename = `amigo-report-payments-${new Date().toISOString().slice(0, 10)}.csv`;
   } else {
     return new Response("Unknown export type.", { status: 400 });
   }

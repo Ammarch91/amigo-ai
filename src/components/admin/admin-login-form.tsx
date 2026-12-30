@@ -48,7 +48,7 @@ export function AdminLoginForm() {
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600">
             <ShieldCheck className="h-6 w-6 text-white" />
           </span>
-          <h1 className="mt-5 text-2xl font-bold tracking-tight text-white">BotFlow AI Admin</h1>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-white">Amigo AI Admin</h1>
           <p className="mt-2 text-sm text-zinc-400">Sign in with an administrator account.</p>
         </div>
 

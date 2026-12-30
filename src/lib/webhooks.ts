@@ -128,7 +128,11 @@ export async function deliverWebhook(
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "user-agent": "BotFlow-Webhook/1.0",
+        "user-agent": "Amigo-Webhook/1.0",
+        "x-amigo-event": event,
+        "x-amigo-delivery": deliveryId,
+        "x-amigo-signature": signWebhookPayload(webhook.secret, body),
+        // Legacy headers kept so existing customer receivers keep verifying.
         "x-botflow-event": event,
         "x-botflow-delivery": deliveryId,
         "x-botflow-signature": signWebhookPayload(webhook.secret, body),

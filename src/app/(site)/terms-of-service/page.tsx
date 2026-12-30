@@ -16,7 +16,7 @@ export default async function TermsPage() {
         <section>
           <h2 className="text-lg font-semibold text-white">Services</h2>
           <p className="mt-2">
-            BotFlow AI provides AI chatbot development, business workflow
+            Amigo AI provides AI chatbot development, business workflow
             automation, CRM and email integration, and ongoing management of
             those systems. The exact scope of each engagement is confirmed in
             writing before work starts.
