@@ -18,6 +18,7 @@ import { revenueByPeriod } from "@/lib/revenue";
 import { RevenueAreaChart } from "@/components/admin/charts";
 import { RevenueDateRangeFilter } from "@/components/admin/revenue-date-range-filter";
 import { RevenueViewFilter } from "@/components/admin/revenue-view-filter";
+import { LiveRefresh } from "@/components/admin/live-refresh";
 
 export const metadata = { title: "Admin dashboard" };
 
@@ -238,6 +239,7 @@ export default async function AdminOverviewPage({
       <PageHeader
         title="Business dashboard"
         description="Live figures from your database. Only verified payments count as revenue."
+        action={<LiveRefresh updatedAt={new Date().toISOString()} />}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
