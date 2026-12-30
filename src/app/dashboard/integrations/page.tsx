@@ -10,6 +10,7 @@ import {
 } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { EmptyState, PageHeader, StatCard } from "@/components/ui-blocks";
+import { Bot, CalendarClock, Mail, PlugZap, Webhook } from "lucide-react";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { getConnection, googleConfigured, hasRequiredGoogleScopes } from "@/lib/google";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
@@ -29,10 +30,18 @@ function IntegrationRow({
   muted?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 py-3 first:border-t-0 first:pt-0 last:pb-0">
-      <div>
-        <p className="text-sm font-medium text-zinc-200">{label}</p>
-        <p className="text-xs text-zinc-500">{description}</p>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/20 p-3.5 transition hover:border-violet-500/20">
+      <div className="flex min-w-0 items-start gap-3">
+        <span
+          className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${
+            muted ? "bg-zinc-600" : "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.7)]"
+          }`}
+          aria-hidden="true"
+        />
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-zinc-100">{label}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">{description}</p>
+        </div>
       </div>
       <span
         className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
@@ -118,12 +127,14 @@ export default async function DashboardIntegrationsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Build"
         title="Integrations"
+        icon={<PlugZap className="h-5 w-5" aria-hidden="true" />}
         description="Connect your Google account and manage calendar booking, lead notifications and webhooks for each assistant."
       />
 
       {!googleReady ? (
-        <p className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+        <p className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] px-4 py-3.5 text-sm text-amber-200">
           Google integrations aren&apos;t configured on this server yet. Webhooks are still
           available from each assistant&apos;s Integrations tab.
         </p>
@@ -132,6 +143,8 @@ export default async function DashboardIntegrationsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Google account"
+          icon={<Mail className="h-4 w-4" aria-hidden="true" />}
+          tone="sky"
           value={
             !connection
               ? "Not connected"
@@ -147,6 +160,8 @@ export default async function DashboardIntegrationsPage() {
         />
         <StatCard
           label="Calendar booking"
+          icon={<CalendarClock className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
           value={bookingEnabledCount ? `${bookingEnabledCount} active` : "Off"}
           hint={
             canCalendar
@@ -156,6 +171,8 @@ export default async function DashboardIntegrationsPage() {
         />
         <StatCard
           label="Lead notifications"
+          icon={<Mail className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
           value={notifyEnabledCount ? `${notifyEnabledCount} active` : "Off"}
           hint={
             canGmail
@@ -165,6 +182,8 @@ export default async function DashboardIntegrationsPage() {
         />
         <StatCard
           label="Webhooks"
+          icon={<Webhook className="h-4 w-4" aria-hidden="true" />}
+          tone="fuchsia"
           value={String(totalWebhooks)}
           hint={canWebhooks ? "Across your assistants" : "Webhooks aren't on your plan"}
         />
@@ -173,12 +192,13 @@ export default async function DashboardIntegrationsPage() {
       <div className="mt-6">
         {projectRows.length === 0 ? (
           <EmptyState
+            icon={<PlugZap className="h-5 w-5" aria-hidden="true" />}
             title="No assistants to connect yet"
             description="Create an assistant first, then configure its Google calendar, lead notifications and webhooks from the Integrations tab."
             action={
               <Link
                 href="/dashboard/projects"
-                className="inline-flex rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2 text-sm font-medium text-white"
+                className="brand-btn-primary"
               >
                 Go to my assistants
               </Link>
@@ -195,28 +215,33 @@ export default async function DashboardIntegrationsPage() {
               const sheetOn = canGmail && Boolean(settings?.sheetId);
 
               return (
-                <section key={project.id} className="brand-card p-5">
+                <section key={project.id} className="brand-card p-5 transition hover:border-violet-500/25 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-base font-semibold text-white">
-                          {agentName || project.title}
-                        </h2>
-                        <AssistantStatusBadge status={agentStatus} />
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="brand-icon-chip">
+                        <Bot className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-base font-semibold text-white">
+                            {agentName || project.title}
+                          </h2>
+                          <AssistantStatusBadge status={agentStatus} />
+                        </div>
+                        {businessName ? (
+                          <p className="mt-1 text-xs text-zinc-500">{businessName}</p>
+                        ) : null}
                       </div>
-                      {businessName ? (
-                        <p className="mt-1 text-xs text-zinc-500">{businessName}</p>
-                      ) : null}
                     </div>
                     <Link
                       href={`/dashboard/projects/${project.id}?tab=integrations`}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-3.5 py-1.5 text-xs font-medium text-violet-200 transition hover:border-violet-400/60 hover:bg-violet-500/20"
                     >
                       Manage integrations
                     </Link>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-5 space-y-2.5">
                     <IntegrationRow
                       label="Google Calendar booking"
                       description={

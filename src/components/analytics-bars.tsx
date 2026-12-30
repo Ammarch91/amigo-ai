@@ -11,37 +11,44 @@ export function AnalyticsBars({
   const total = daily.reduce((sum, point) => sum + point.count, 0);
 
   return (
-    <div className="brand-card p-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-          Conversations · {label}
-        </p>
-        <p className="text-xs text-zinc-400">
+    <div className="brand-card relative overflow-hidden p-5">
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-violet-600/[0.07] to-transparent"
+        aria-hidden="true"
+      />
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Conversations · {label}
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">Daily chat volume</p>
+        </div>
+        <span className="rounded-full border border-violet-500/20 bg-violet-500/10 px-2.5 py-1 text-[11px] font-medium text-violet-200">
           {total} in {daily.length} days
-        </p>
+        </span>
       </div>
-      <div className="mt-4 flex h-20 items-end gap-1">
+      <div className="relative mt-5 flex h-24 items-end gap-1.5">
         {daily.map((point) => {
           const height = Math.round((point.count / max) * 100);
           return (
             <div
               key={point.date}
               title={`${point.date}: ${point.count} conversation${point.count === 1 ? "" : "s"}`}
-              className="flex flex-1 items-end"
+              className="group flex h-full flex-1 items-end"
             >
               <div
-                className={`w-full rounded-t-sm ${
+                className={`w-full rounded-t-md transition group-hover:opacity-90 ${
                   point.count > 0
-                    ? "bg-gradient-to-t from-violet-600 to-fuchsia-500"
+                    ? "bg-gradient-to-t from-violet-600 to-fuchsia-400 shadow-[0_0_16px_-4px_rgba(168,85,247,0.6)]"
                     : "bg-white/[0.06]"
                 }`}
-                style={{ height: `${point.count > 0 ? Math.max(8, height) : 4}%` }}
+                style={{ height: `${point.count > 0 ? Math.max(8, height) : 5}%` }}
               />
             </div>
           );
         })}
       </div>
-      <div className="mt-2 flex justify-between text-[10px] text-zinc-600">
+      <div className="relative mt-2.5 flex justify-between text-[10px] text-zinc-600">
         <span>{daily[0]?.date.slice(5)}</span>
         <span>{daily[daily.length - 1]?.date.slice(5)}</span>
       </div>

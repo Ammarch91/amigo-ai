@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ArrowRight, MessagesSquare } from "lucide-react";
 import { getSession } from "@/lib/session";
-import { PageHeader } from "@/components/ui-blocks";
+import { BackLink, PageHeader, StatusBadge } from "@/components/ui-blocks";
 import { LeadTranscript } from "@/components/leads/lead-transcript";
 import { ConversationStatusButton } from "@/components/conversations/conversation-status-button";
 import { getConversationForUser } from "@/lib/conversations";
@@ -30,16 +31,17 @@ export default async function DashboardConversationDetailPage({
 
   return (
     <div>
-      <Link
-        href="/dashboard/conversations"
-        className="text-sm text-violet-300 hover:text-violet-200"
-      >
-        ← Back to conversations
-      </Link>
+      <BackLink href="/dashboard/conversations">Back to conversations</BackLink>
       <div className="mt-4">
         <PageHeader
+          eyebrow="Conversation"
           title={visitorLabel}
-          description={[conversation.visitorEmail, projectTitle, formatDateTime(conversation.createdAt)]
+          icon={<MessagesSquare className="h-5 w-5" aria-hidden="true" />}
+          description={[
+            conversation.visitorEmail,
+            projectTitle,
+            formatDateTime(conversation.createdAt),
+          ]
             .filter(Boolean)
             .join(" · ")}
           action={
@@ -54,14 +56,19 @@ export default async function DashboardConversationDetailPage({
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="brand-card p-6">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Transcript
-            </h2>
-            <span className="text-xs text-zinc-500">
+            <div className="flex items-center gap-2.5">
+              <span className="brand-icon-chip h-8 w-8 rounded-lg">
+                <MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
+                Transcript
+              </h2>
+            </div>
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-zinc-500">
               {messages.length} message{messages.length === 1 ? "" : "s"}
             </span>
           </div>
-          <div className="mt-4">
+          <div className="mt-5">
             <LeadTranscript
               transcript={messages.map((message) => ({
                 role: message.role as LeadTranscriptMessage["role"],
@@ -76,32 +83,34 @@ export default async function DashboardConversationDetailPage({
             <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
               Summary
             </h2>
-            <dl className="mt-4 space-y-3">
+            <dl className="mt-4 space-y-3.5">
               <div>
-                <dt className="text-zinc-500">Assistant</dt>
+                <dt className="text-xs text-zinc-500">Assistant</dt>
                 <dd className="mt-1">
                   <Link
                     href={`/dashboard/projects/${conversation.projectId}`}
-                    className="text-violet-300"
+                    className="font-medium text-violet-300 transition hover:text-violet-200"
                   >
                     {projectTitle}
                   </Link>
                 </dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Status</dt>
-                <dd className="mt-1 capitalize text-zinc-200">{conversation.status}</dd>
+                <dt className="text-xs text-zinc-500">Status</dt>
+                <dd className="mt-1">
+                  <StatusBadge status={conversation.status} />
+                </dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Started</dt>
+                <dt className="text-xs text-zinc-500">Started</dt>
                 <dd className="mt-1 text-zinc-200">{formatDateTime(conversation.createdAt)}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Last message</dt>
+                <dt className="text-xs text-zinc-500">Last message</dt>
                 <dd className="mt-1 text-zinc-200">{formatDateTime(conversation.lastMessageAt)}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Visitor</dt>
+                <dt className="text-xs text-zinc-500">Visitor</dt>
                 <dd className="mt-1 text-zinc-200">
                   {conversation.visitorName.trim() || conversation.visitorEmail ? (
                     <>
@@ -120,12 +129,12 @@ export default async function DashboardConversationDetailPage({
             {conversation.leadId ? (
               <Link
                 href={`/dashboard/leads/${conversation.leadId}`}
-                className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-sm font-medium text-violet-200 transition hover:bg-violet-500/20"
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:border-violet-400/60 hover:bg-violet-500/20"
               >
-                View captured lead
+                View captured lead <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             ) : (
-              <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-zinc-500">
+              <p className="mt-5 rounded-xl border border-white/[0.07] bg-black/20 px-3.5 py-2.5 text-xs leading-relaxed text-zinc-500">
                 This visitor hasn&apos;t submitted their details yet.
               </p>
             )}

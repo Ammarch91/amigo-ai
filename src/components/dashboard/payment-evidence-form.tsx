@@ -80,7 +80,7 @@ export function PaymentEvidenceForm({
               setFile(e.target.files?.[0] ?? null);
               setError(null);
             }}
-            className="w-full cursor-pointer rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:text-white"
+            className="brand-input cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-violet-600/80 file:px-3 file:py-1.5 file:text-xs file:text-white"
           />
         </div>
         <div>
@@ -92,7 +92,7 @@ export function PaymentEvidenceForm({
             value={ref}
             onChange={(e) => setRef(e.target.value)}
             placeholder="Reference from your payment"
-            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+            className="brand-input"
           />
         </div>
         <div>
@@ -104,7 +104,7 @@ export function PaymentEvidenceForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Anything we should know"
-            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+            className="brand-input"
           />
         </div>
       </div>
@@ -114,7 +114,7 @@ export function PaymentEvidenceForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="brand-btn-primary"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
         {pending ? "Uploading…" : "Submit payment evidence"}

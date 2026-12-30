@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { Settings } from "lucide-react";
 import { db } from "@/lib/db";
 import { customerProfiles } from "@/lib/schema";
 import { getSession } from "@/lib/session";
@@ -18,7 +19,12 @@ export default async function AccountSettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Account settings" description="Update your profile, business details and password." />
+      <PageHeader
+        eyebrow="Account"
+        title="Account settings"
+        icon={<Settings className="h-5 w-5" aria-hidden="true" />}
+        description="Update your profile, business details and password."
+      />
       <AccountSettingsForm
         name={session!.user.name}
         email={session!.user.email}

@@ -16,10 +16,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
 
   if (!hasAccess) {
     return (
-      <Link
-        href="/dashboard/plan"
-        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-      >
+      <Link href="/dashboard/plan" className="brand-btn-primary">
         Choose a plan to create an assistant <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     );
@@ -30,7 +27,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+        className="brand-btn-primary"
       >
         <Plus className="h-4 w-4" aria-hidden="true" /> New assistant
       </button>
@@ -64,7 +61,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
   }
 
   return (
-    <form onSubmit={submit} className="brand-card w-full p-5">
+    <form onSubmit={submit} className="brand-card w-full p-5 sm:w-[520px]">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-white">Create a new AI assistant</h2>
         <button
@@ -89,7 +86,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
             required
             minLength={2}
             maxLength={120}
-            className="w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+            className="brand-input"
           />
         </div>
         <div>
@@ -102,7 +99,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
             onChange={(event) => setDescription(event.target.value)}
             placeholder="Answer FAQs, capture leads and book calls"
             maxLength={2000}
-            className="w-full rounded-xl border border-white/10 bg-[#070510] px-4 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
+            className="brand-input"
           />
         </div>
       </div>
@@ -115,7 +112,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
         <button
           type="submit"
           disabled={pending || title.trim().length < 2}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          className="brand-btn-primary"
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           Create assistant
@@ -123,7 +120,7 @@ export function NewProjectForm({ hasAccess }: { hasAccess: boolean }) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white transition hover:bg-white/5"
+          className="brand-btn-secondary"
         >
           Cancel
         </button>

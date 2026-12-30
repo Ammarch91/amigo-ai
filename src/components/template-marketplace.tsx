@@ -125,7 +125,7 @@ export function TemplateMarketplace({
 
   return (
     <div>
-      <div className="brand-card mb-6 p-4 sm:p-5">
+      <div className="brand-card mb-6 p-4 sm:p-5 lg:sticky lg:top-4 lg:z-20">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
@@ -170,9 +170,9 @@ export function TemplateMarketplace({
             const Icon = CATEGORY_ICONS[template.category] ?? Sparkles;
             const expanded = expandedId === template.id;
             return (
-              <article key={template.id} className="brand-card flex flex-col p-5">
+              <article key={template.id} className="brand-card flex flex-col p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/30">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <span className="brand-icon-chip">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <span className="rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-zinc-400">
@@ -238,7 +238,7 @@ export function TemplateMarketplace({
                   <button
                     type="button"
                     onClick={() => openPicker(template)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2 text-sm font-medium text-white transition hover:opacity-90"
+                    className="brand-btn-primary px-3.5 py-2"
                   >
                     <Sparkles className="h-4 w-4" /> Use template
                   </button>
@@ -246,7 +246,7 @@ export function TemplateMarketplace({
                     type="button"
                     onClick={() => setExpandedId(expanded ? null : template.id)}
                     aria-expanded={expanded}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2 text-sm text-zinc-300 transition hover:bg-white/5"
+                    className="brand-btn-secondary px-3.5 py-2"
                   >
                     {expanded ? "Hide" : "Preview"}
                     <ChevronDown

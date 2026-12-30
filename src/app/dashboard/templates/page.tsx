@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { agents, projects } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { PageHeader } from "@/components/ui-blocks";
+import { Sparkles } from "lucide-react";
 import { TemplateMarketplace } from "@/components/template-marketplace";
 import { AGENT_TEMPLATES } from "@/lib/agent-templates";
 
@@ -36,7 +37,9 @@ export default async function DashboardTemplatesPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Build"
         title="Agent templates"
+        icon={<Sparkles className="h-5 w-5" aria-hidden="true" />}
         description="Start from a proven assistant blueprint, then tailor the details to your business in the builder."
       />
       <TemplateMarketplace

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { Download, RefreshCw } from "lucide-react";
+import { Download, Inbox, RefreshCw, Search } from "lucide-react";
 import { db } from "@/lib/db";
 import { agents, leads, projects } from "@/lib/schema";
 import { getSession } from "@/lib/session";
@@ -76,29 +76,28 @@ export default async function DashboardLeadsPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Audience"
         title="Leads"
+        icon={<Inbox className="h-5 w-5" aria-hidden="true" />}
         description="People who shared their details through your published agents."
         action={
           canExport ? (
-            <a
-              href={exportHref}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white transition hover:bg-white/5"
-            >
-              <Download className="h-4 w-4" /> Export CSV
+            <a href={exportHref} className="brand-btn-secondary">
+              <Download className="h-4 w-4" aria-hidden="true" /> Export CSV
             </a>
           ) : (
             <Link
               href="/dashboard/plan"
-              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-sm text-violet-200 transition hover:bg-violet-500/15"
+              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/15"
             >
-              <Download className="h-4 w-4" /> Upgrade to export
+              <Download className="h-4 w-4" aria-hidden="true" /> Upgrade to export
             </Link>
           )
         }
       />
 
       {!canExport ? (
-        <p className="mb-5 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-zinc-400">
+        <p className="mb-5 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-zinc-400">
           CSV lead export isn&apos;t included in your current plan.{" "}
           <Link href="/dashboard/plan" className="text-violet-300 hover:text-violet-200">
             See plans
@@ -107,17 +106,23 @@ export default async function DashboardLeadsPage({
         </p>
       ) : null}
 
-      <form className="mb-5 flex flex-wrap items-center gap-3" action="/dashboard/leads">
-        <label htmlFor="my-lead-search" className="sr-only">
-          Search leads
-        </label>
-        <input
-          id="my-lead-search"
-          name="q"
-          defaultValue={q}
-          placeholder="Search name, email, phone or message"
-          className="min-w-[240px] flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none focus:border-violet-500"
-        />
+      <form className="brand-card mb-5 flex flex-wrap items-center gap-3 p-4" action="/dashboard/leads">
+        <div className="relative min-w-[220px] flex-1">
+          <label htmlFor="my-lead-search" className="sr-only">
+            Search leads
+          </label>
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+            aria-hidden="true"
+          />
+          <input
+            id="my-lead-search"
+            name="q"
+            defaultValue={q}
+            placeholder="Search name, email, phone or message"
+            className="brand-input pl-10"
+          />
+        </div>
         <label htmlFor="my-lead-status-filter" className="sr-only">
           Filter by status
         </label>
@@ -125,7 +130,7 @@ export default async function DashboardLeadsPage({
           id="my-lead-status-filter"
           name="status"
           defaultValue={status ?? ""}
-          className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none focus:border-violet-500"
+          className="brand-input w-full sm:w-[180px]"
         >
           <option value="">All statuses</option>
           {LEAD_STATUSES.map((s) => (
@@ -134,24 +139,23 @@ export default async function DashboardLeadsPage({
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
-        >
+        <button type="submit" className="brand-btn-primary">
           Filter
         </button>
         <Link
           href={refreshHref}
           aria-label="Refresh leads"
           title="Refresh leads"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2.5 text-sm text-zinc-300 transition hover:bg-white/5 hover:text-white"
+          className="brand-btn-secondary px-3.5"
         >
-          <RefreshCw className="h-4 w-4" /> Refresh
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Refresh</span>
         </Link>
       </form>
 
       {rows.length === 0 ? (
         <EmptyState
+          icon={<Inbox className="h-5 w-5" aria-hidden="true" />}
           title={total === 0 && !q && !status ? "No leads yet" : "No leads found"}
           description={
             total === 0 && !q && !status
@@ -160,20 +164,17 @@ export default async function DashboardLeadsPage({
           }
           action={
             total === 0 && !q && !status ? (
-              <Link
-                href="/dashboard/projects"
-                className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white transition hover:bg-white/5"
-              >
+              <Link href="/dashboard/projects" className="brand-btn-secondary">
                 Go to my projects
               </Link>
             ) : undefined
           }
         />
       ) : (
-        <div className="brand-card">
+        <div className="brand-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+              <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                 <tr>
                   <th className="px-5 py-3.5 font-medium">Lead</th>
                   <th className="px-5 py-3.5 font-medium">Assistant</th>
@@ -182,17 +183,24 @@ export default async function DashboardLeadsPage({
                   <th className="px-5 py-3.5 font-medium">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-white/[0.06]">
                 {rows.map(({ lead, projectTitle, agentName }) => (
-                  <tr key={lead.id} className="transition hover:bg-white/[0.02]">
+                  <tr key={lead.id} className="transition hover:bg-white/[0.025]">
                     <td className="px-5 py-4">
-                      <Link
-                        href={`/dashboard/leads/${lead.id}`}
-                        className="font-medium text-violet-300 hover:text-violet-200"
-                      >
-                        {lead.name}
-                      </Link>
-                      <p className="text-xs text-zinc-500">{lead.email}</p>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-semibold text-violet-200">
+                          {lead.name.trim().slice(0, 1).toUpperCase() || "?"}
+                        </span>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/dashboard/leads/${lead.id}`}
+                            className="font-medium text-white transition hover:text-violet-200"
+                          >
+                            {lead.name}
+                          </Link>
+                          <p className="truncate text-xs text-zinc-500">{lead.email}</p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-5 py-4">
                       <p className="text-zinc-300">{projectTitle}</p>
@@ -201,7 +209,9 @@ export default async function DashboardLeadsPage({
                     <td className="px-5 py-4">
                       <p className="max-w-[220px] truncate text-zinc-400">{lead.message || "—"}</p>
                     </td>
-                    <td className="px-5 py-4 text-zinc-400">{formatDateTime(lead.createdAt)}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-xs text-zinc-400">
+                      {formatDateTime(lead.createdAt)}
+                    </td>
                     <td className="px-5 py-4">
                       <StatusBadge status={lead.status} />
                     </td>

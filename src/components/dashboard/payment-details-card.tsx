@@ -150,7 +150,7 @@ export function PaymentDetailsCard({
             </p>
             <Link
               href="/dashboard/payment-method"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
+              className="brand-btn-primary"
             >
               <CreditCard className="h-4 w-4" /> Update payment method
             </Link>
@@ -231,7 +231,7 @@ export function PaymentDetailsCard({
             href={payoneer.paymentLink}
             target="_blank"
             rel="noreferrer"
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
+            className="brand-btn-primary mt-4"
           >
             <Receipt className="h-4 w-4" /> Open payment link
           </a>

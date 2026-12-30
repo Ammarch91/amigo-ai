@@ -1,11 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
+import { Download, Receipt } from "lucide-react";
 import { db } from "@/lib/db";
 import { invoices, invoiceItems, payments, paymentEvidence, subscriptions } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
-import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
+import { BackLink, PageHeader, SectionHeader, StatusBadge, Card } from "@/components/ui-blocks";
 import { PaymentDetailsCard } from "@/components/dashboard/payment-details-card";
 import { formatMoney, formatDate } from "@/lib/format";
 
@@ -64,66 +64,74 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div>
-      <Link href="/dashboard/invoices" className="text-sm text-violet-300 hover:text-violet-200">
-        ← Back to invoices
-      </Link>
-      <div className="mt-4">
-        <PageHeader
-          title={invoice.invoiceNumber}
-          description={`Issued ${formatDate(invoice.issueDate)} · Due ${formatDate(invoice.dueDate)}`}
-          action={
-            <a
-              href={`/api/invoices/${invoice.id}/pdf`}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Download PDF
-            </a>
-          }
-        />
+      <div className="mb-4">
+        <BackLink href="/dashboard/invoices">Back to invoices</BackLink>
       </div>
+      <PageHeader
+        eyebrow="Invoice"
+        title={invoice.invoiceNumber}
+        icon={<Receipt className="h-5 w-5" aria-hidden="true" />}
+        description={`Issued ${formatDate(invoice.issueDate)} · Due ${formatDate(invoice.dueDate)}`}
+        action={<StatusBadge status={invoice.status} />}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Line items</h2>
-            <StatusBadge status={invoice.status} />
-          </div>
-          <table className="mt-4 w-full text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
-              <tr>
-                <th className="py-2.5 font-medium">Description</th>
-                <th className="py-2.5 text-center font-medium">Qty</th>
-                <th className="py-2.5 text-right font-medium">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {items.map((item) => (
-                <tr key={item.id}>
-                  <td className="py-3 text-zinc-200">{item.description}</td>
-                  <td className="py-3 text-center text-zinc-400">{item.quantity}</td>
-                  <td className="py-3 text-right text-zinc-200">
-                    {formatMoney(item.amountCents, invoice.currency)}
-                  </td>
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <Card>
+          <SectionHeader
+            title="Line items"
+            action={
+              <a
+                href={`/api/invoices/${invoice.id}/pdf`}
+                className="brand-btn-secondary py-2"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" /> Download PDF
+              </a>
+            }
+          />
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-white/10 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                <tr>
+                  <th className="py-2.5 font-medium">Description</th>
+                  <th className="py-2.5 text-center font-medium">Qty</th>
+                  <th className="py-2.5 text-right font-medium">Amount</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <dl className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm">
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {items.map((item) => (
+                  <tr key={item.id}>
+                    <td className="py-3 text-zinc-200">{item.description}</td>
+                    <td className="py-3 text-center text-zinc-400">{item.quantity}</td>
+                    <td className="whitespace-nowrap py-3 text-right tabular-nums text-zinc-200">
+                      {formatMoney(item.amountCents, invoice.currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <dl className="mt-5 space-y-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-zinc-400">Subtotal</dt>
-              <dd className="text-zinc-200">{formatMoney(invoice.subtotalCents, invoice.currency)}</dd>
+              <dd className="tabular-nums text-zinc-200">
+                {formatMoney(invoice.subtotalCents, invoice.currency)}
+              </dd>
             </div>
             {invoice.taxCents > 0 && (
               <div className="flex justify-between">
                 <dt className="text-zinc-400">Tax</dt>
-                <dd className="text-zinc-200">{formatMoney(invoice.taxCents, invoice.currency)}</dd>
+                <dd className="tabular-nums text-zinc-200">
+                  {formatMoney(invoice.taxCents, invoice.currency)}
+                </dd>
               </div>
             )}
-            <div className="flex justify-between text-base font-semibold">
+            <div className="flex justify-between border-t border-white/10 pt-2.5 text-base font-semibold">
               <dt className="text-white">Total</dt>
-              <dd className="text-white">{formatMoney(invoice.totalCents, invoice.currency)}</dd>
+              <dd className="tabular-nums text-white">
+                {formatMoney(invoice.totalCents, invoice.currency)}
+              </dd>
             </div>
           </dl>
         </Card>
@@ -161,8 +169,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
           />
           {invoice.notes && (
             <Card>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Notes</h2>
-              <p className="mt-3 whitespace-pre-line text-sm text-zinc-300">{invoice.notes}</p>
+              <SectionHeader title="Notes" />
+              <p className="whitespace-pre-line text-sm text-zinc-300">{invoice.notes}</p>
             </Card>
           )}
         </div>

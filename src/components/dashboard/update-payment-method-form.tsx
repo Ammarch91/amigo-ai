@@ -63,7 +63,7 @@ function Inner() {
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label className="mb-1.5 block text-sm text-zinc-300">New card details</label>
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3.5">
+        <div className="brand-input px-3.5 py-3.5">
           <CardElement options={{ style: CARD_STYLE }} />
         </div>
       </div>
@@ -77,7 +77,7 @@ function Inner() {
       <button
         type="submit"
         disabled={!stripe || submitting}
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:opacity-95 disabled:opacity-50"
+        className="brand-btn-primary"
       >
         {submitting ? (
           <>

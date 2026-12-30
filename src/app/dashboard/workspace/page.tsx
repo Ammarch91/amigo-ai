@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { desc, eq } from "drizzle-orm";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Globe, Lock, Palette } from "lucide-react";
 import { db } from "@/lib/db";
 import { agents, projects } from "@/lib/schema";
 import { getSession } from "@/lib/session";
@@ -31,26 +31,42 @@ export default async function DashboardWorkspacePage() {
     return (
       <div>
         <PageHeader
+          eyebrow="Build"
           title="Workspace branding"
+          icon={<Palette className="h-5 w-5" aria-hidden="true" />}
           description="Make published chat pages feel like your own — logo, colours, footer and a custom domain."
         />
-        <div className="brand-card flex flex-col items-start gap-4 p-8">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
-            <Lock className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-lg font-semibold text-white">Branding is a Scale feature</h2>
-            <p className="mt-1 max-w-xl text-sm text-zinc-400">
+        <div className="brand-panel relative overflow-hidden p-8 sm:p-10">
+          <div
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-fuchsia-500/15 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative max-w-xl">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-500/25 bg-violet-500/15 text-violet-200">
+              <Lock className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="brand-eyebrow mt-5">Scale feature</p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
+              Make every chat page unmistakably yours
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-400">
               Custom branding, a white-label footer and your own domain are included on the Scale
-              plan. Upgrade to make every chat page yours.
+              plan. Upgrade to control how your assistants look and where they live.
             </p>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              <li className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-sm text-zinc-300">
+                <Palette className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                Logo, colours and chat footer
+              </li>
+              <li className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-sm text-zinc-300">
+                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                White-label + custom domain
+              </li>
+            </ul>
+            <Link href="/dashboard/plan" className="brand-btn-primary mt-6">
+              See plans <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link
-            href="/dashboard/plan"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-          >
-            See plans <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
     );
@@ -61,7 +77,9 @@ export default async function DashboardWorkspacePage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Build"
         title="Workspace branding"
+        icon={<Palette className="h-5 w-5" aria-hidden="true" />}
         description="Make published chat pages feel like your own — logo, colours, footer and a custom domain."
       />
       <WorkspaceBrandingForm

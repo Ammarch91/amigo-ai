@@ -60,7 +60,7 @@ export function LeadStatusForm({
           value={status}
           onChange={(e) => setStatus(e.target.value)}
           disabled={pending}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white focus:border-violet-500/60 focus:outline-none disabled:opacity-60"
+          className="brand-input"
         >
           {LEAD_STATUSES.map((value) => (
             <option key={value} value={value}>
@@ -77,7 +77,7 @@ export function LeadStatusForm({
       <button
         type="submit"
         disabled={pending || status === saved}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="brand-btn-primary w-full"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         {pending ? "Saving…" : "Update status"}

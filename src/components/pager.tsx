@@ -47,17 +47,17 @@ export function Pager({
     "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-sm transition";
 
   return (
-    <div className="flex flex-col gap-3 border-t border-white/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-white/[0.07] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-zinc-500">
         Showing <span className="text-zinc-300">{from}</span>–<span className="text-zinc-300">{to}</span> of{" "}
         <span className="text-zinc-300">{total}</span>
       </p>
-      <nav className="flex items-center gap-1.5" aria-label="Pagination">
+      <nav className="flex flex-wrap items-center gap-1.5" aria-label="Pagination">
         {current > 1 ? (
           <Link
             href={href(current - 1)}
             aria-label="Previous page"
-            className={`${baseBtn} border-white/10 text-zinc-300 hover:border-violet-500/40 hover:text-white`}
+            className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white`}
           >
             <ChevronLeft className="h-4 w-4" />
           </Link>
@@ -79,7 +79,7 @@ export function Pager({
             <Link
               key={p}
               href={href(p)}
-              className={`${baseBtn} border-white/10 text-zinc-300 hover:border-violet-500/40 hover:text-white`}
+              className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white`}
             >
               {p}
             </Link>
@@ -89,7 +89,7 @@ export function Pager({
           <Link
             href={href(current + 1)}
             aria-label="Next page"
-            className={`${baseBtn} border-white/10 text-zinc-300 hover:border-violet-500/40 hover:text-white`}
+            className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white`}
           >
             <ChevronRight className="h-4 w-4" />
           </Link>

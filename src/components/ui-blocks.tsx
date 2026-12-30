@@ -1,6 +1,83 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowLeft, Sparkles } from "lucide-react";
 
 export function PageHeader({
+  title,
+  description,
+  action,
+  eyebrow,
+  icon,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  eyebrow?: string;
+  icon?: ReactNode;
+}) {
+  return (
+    <div className="mb-8 flex flex-col gap-5 border-b border-white/[0.07] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {eyebrow ? <p className="brand-eyebrow mb-2.5">{eyebrow}</p> : null}
+        <div className="flex items-center gap-3.5">
+          {icon ? <span className="brand-icon-chip h-11 w-11 rounded-2xl">{icon}</span> : null}
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-[2rem] sm:leading-tight">
+            {title}
+          </h1>
+        </div>
+        {description && (
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">{description}</p>
+        )}
+      </div>
+      {action ? <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
+    </div>
+  );
+}
+
+const statTones = {
+  violet: "border-violet-500/20 bg-violet-500/10 text-violet-200",
+  fuchsia: "border-fuchsia-500/20 bg-fuchsia-500/10 text-fuchsia-200",
+  emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-200",
+  amber: "border-amber-500/20 bg-amber-500/10 text-amber-200",
+  sky: "border-sky-500/20 bg-sky-500/10 text-sky-200",
+} as const;
+
+export function StatCard({
+  label,
+  value,
+  hint,
+  icon,
+  tone = "violet",
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  icon?: ReactNode;
+  tone?: keyof typeof statTones;
+}) {
+  return (
+    <div className="brand-card group relative overflow-hidden p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/30">
+      <div
+        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-violet-500/10 blur-2xl transition group-hover:bg-violet-500/20"
+        aria-hidden="true"
+      />
+      <div className="relative flex items-start justify-between gap-3">
+        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500">{label}</p>
+        {icon ? (
+          <span
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${statTones[tone]}`}
+          >
+            {icon}
+          </span>
+        ) : null}
+      </div>
+      <p className="relative mt-2.5 text-2xl font-semibold tracking-tight text-white">{value}</p>
+      {hint && <p className="relative mt-1.5 text-xs leading-relaxed text-zinc-500">{hint}</p>}
+    </div>
+  );
+}
+
+export function SectionHeader({
   title,
   description,
   action,
@@ -10,31 +87,28 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1.5 text-sm text-zinc-400">{description}</p>}
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-zinc-500">{description}</p> : null}
       </div>
       {action}
     </div>
   );
 }
 
-export function StatCard({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-}) {
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="brand-card p-5">
-      <p className="text-xs uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="mt-2 text-2xl font-semibold text-white">{value}</p>
-      {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
-    </div>
+    <Link
+      href={href}
+      className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+    >
+      <ArrowLeft
+        className="h-3.5 w-3.5 transition group-hover:-translate-x-0.5"
+        aria-hidden="true"
+      />
+      {children}
+    </Link>
   );
 }
 
@@ -64,7 +138,7 @@ const statusStyles: Record<string, string> = {
   not_started: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
   planning: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   testing: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  ready: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  ready: "bg-emerald-500/15 text-emerald-300 border-emerald-400/30",
   on_hold: "bg-orange-500/15 text-orange-300 border-orange-500/30",
   open: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   waiting_for_customer: "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
@@ -96,16 +170,27 @@ export function EmptyState({
   title,
   description,
   action,
+  icon,
 }: {
   title: string;
   description: string;
   action?: ReactNode;
+  icon?: ReactNode;
 }) {
   return (
-    <div className="brand-card p-10 text-center">
-      <h3 className="text-base font-semibold text-white">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">{description}</p>
-      {action && <div className="mt-6 flex justify-center">{action}</div>}
+    <div className="brand-card relative overflow-hidden px-6 py-12 text-center">
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-40 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/15 blur-3xl"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-500/20 bg-violet-500/10 text-violet-200">
+        {icon ?? <Sparkles className="h-5 w-5" aria-hidden="true" />}
+      </div>
+      <h3 className="relative mt-4 text-base font-semibold text-white">{title}</h3>
+      <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
+        {description}
+      </p>
+      {action && <div className="relative mt-6 flex justify-center">{action}</div>}
     </div>
   );
 }

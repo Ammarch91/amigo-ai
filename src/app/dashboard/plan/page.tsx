@@ -2,6 +2,7 @@ import { asc, desc, eq, isNull, and } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { orders, payments, pricingPackages } from "@/lib/schema";
 import { getSession } from "@/lib/session";
+import { CreditCard } from "lucide-react";
 import { PageHeader } from "@/components/ui-blocks";
 import {
   PlanOverview,
@@ -114,7 +115,9 @@ export default async function MyPlanPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Billing"
         title="Plan & usage"
+        icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
         description="Manage your subscription, see what's included and track your usage each month."
       />
       <PlanOverview

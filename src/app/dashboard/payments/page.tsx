@@ -1,4 +1,5 @@
 import { desc, eq, sql } from "drizzle-orm";
+import { CreditCard, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
 import { payments } from "@/lib/schema";
 import { getSession } from "@/lib/session";
@@ -32,46 +33,59 @@ export default async function MyPaymentsPage({
 
   return (
     <div>
-      <PageHeader title="Payments" description="Payment requests and verified payments on your account." />
+      <PageHeader
+        eyebrow="Billing"
+        title="Payments"
+        icon={<Wallet className="h-5 w-5" aria-hidden="true" />}
+        description="Payment requests and verified payments on your account."
+      />
 
       {rows.length === 0 ? (
         <EmptyState
+          icon={<CreditCard className="h-5 w-5" aria-hidden="true" />}
           title="No payments yet"
           description="When we issue a payment request for your subscription it will appear here."
         />
       ) : (
-        <div className="brand-card">
+        <div className="brand-card overflow-hidden">
           <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
-              <tr>
-                <th className="px-5 py-3.5 font-medium">Reference</th>
-                <th className="px-5 py-3.5 font-medium">Type</th>
-                <th className="px-5 py-3.5 font-medium">Amount</th>
-                <th className="px-5 py-3.5 font-medium">Date</th>
-                <th className="px-5 py-3.5 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/5">
-              {rows.map(({ payment }) => (
-                <tr key={payment.id}>
-                  <td className="px-5 py-4 font-medium text-white">{payment.transactionId}</td>
-                  <td className="px-5 py-4 capitalize text-zinc-300">
-                    {payment.paymentType.replace(/_/g, " ")}
-                  </td>
-                  <td className="px-5 py-4 text-zinc-200">
-                    {formatMoney(payment.amountCents, payment.currency)}
-                  </td>
-                  <td className="px-5 py-4 text-zinc-400">
-                    {formatDate(payment.paidAt ?? payment.createdAt)}
-                  </td>
-                  <td className="px-5 py-4">
-                    <StatusBadge status={payment.status} />
-                  </td>
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                <tr>
+                  <th className="px-5 py-3.5 font-medium">Reference</th>
+                  <th className="px-5 py-3.5 font-medium">Type</th>
+                  <th className="px-5 py-3.5 font-medium">Amount</th>
+                  <th className="px-5 py-3.5 font-medium">Date</th>
+                  <th className="px-5 py-3.5 font-medium">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {rows.map(({ payment }) => (
+                  <tr key={payment.id} className="transition hover:bg-white/[0.025]">
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                          <CreditCard className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="font-medium text-white">{payment.transactionId}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 capitalize text-zinc-300">
+                      {payment.paymentType.replace(/_/g, " ")}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 tabular-nums text-zinc-200">
+                      {formatMoney(payment.amountCents, payment.currency)}
+                    </td>
+                    <td className="px-5 py-4 text-zinc-400">
+                      {formatDate(payment.paidAt ?? payment.createdAt)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <StatusBadge status={payment.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
           <Pager page={current} total={total} basePath="/dashboard/payments" />
         </div>

@@ -33,7 +33,7 @@ type Workspace = {
 type ProjectLink = { id: number; title: string; ready: boolean };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 disabled:opacity-60";
+  "brand-input";
 
 function Toggle({
   checked,
@@ -437,7 +437,7 @@ export function WorkspaceBrandingForm({
                 >
                   I&apos;d like to book a call.
                 </div>
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                <div className="brand-input flex items-center gap-2 px-3 py-2">
                   <span className="flex-1 truncate text-xs text-zinc-600">Type your message…</span>
                   <span
                     className="flex h-6 w-6 items-center justify-center rounded-lg text-white"
@@ -502,7 +502,7 @@ export function WorkspaceBrandingForm({
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          className="brand-btn-primary"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save branding

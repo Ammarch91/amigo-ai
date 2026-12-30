@@ -46,14 +46,19 @@ export function SupportForm() {
 
   return (
     <form onSubmit={submit} className="brand-card space-y-4 p-6">
-      <h2 className="text-base font-semibold text-white">Submit a support request</h2>
+      <div>
+        <h2 className="text-base font-semibold text-white">Submit a support request</h2>
+        <p className="mt-1 text-xs text-zinc-500">
+          Share as much detail as you can so we can help faster.
+        </p>
+      </div>
       <div>
         <label htmlFor="subject" className="mb-1.5 block text-sm text-zinc-300">Subject</label>
         <input
           id="subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none focus:border-violet-500"
+          className="brand-input"
         />
       </div>
       <div>
@@ -62,7 +67,7 @@ export function SupportForm() {
           id="category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none focus:border-violet-500"
+          className="brand-input"
         >
           <option value="general">General question</option>
           <option value="billing">Billing or invoice</option>
@@ -77,14 +82,14 @@ export function SupportForm() {
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white outline-none focus:border-violet-500"
+          className="brand-input resize-y"
         />
       </div>
       {error && <p className="text-sm text-red-400">{error}</p>}
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+        className="brand-btn-primary"
       >
         {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</> : "Submit request"}
       </button>

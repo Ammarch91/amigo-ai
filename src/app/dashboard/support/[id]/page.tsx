@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
+import { LifeBuoy, MessageSquare } from "lucide-react";
 import { db } from "@/lib/db";
 import { supportMessages, supportTickets } from "@/lib/schema";
 import { getSession } from "@/lib/session";
-import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
+import { BackLink, PageHeader, SectionHeader, StatusBadge, Card } from "@/components/ui-blocks";
 import { TicketReplyForm } from "@/components/dashboard/ticket-reply-form";
 import { formatDateTime } from "@/lib/format";
 
@@ -26,43 +26,51 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
     .where(eq(supportMessages.ticketId, ticket.id))
     .orderBy(asc(supportMessages.createdAt));
 
+  const visible = messages.filter((m) => !m.isInternal);
+
   return (
-    <div>
-      <Link href="/dashboard/support" className="text-sm text-violet-300 hover:text-violet-200">
-        ← Back to support
-      </Link>
-      <div className="mt-4">
-        <PageHeader
-          title={ticket.subject}
-          description={`${ticket.ticketNumber} · opened ${formatDateTime(ticket.createdAt)}`}
-          action={<StatusBadge status={ticket.status} />}
-        />
+    <div className="max-w-3xl">
+      <div className="mb-4">
+        <BackLink href="/dashboard/support">Back to support</BackLink>
       </div>
+      <PageHeader
+        eyebrow="Support ticket"
+        title={ticket.subject}
+        icon={<LifeBuoy className="h-5 w-5" aria-hidden="true" />}
+        description={`${ticket.ticketNumber} · opened ${formatDateTime(ticket.createdAt)}`}
+        action={<StatusBadge status={ticket.status} />}
+      />
 
       <Card>
+        <SectionHeader
+          title="Conversation"
+          action={
+            <span className="brand-eyebrow gap-1.5">
+              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" /> {visible.length}
+            </span>
+          }
+        />
         <ul className="space-y-4">
-          {messages
-            .filter((m) => !m.isInternal)
-            .map((message) => (
-              <li
-                key={message.id}
-                className={`rounded-xl border p-4 ${
-                  message.authorRole === "admin"
-                    ? "border-violet-500/25 bg-violet-500/[0.06]"
-                    : "border-white/10"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
-                  <span className="font-medium text-zinc-300">
-                    {message.authorRole === "admin" ? "Amigo AI Support" : "You"}
-                  </span>
-                  <span>{formatDateTime(message.createdAt)}</span>
-                </div>
-                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-200">
-                  {message.body}
-                </p>
-              </li>
-            ))}
+          {visible.map((message) => (
+            <li
+              key={message.id}
+              className={`rounded-2xl border p-4 ${
+                message.authorRole === "admin"
+                  ? "border-violet-500/25 bg-violet-500/[0.06]"
+                  : "border-white/[0.08] bg-white/[0.02]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3 text-xs text-zinc-500">
+                <span className="font-medium text-zinc-300">
+                  {message.authorRole === "admin" ? "Amigo AI Support" : "You"}
+                </span>
+                <span>{formatDateTime(message.createdAt)}</span>
+              </div>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-zinc-200">
+                {message.body}
+              </p>
+            </li>
+          ))}
         </ul>
         {ticket.status !== "closed" && (
           <div className="mt-6 border-t border-white/10 pt-5">
