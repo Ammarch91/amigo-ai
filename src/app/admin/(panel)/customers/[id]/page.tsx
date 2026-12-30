@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bot, Repeat, UserRound, Wallet } from "lucide-react";
 import { notFound } from "next/navigation";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -15,7 +16,14 @@ import {
   subscriptions,
   user as users,
 } from "@/lib/schema";
-import { PageHeader, StatusBadge, Card, StatCard } from "@/components/ui-blocks";
+import {
+  BackLink,
+  PageHeader,
+  SectionHeader,
+  StatusBadge,
+  Card,
+  StatCard,
+} from "@/components/ui-blocks";
 import { CustomerNotesForm } from "@/components/admin/customer-notes-form";
 import { AccountManagerForm } from "@/components/admin/account-manager-form";
 import { SubscriptionActions } from "@/components/admin/subscription-actions";
@@ -99,23 +107,41 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
 
   return (
     <div>
-      <Link href="/admin/customers" className="text-sm text-violet-300 hover:text-violet-200">← Back to customers</Link>
-      <div className="mt-4">
-        <PageHeader
-          title={customer.name}
-          description={`${customer.email} · joined ${formatDate(customer.createdAt)}`}
-          action={<StatusBadge status={profile?.accountStatus ?? "active"} />}
+      <div className="mb-4">
+        <BackLink href="/admin/customers">Back to customers</BackLink>
+      </div>
+      <PageHeader
+        eyebrow="Customer"
+        title={customer.name}
+        icon={<UserRound className="h-5 w-5" aria-hidden="true" />}
+        description={`${customer.email} · joined ${formatDate(customer.createdAt)}`}
+        action={<StatusBadge status={profile?.accountStatus ?? "active"} />}
+      />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Assistants"
+          value={String(projectRows.length)}
+          icon={<Bot className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
+        <StatCard
+          label="Subscriptions"
+          value={String(subRows.length)}
+          icon={<Repeat className="h-4 w-4" aria-hidden="true" />}
+          tone="fuchsia"
+        />
+        <StatCard
+          label="Verified revenue"
+          value={formatMoney(collected)}
+          icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Assistants" value={String(projectRows.length)} />
-        <StatCard label="Subscriptions" value={String(subRows.length)} />
-        <StatCard label="Verified revenue" value={formatMoney(collected)} />
-      </div>
-
       {subRows.length > 0 && (
-        <div className="mt-6 space-y-3">
+        <div className="mt-8 space-y-3">
+          <SectionHeader title="Subscriptions" />
           {subRows.map((sub) => (
             <Card key={sub.id}>
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -151,7 +177,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         </div>
       )}
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
         <CustomerNotesForm
           userId={customer.id}
           profile={{
@@ -176,10 +202,8 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           />
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Integrations
-            </h2>
-            <p className="mt-3 text-xs text-zinc-500">Google account</p>
+            <SectionHeader title="Integrations" />
+            <p className="text-xs text-zinc-500">Google account</p>
             <p className="mt-0.5 text-sm text-zinc-200">
               {googleConnection
                 ? googleConnection.email || "Connected"
@@ -195,7 +219,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                 const webhooksCount = webhookCountByProject.get(p.id) ?? 0;
                 const workflowsCount = workflowCountByProject.get(p.id) ?? 0;
                 return (
-                  <div key={p.id} className="rounded-xl border border-white/10 p-3">
+                  <div key={p.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
                     <Link
                       href={`/admin/projects/${p.id}`}
                       className="text-sm font-medium text-white hover:text-violet-200"
@@ -244,10 +268,10 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           </Card>
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Payments</h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <SectionHeader title="Payments" />
+            <ul className="space-y-2 text-sm">
               {paymentRows.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3">
+                <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
                   <span className="text-zinc-300">{p.transactionId}</span>
                   <span className="flex items-center gap-2 text-zinc-200">
                     {formatMoney(p.amountCents, p.currency)} <StatusBadge status={p.status} />
@@ -259,11 +283,11 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           </Card>
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Assistants</h2>
-            <ul className="mt-4 space-y-2 text-sm">
+            <SectionHeader title="Assistants" />
+            <ul className="space-y-2 text-sm">
               {projectRows.map(({ project: p, agentStatus }) => (
                 <li key={p.id}>
-                  <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3 transition hover:border-violet-500/40">
+                  <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
                     <span className="text-white">{p.title}</span>
                     <AssistantStatusBadge status={agentStatus} />
                   </Link>

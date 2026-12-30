@@ -1,4 +1,5 @@
 import { and, desc, eq, sql } from "drizzle-orm";
+import { CheckCircle2, Clock, RotateCcw, Wallet, XCircle } from "lucide-react";
 import { db } from "@/lib/db";
 import { payments, invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
@@ -73,48 +74,71 @@ export default async function AdminPaymentsPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Billing"
         title="Payments"
+        icon={<Wallet className="h-5 w-5" aria-hidden="true" />}
         description="Subscription payments collected through Stripe. Paid payments count toward revenue; pending, failed and refunded payments are excluded."
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {summary.map((card) => (
-          <div key={card.label} className="brand-card p-4">
-            <p className="text-xs uppercase tracking-wider text-zinc-500">{card.label}</p>
-            <p className="mt-1.5 text-xl font-semibold text-white">{formatMoney(card.amount)}</p>
-            <p className="mt-0.5 text-xs text-zinc-500">
-              {card.count} payment{card.count === 1 ? "" : "s"}
-            </p>
-          </div>
-        ))}
+        {summary.map((card) => {
+          const meta =
+            card.label === "Paid"
+              ? { icon: CheckCircle2, tone: "border-emerald-500/20 bg-emerald-500/10 text-emerald-200" }
+              : card.label === "Pending"
+                ? { icon: Clock, tone: "border-amber-500/20 bg-amber-500/10 text-amber-200" }
+                : card.label === "Refunded"
+                  ? { icon: RotateCcw, tone: "border-sky-500/20 bg-sky-500/10 text-sky-200" }
+                  : { icon: XCircle, tone: "border-red-500/20 bg-red-500/10 text-red-200" };
+          const Icon = meta.icon;
+          return (
+            <div key={card.label} className="brand-card p-4 transition hover:-translate-y-0.5 hover:border-violet-500/30">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{card.label}</p>
+                <span className={`flex h-7 w-7 items-center justify-center rounded-lg border ${meta.tone}`}>
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-white">{formatMoney(card.amount)}</p>
+              <p className="mt-0.5 text-xs text-zinc-500">
+                {card.count} payment{card.count === 1 ? "" : "s"}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
-      <form className="mb-5 flex flex-wrap items-center gap-3" action="/admin/payments">
+      <form className="brand-card mb-5 flex flex-wrap items-center gap-3 p-4" action="/admin/payments">
+        <label htmlFor="admin-payment-status" className="sr-only">
+          Filter by status
+        </label>
         <select
+          id="admin-payment-status"
           name="status"
           defaultValue={status ?? ""}
-          className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+          className="brand-input w-full sm:w-[200px]"
         >
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
           ))}
         </select>
-        <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
+        <button type="submit" className="brand-btn-primary">
           Filter
         </button>
       </form>
 
       {rows.length === 0 ? (
         <EmptyState
+          icon={<Wallet className="h-5 w-5" aria-hidden="true" />}
           title="No payments yet"
           description="Subscription payments from Stripe and recorded payments appear here."
         />
       ) : (
-        <div className="brand-card">
+        <div className="brand-card overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full min-w-[1000px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+            <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
               <tr>
                 <th className="px-4 py-3.5 font-medium">Transaction</th>
                 <th className="px-4 py-3.5 font-medium">Customer</th>
@@ -126,9 +150,9 @@ export default async function AdminPaymentsPage({
                 <th className="px-4 py-3.5 font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/[0.06]">
               {rows.map(({ payment, invoiceNumber, customerName, customerEmail }) => (
-                <tr key={payment.id}>
+                <tr key={payment.id} className="transition hover:bg-white/[0.025]">
                   <td className="px-4 py-4">
                     <p className="font-medium text-white">{payment.transactionId}</p>
                     {invoiceNumber && (
@@ -139,7 +163,7 @@ export default async function AdminPaymentsPage({
                     <p className="text-zinc-200">{customerName ?? "Account removed"}</p>
                     <p className="text-xs text-zinc-500">{customerEmail ?? ""}</p>
                   </td>
-                  <td className="px-4 py-4 text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</td>
+                  <td className="whitespace-nowrap px-4 py-4 tabular-nums text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</td>
                   <td className="px-4 py-4 capitalize text-zinc-400">{payment.paymentType.replace(/_/g, " ")}</td>
                   <td className="px-4 py-4 text-zinc-400">{payment.paymentReference ?? "—"}</td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(payment.paidAt ?? payment.createdAt)}</td>

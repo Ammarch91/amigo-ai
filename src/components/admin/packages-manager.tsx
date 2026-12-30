@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Loader2, PackagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { EmptyState } from "@/components/ui-blocks";
 
 type Plan = {
   id: number;
@@ -238,18 +239,14 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
           The public pricing section shows the first three published plans, ordered by
           sort order.
         </p>
-        <button
-          type="button"
-          onClick={() => open("new")}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white"
-        >
+        <button type="button" onClick={() => open("new")} className="brand-btn-primary">
           <Plus className="h-4 w-4" /> Add plan
         </button>
       </div>
 
       {editing && (
         <div
-          className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center sm:p-6"
+          className="brand-scroll fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={editing === "new" ? "New pricing plan" : `Edit ${(editing as Plan).name}`}
@@ -257,16 +254,21 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
             if (event.target === event.currentTarget) setEditing(null);
           }}
         >
-          <div className="brand-card my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-6">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold text-white">
-                {editing === "new" ? "New pricing plan" : `Edit ${(editing as Plan).name}`}
-              </h2>
+          <div className="brand-panel my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto p-5 sm:p-6">
+            <div className="mb-5 flex items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+              <div className="flex items-center gap-3">
+                <span className="brand-icon-chip h-9 w-9 rounded-xl">
+                  <PackagePlus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="text-base font-semibold text-white">
+                  {editing === "new" ? "New pricing plan" : `Edit ${(editing as Plan).name}`}
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
                 aria-label="Close dialog"
-                className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-white/25 hover:text-white"
+                className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-violet-500/40 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -281,7 +283,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="pk-desc" className="mb-1.5 block text-sm text-zinc-300">Description</label>
-                  <textarea id="pk-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
+                  <textarea id="pk-desc" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="brand-input" />
                 </div>
                 <Field label="Monthly price (USD)" value={form.monthlyPrice} onChange={(v) => setForm({ ...form, monthlyPrice: v })} type="number" required />
                 <Field label="Yearly price (USD)" value={form.yearlyPrice} onChange={(v) => setForm({ ...form, yearlyPrice: v })} type="number" required />
@@ -291,7 +293,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 <Field label="Sort order" type="number" value={form.sortOrder} onChange={(v) => setForm({ ...form, sortOrder: v })} />
                 <div className="sm:col-span-2">
                   <label htmlFor="pk-features" className="mb-1.5 block text-sm text-zinc-300">Features (one per line)</label>
-                  <textarea id="pk-features" rows={5} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white" />
+                  <textarea id="pk-features" rows={5} value={form.features} onChange={(e) => setForm({ ...form, features: e.target.value })} className="brand-input" />
                 </div>
               </div>
 
@@ -306,13 +308,14 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                   <Field label="Webhooks per project" value={form.maxWebhooks} onChange={(v) => setForm({ ...form, maxWebhooks: v })} type="number" placeholder="Unlimited" />
                 </div>
                 <p className="mt-4 text-sm font-medium text-white">Included features</p>
-                <div className="mt-2 grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
+                <div className="mt-2 grid gap-2.5 text-sm text-zinc-300 sm:grid-cols-2">
                   {FEATURE_FIELDS.map((feature) => (
-                    <label key={feature.key} className="flex items-center gap-2">
+                    <label key={feature.key} className="flex items-center gap-2.5">
                       <input
                         type="checkbox"
                         checked={form[feature.key]}
                         onChange={(e) => setForm({ ...form, [feature.key]: e.target.checked })}
+                        className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500"
                       />
                       {feature.label}
                     </label>
@@ -324,19 +327,25 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 cycles bill automatically through Stripe.
               </p>
               <div className="flex flex-wrap gap-5 text-sm text-zinc-300">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} />
+                <label className="flex items-center gap-2.5">
+                  <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
                   Published
                 </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} />
+                <label className="flex items-center gap-2.5">
+                  <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
                   Featured
                 </label>
               </div>
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {error && (
+                <p className="rounded-xl border border-red-500/25 bg-red-500/[0.06] px-3.5 py-2.5 text-sm text-red-300">
+                  {error}
+                </p>
+              )}
               <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
-                <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-white/15 px-4 py-2.5 text-sm text-white">Cancel</button>
-                <button type="submit" disabled={pending} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">
+                <button type="button" onClick={() => setEditing(null)} className="brand-btn-secondary">
+                  Cancel
+                </button>
+                <button type="submit" disabled={pending} className="brand-btn-primary">
                   {pending && <Loader2 className="h-4 w-4 animate-spin" />} Save plan
                 </button>
               </div>
@@ -346,19 +355,26 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
       )}
 
       {packages.length === 0 && (
-        <div className="brand-card p-8 text-center text-sm text-zinc-400">
-          No plans yet. Add a plan to publish it on the pricing page.
-        </div>
+        <EmptyState
+          title="No plans yet"
+          description="Add a plan to publish it on the pricing page."
+          icon={<PackagePlus className="h-5 w-5" aria-hidden="true" />}
+        />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {packages.map((plan) => (
-          <div key={plan.id} className="brand-card flex h-full flex-col justify-between gap-4 p-5">
+          <div
+            key={plan.id}
+            className="brand-card group flex h-full flex-col justify-between gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/30"
+          >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium text-white">{plan.name}</p>
                 {plan.isFeatured && (
-                  <span className="rounded-full border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 text-[10px] uppercase text-violet-300">featured</span>
+                  <span className="rounded-full border border-fuchsia-500/30 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-fuchsia-300">
+                    featured
+                  </span>
                 )}
               </div>
               <p className="mt-1 break-words text-xs text-zinc-500">
@@ -381,16 +397,32 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 {plan.maxWebhooks === null ? "Unlimited" : plan.maxWebhooks} webhooks
               </p>
             </div>
-            <div className="flex items-center justify-between gap-2 border-t border-white/5 pt-3">
-              <span className={`rounded-full border px-2.5 py-0.5 text-xs ${plan.isPublished ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300" : "border-zinc-500/30 bg-zinc-500/15 text-zinc-300"}`}>
+            <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                  plan.isPublished
+                    ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                    : "border-zinc-500/30 bg-zinc-500/15 text-zinc-300"
+                }`}
+              >
                 {plan.isPublished ? "published" : "draft"}
               </span>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => open(plan)} className="rounded-lg border border-white/15 p-2 text-zinc-300" aria-label={`Edit ${plan.name}`}>
+                <button
+                  type="button"
+                  onClick={() => open(plan)}
+                  className="rounded-lg border border-white/10 p-2 text-zinc-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-white"
+                  aria-label={`Edit ${plan.name}`}
+                >
                   <Pencil className="h-4 w-4" />
                 </button>
                 {plan.isPublished && (
-                  <button type="button" onClick={() => archive(plan)} className="rounded-lg border border-red-500/30 p-2 text-red-300" aria-label={`Archive ${plan.name}`}>
+                  <button
+                    type="button"
+                    onClick={() => archive(plan)}
+                    className="rounded-lg border border-red-500/30 p-2 text-red-300 transition hover:bg-red-500/10"
+                    aria-label={`Archive ${plan.name}`}
+                  >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 )}
@@ -453,7 +485,7 @@ function Field({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+        className="brand-input"
       />
     </div>
   );

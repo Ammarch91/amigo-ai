@@ -1,6 +1,19 @@
 import Link from "next/link";
 import { count, desc, eq, gte, lte, sql, sum, and } from "drizzle-orm";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bot,
+  CalendarDays,
+  CalendarRange,
+  Clock,
+  LayoutDashboard,
+  Receipt,
+  Repeat,
+  TrendingDown,
+  TrendingUp,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import {
   agents,
@@ -11,7 +24,7 @@ import {
   invoices,
   pricingPackages,
 } from "@/lib/schema";
-import { PageHeader, StatCard, StatusBadge, Card } from "@/components/ui-blocks";
+import { PageHeader, StatCard, StatusBadge, Card, SectionHeader } from "@/components/ui-blocks";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate } from "@/lib/format";
 import { revenueByPeriod } from "@/lib/revenue";
@@ -237,20 +250,67 @@ export default async function AdminOverviewPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Overview"
         title="Business dashboard"
+        icon={<LayoutDashboard className="h-5 w-5" aria-hidden="true" />}
         description="Live figures from your database. Only verified payments count as revenue."
         action={<LiveRefresh updatedAt={new Date().toISOString()} />}
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total revenue (verified)" value={formatMoney(totalRevenue)} />
-        <StatCard label="Revenue this month" value={formatMoney(monthRevenue)} />
-        <StatCard label="Revenue this year" value={formatMoney(yearRevenue)} />
-        <StatCard label="Total customers" value={String(customerCountRow[0]?.v ?? 0)} hint={`${newCustomerRow[0]?.v ?? 0} new this month`} />
-        <StatCard label="Pending payments" value={String(pendingPaymentsRow[0]?.c ?? 0)} hint={`${formatMoney(pendingAmount)} awaiting`} />
-        <StatCard label="AI assistants" value={String(assistantTotalRow[0]?.v ?? 0)} hint={`${publishedAssistantsRow[0]?.v ?? 0} published`} />
-        <StatCard label="Active subscriptions" value={String(activeSubsRow[0]?.v ?? 0)} hint={`${formatMoney(Number(monthlyProjected[0]?.v ?? 0))} projected per period`} />
-        <StatCard label="Outstanding invoices" value={formatMoney(outstanding)} hint="Not counted as revenue" />
+        <StatCard
+          label="Total revenue (verified)"
+          value={formatMoney(totalRevenue)}
+          icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
+        />
+        <StatCard
+          label="Revenue this month"
+          value={formatMoney(monthRevenue)}
+          icon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
+        <StatCard
+          label="Revenue this year"
+          value={formatMoney(yearRevenue)}
+          icon={<CalendarRange className="h-4 w-4" aria-hidden="true" />}
+          tone="fuchsia"
+        />
+        <StatCard
+          label="Total customers"
+          value={String(customerCountRow[0]?.v ?? 0)}
+          hint={`${newCustomerRow[0]?.v ?? 0} new this month`}
+          icon={<Users className="h-4 w-4" aria-hidden="true" />}
+          tone="sky"
+        />
+        <StatCard
+          label="Pending payments"
+          value={String(pendingPaymentsRow[0]?.c ?? 0)}
+          hint={`${formatMoney(pendingAmount)} awaiting`}
+          icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
+        <StatCard
+          label="AI assistants"
+          value={String(assistantTotalRow[0]?.v ?? 0)}
+          hint={`${publishedAssistantsRow[0]?.v ?? 0} published`}
+          icon={<Bot className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
+        <StatCard
+          label="Active subscriptions"
+          value={String(activeSubsRow[0]?.v ?? 0)}
+          hint={`${formatMoney(Number(monthlyProjected[0]?.v ?? 0))} projected per period`}
+          icon={<Repeat className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
+        />
+        <StatCard
+          label="Outstanding invoices"
+          value={formatMoney(outstanding)}
+          hint="Not counted as revenue"
+          icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
       </div>
 
       <div className="mt-8">
@@ -318,14 +378,18 @@ export default async function AdminOverviewPage({
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Card>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Latest subscriptions</h2>
-            <Link href="/admin/subscriptions" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
-          </div>
-          <ul className="mt-4 space-y-3">
+          <SectionHeader
+            title="Latest subscriptions"
+            action={
+              <Link href="/admin/subscriptions" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+                View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <ul className="space-y-2.5">
             {latestSubscriptions.map(({ subscription, customerName, packageName }) => (
               <li key={subscription.id}>
-                <Link href="/admin/subscriptions" className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 transition hover:border-violet-500/40">
+                <Link href="/admin/subscriptions" className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{subscription.subscriptionNumber} · {customerName ?? "Customer"}</p>
                     <p className="mt-0.5 text-xs text-zinc-500">{packageName ?? "Plan"} · {formatDate(subscription.createdAt)}</p>
@@ -339,21 +403,25 @@ export default async function AdminOverviewPage({
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Latest payments</h2>
-            <Link href="/admin/payments" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
-          </div>
-          <ul className="mt-4 space-y-3">
+          <SectionHeader
+            title="Latest payments"
+            action={
+              <Link href="/admin/payments" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+                View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <ul className="space-y-2.5">
             {latestPayments.map(({ payment }) => (
-              <li key={payment.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
+              <li key={payment.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-white">{payment.transactionId}</p>
                   <p className="mt-0.5 text-xs text-zinc-500">
                     {payment.paymentType} · {formatDate(payment.createdAt)}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</span>
+                <div className="flex shrink-0 items-center gap-3">
+                  <span className="text-sm tabular-nums text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</span>
                   <StatusBadge status={payment.status} />
                 </div>
               </li>
@@ -363,18 +431,29 @@ export default async function AdminOverviewPage({
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recent customers</h2>
-            <Link href="/admin/customers" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
-          </div>
-          <ul className="mt-4 space-y-3">
+          <SectionHeader
+            title="Recent customers"
+            action={
+              <Link href="/admin/customers" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+                View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <ul className="space-y-2.5">
             {latestCustomers.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-white">{c.name}</p>
-                  <p className="truncate text-xs text-zinc-500">{c.email}</p>
-                </div>
-                <span className="text-xs text-zinc-500">{formatDate(c.createdAt)}</span>
+              <li key={c.id}>
+                <Link href={`/admin/customers/${c.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-semibold text-violet-200">
+                      {(c.name.trim().slice(0, 1) || "?").toUpperCase()}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-white">{c.name}</p>
+                      <p className="truncate text-xs text-zinc-500">{c.email}</p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-xs text-zinc-500">{formatDate(c.createdAt)}</span>
+                </Link>
               </li>
             ))}
             {latestCustomers.length === 0 && <p className="text-sm text-zinc-500">No customers yet.</p>}
@@ -382,14 +461,18 @@ export default async function AdminOverviewPage({
         </Card>
 
         <Card>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recent assistants</h2>
-            <Link href="/admin/projects" className="text-sm text-violet-300 hover:text-violet-200">View all</Link>
-          </div>
-          <ul className="mt-4 space-y-3">
+          <SectionHeader
+            title="Recent assistants"
+            action={
+              <Link href="/admin/projects" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+                View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <ul className="space-y-2.5">
             {latestProjects.map(({ project, agentStatus, customerName }) => (
               <li key={project.id}>
-                <Link href={`/admin/projects/${project.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/10 p-3.5 transition hover:border-violet-500/40">
+                <Link href={`/admin/projects/${project.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{project.title}</p>
                     <p className="mt-0.5 truncate text-xs text-zinc-500">

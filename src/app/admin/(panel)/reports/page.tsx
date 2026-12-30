@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { CalendarRange, CircleDollarSign, Download, Percent, RotateCcw, TrendingUp, Wallet, XCircle } from "lucide-react";
 import { and, eq, gte, lte, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { payments, invoices } from "@/lib/schema";
-import { PageHeader, StatCard, Card } from "@/components/ui-blocks";
+import { PageHeader, SectionHeader, StatCard, Card } from "@/components/ui-blocks";
 import { RevenueLineChart, CategoryPieChart } from "@/components/admin/charts";
 import { formatMoney } from "@/lib/format";
 import {
@@ -78,41 +79,81 @@ export default async function AdminReportsPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Billing"
         title="Revenue & reports"
+        icon={<TrendingUp className="h-5 w-5" aria-hidden="true" />}
         description="Only verified (paid) payments count as revenue. Unverified or failed payments are excluded."
       />
 
-      <form className="mb-6 flex flex-wrap items-end gap-3" action="/admin/reports">
+      <form className="brand-card mb-6 flex flex-wrap items-end gap-3 p-4" action="/admin/reports">
         <div>
-          <label htmlFor="rp-from" className="mb-1.5 block text-xs uppercase tracking-wider text-zinc-500">From</label>
-          <input id="rp-from" type="date" name="from" defaultValue={toDateInput(from)} className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white" />
+          <label htmlFor="rp-from" className="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">From</label>
+          <input id="rp-from" type="date" name="from" defaultValue={toDateInput(from)} className="brand-input w-[170px]" />
         </div>
         <div>
-          <label htmlFor="rp-to" className="mb-1.5 block text-xs uppercase tracking-wider text-zinc-500">To</label>
-          <input id="rp-to" type="date" name="to" defaultValue={toDateInput(to)} className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white" />
+          <label htmlFor="rp-to" className="mb-1.5 block text-[11px] uppercase tracking-[0.12em] text-zinc-500">To</label>
+          <input id="rp-to" type="date" name="to" defaultValue={toDateInput(to)} className="brand-input w-[170px]" />
         </div>
-        <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
+        <button type="submit" className="brand-btn-primary">
           Apply
         </button>
       </form>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Verified revenue" value={formatMoney(totalRevenueCents)} hint={`${toDateInput(from)} → ${toDateInput(to)}`} />
-        <StatCard label="One-time" value={formatMoney(oneTimeCents)} hint="Setup & project fees" />
-        <StatCard label="Recurring" value={formatMoney(recurringCents)} hint="Monthly / yearly plans" />
+        <StatCard
+          label="Verified revenue"
+          value={formatMoney(totalRevenueCents)}
+          hint={`${toDateInput(from)} → ${toDateInput(to)}`}
+          icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
+        />
+        <StatCard
+          label="One-time"
+          value={formatMoney(oneTimeCents)}
+          hint="Setup & project fees"
+          icon={<CircleDollarSign className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
+        <StatCard
+          label="Recurring"
+          value={formatMoney(recurringCents)}
+          hint="Monthly / yearly plans"
+          icon={<Percent className="h-4 w-4" aria-hidden="true" />}
+          tone="fuchsia"
+        />
         <StatCard
           label="Outstanding invoices"
           value={formatMoney(Number(outstanding[0]?.total ?? 0))}
           hint={`${outstanding[0]?.count ?? 0} unpaid invoice(s)`}
+          icon={<CalendarRange className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
         />
-        <StatCard label="Refunds" value={formatMoney(Number(refunds[0]?.total ?? 0))} hint={`${refunds[0]?.count ?? 0} payment(s)`} />
-        <StatCard label="Failed payments" value={String(failedCount[0]?.count ?? 0)} hint="In selected period" />
-        <StatCard label="Period" value={`${spanDays} days`} hint={granularity === "month" ? "Grouped by month" : "Grouped by day"} />
+        <StatCard
+          label="Refunds"
+          value={formatMoney(Number(refunds[0]?.total ?? 0))}
+          hint={`${refunds[0]?.count ?? 0} payment(s)`}
+          icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
+          tone="sky"
+        />
+        <StatCard
+          label="Failed payments"
+          value={String(failedCount[0]?.count ?? 0)}
+          hint="In selected period"
+          icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
+        <StatCard
+          label="Period"
+          value={`${spanDays} days`}
+          hint={granularity === "month" ? "Grouped by month" : "Grouped by day"}
+          icon={<CalendarRange className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Revenue over time</h2>
+          <SectionHeader title="Revenue over time" />
           <div className="mt-4">
             {series.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No verified payments in this period.</p>
@@ -123,8 +164,8 @@ export default async function AdminReportsPage({
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">By one-time vs recurring</h2>
-          <div className="mt-4">
+          <SectionHeader title="By one-time vs recurring" />
+          <div>
             {byType.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">No data.</p>
             ) : (
@@ -151,10 +192,10 @@ export default async function AdminReportsPage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Revenue by service</h2>
-          <ul className="mt-4 space-y-2 text-sm">
+          <SectionHeader title="Revenue by service" />
+          <ul className="space-y-2.5 text-sm">
             {byService.map((r) => (
-              <li key={r.service ?? "unassigned"} className="flex justify-between border-b border-white/5 pb-2 text-zinc-400">
+              <li key={r.service ?? "unassigned"} className="flex justify-between border-b border-white/[0.06] pb-2.5 text-zinc-400 last:border-0">
                 <span>{r.service ?? "Unassigned"}</span>
                 <span className="text-zinc-200">{formatMoney(Number(r.amountCents))}</span>
               </li>
@@ -164,10 +205,10 @@ export default async function AdminReportsPage({
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Top customers</h2>
-          <ul className="mt-4 space-y-2 text-sm">
+          <SectionHeader title="Top customers" />
+          <ul className="space-y-2.5 text-sm">
             {byCustomer.slice(0, 8).map((r) => (
-              <li key={r.customerId ?? r.email ?? "unknown"} className="flex justify-between border-b border-white/5 pb-2 text-zinc-400">
+              <li key={r.customerId ?? r.email ?? "unknown"} className="flex justify-between border-b border-white/[0.06] pb-2.5 text-zinc-400 last:border-0">
                 <span className="truncate">{r.name ?? r.email ?? "Unknown"}</span>
                 <span className="text-zinc-200">{formatMoney(Number(r.amountCents))}</span>
               </li>
@@ -178,16 +219,18 @@ export default async function AdminReportsPage({
       </div>
 
       <Card className="mt-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Export CSV</h2>
-        <p className="mt-1 text-xs text-zinc-500">Exports respect the selected date range (where applicable).</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <SectionHeader
+          title="Export CSV"
+          description="Exports respect the selected date range (where applicable)."
+        />
+        <div className="flex flex-wrap gap-2">
           {exportTypes.map((e) => (
             <a
               key={e.type}
               href={`/api/admin/reports/export?type=${e.type}&${query}`}
-              className="rounded-xl border border-white/15 px-3.5 py-2 text-sm text-zinc-200 transition hover:border-violet-500/40 hover:text-white"
+              className="brand-btn-secondary py-2 text-xs"
             >
-              {e.label}
+              <Download className="h-3.5 w-3.5" aria-hidden="true" /> {e.label}
             </a>
           ))}
         </div>

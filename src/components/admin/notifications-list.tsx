@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CheckCheck, Trash2 } from "lucide-react";
+import { CheckCheck, Loader2, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Notification = {
@@ -123,9 +123,9 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             type="button"
             onClick={markAll}
             disabled={markingAll || unread === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm text-zinc-200 disabled:opacity-50"
+            className="brand-btn-secondary py-2"
           >
-            <CheckCheck className="h-4 w-4" /> Mark all read
+            {markingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />} Mark all read
           </button>
           <button
             type="button"
@@ -133,7 +133,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             disabled={deletingAll}
             className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
           >
-            <Trash2 className="h-4 w-4" /> Delete all
+            {deletingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Delete all
           </button>
         </div>
       </div>
@@ -142,7 +142,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
         {notifications.map((n) => (
           <div
             key={n.id}
-            className={`brand-card flex flex-wrap items-start justify-between gap-3 p-4 ${n.readAt ? "opacity-70" : ""}`}
+            className={`brand-card flex flex-wrap items-start justify-between gap-3 p-4 transition ${n.readAt ? "opacity-70" : ""}`}
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -156,7 +156,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             </div>
             <div className="flex items-center gap-2">
               {n.link && (
-                <a href={n.link} className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-300">
+                <a href={n.link} className="rounded-lg border border-white/15 bg-white/[0.02] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white">
                   Open
                 </a>
               )}
@@ -165,9 +165,15 @@ export function NotificationsList({ notifications }: { notifications: Notificati
                   type="button"
                   onClick={() => markRead(n.id)}
                   disabled={pendingId === n.id}
-                  className="rounded-lg border border-violet-500/30 px-3 py-1.5 text-xs text-violet-300 disabled:opacity-50"
+                  className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs text-violet-300 transition hover:bg-violet-500/15 disabled:opacity-50"
                 >
-                  Mark read
+                  {pendingId === n.id ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Marking…
+                    </span>
+                  ) : (
+                    "Mark read"
+                  )}
                 </button>
               )}
               <button
@@ -177,7 +183,12 @@ export function NotificationsList({ notifications }: { notifications: Notificati
                 aria-label="Delete notification"
                 className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Delete
+                {deletingId === n.id ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" />
+                )}{" "}
+                Delete
               </button>
             </div>
           </div>

@@ -16,14 +16,27 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     .where(and(eq(notifications.audience, "admin"), isNull(notifications.readAt)));
 
   return (
-    <div className="min-h-screen bg-[#05040a]">
-      <AdminSidebar
-        email={session.user.email}
-        name={session.user.name}
-        unreadCount={Number(unread?.v ?? 0)}
+    <div className="brand-shell relative min-h-screen overflow-x-clip">
+      <div
+        className="brand-grid pointer-events-none fixed inset-0 opacity-[0.16] [mask-image:radial-gradient(ellipse_at_top,black,transparent_65%)]"
+        aria-hidden="true"
       />
-      <div className="lg:pl-64">
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      <div
+        className="pointer-events-none fixed -left-40 top-1/3 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative">
+        <AdminSidebar
+          email={session.user.email}
+          name={session.user.name}
+          unreadCount={Number(unread?.v ?? 0)}
+        />
+        <div className="lg:pl-[268px]">
+          <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-10 lg:py-10">
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   );

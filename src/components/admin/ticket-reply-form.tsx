@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { SectionHeader } from "@/components/ui-blocks";
 
 const STATUSES = ["open", "in_progress", "waiting_for_customer", "resolved", "closed"] as const;
 
@@ -59,40 +60,47 @@ export function TicketReplyForm({ ticketId, status }: { ticketId: number; status
 
   return (
     <div className="brand-card p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-white">Respond</h2>
-        <label className="flex items-center gap-2 text-sm text-zinc-300">
-          Status:
-          <select
-            value={statusValue}
-            onChange={(e) => updateStatus(e.target.value)}
-            disabled={statusPending}
-            className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-sm capitalize text-white"
-          >
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <SectionHeader
+        title="Respond"
+        action={
+          <label className="flex items-center gap-2 text-sm text-zinc-300">
+            <span className="text-xs text-zinc-500">Status</span>
+            <select
+              value={statusValue}
+              onChange={(e) => updateStatus(e.target.value)}
+              disabled={statusPending}
+              className="brand-input w-auto py-1.5 pl-3 pr-9 text-xs capitalize"
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+              ))}
+            </select>
+          </label>
+        }
+      />
 
-      <form onSubmit={submit} className="mt-4 space-y-3">
+      <form onSubmit={submit} className="mt-2 space-y-3">
         <textarea
           rows={4}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={internal ? "Internal note (not visible to the customer)…" : "Write a reply to the customer…"}
-          className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-sm text-white"
+          className="brand-input"
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-sm text-zinc-300">
-            <input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} />
+          <label className="flex items-center gap-2.5 text-sm text-zinc-300">
+            <input
+              type="checkbox"
+              checked={internal}
+              onChange={(e) => setInternal(e.target.checked)}
+              className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500"
+            />
             Internal note only
           </label>
           <button
             type="submit"
             disabled={pending || body.trim().length < 2}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            className="brand-btn-primary"
           >
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             {internal ? "Add note" : "Send reply"}

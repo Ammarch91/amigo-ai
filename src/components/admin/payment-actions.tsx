@@ -65,8 +65,9 @@ export function PaymentActions({
             type="button"
             disabled={pending !== null}
             onClick={() => void verifyPayment()}
-            className="rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
+            {pending === "verify" && <Loader2 className="h-3 w-3 animate-spin" />}
             {pending === "verify" ? "Verifying…" : "Verify paid"}
           </button>
         )}
@@ -75,9 +76,9 @@ export function PaymentActions({
             type="button"
             disabled={pending !== null}
             onClick={() => patch({ action: "set_status", status: "failed" }, "failed")}
-            className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 disabled:opacity-50"
+            className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
           >
-            Mark failed
+            {pending === "failed" ? "Saving…" : "Mark failed"}
           </button>
         )}
         {payment.status === "paid" && (
@@ -85,7 +86,7 @@ export function PaymentActions({
             type="button"
             disabled={pending !== null}
             onClick={() => void refundPayment()}
-            className="rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 disabled:opacity-50"
+            className="rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 transition hover:bg-orange-500/10 disabled:opacity-50"
           >
             {pending === "refund" ? "Saving…" : "Mark refunded"}
           </button>
@@ -101,7 +102,7 @@ export function PaymentActions({
           type="button"
           disabled={pending !== null}
           onClick={() => patch({ action: "verify" }, "verify")}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="brand-btn-primary"
         >
           {pending === "verify" && <Loader2 className="h-4 w-4 animate-spin" />}
           Verify payment

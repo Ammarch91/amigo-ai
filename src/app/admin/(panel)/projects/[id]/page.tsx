@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq, sql } from "drizzle-orm";
+import { Bot, CalendarCheck, Clock, MessageSquare, UsersRound } from "lucide-react";
 import { db } from "@/lib/db";
 import { bookings, conversations, leads, projects, user as users } from "@/lib/schema";
-import { PageHeader, StatCard } from "@/components/ui-blocks";
+import { BackLink, PageHeader, SectionHeader, StatCard } from "@/components/ui-blocks";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { AssistantDeleteButton } from "@/components/admin/assistant-delete-button";
 import { getAgentByProject } from "@/lib/agents";
@@ -60,32 +61,51 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
 
   return (
     <div>
-      <Link href="/admin/projects" className="text-sm text-violet-300 hover:text-violet-200">
-        ← Back to assistants
-      </Link>
-      <div className="mt-4">
-        <PageHeader
-          title={project.title}
-          description={`${row.customerName ?? row.customerEmail ?? "Account removed"} · Created ${formatDate(project.createdAt)}`}
-          action={<AssistantStatusBadge status={agent?.status} />}
-        />
+      <div className="mb-4">
+        <BackLink href="/admin/projects">Back to assistants</BackLink>
       </div>
+      <PageHeader
+        eyebrow="Assistant"
+        title={project.title}
+        icon={<Bot className="h-5 w-5" aria-hidden="true" />}
+        description={`${row.customerName ?? row.customerEmail ?? "Account removed"} · Created ${formatDate(project.createdAt)}`}
+        action={<AssistantStatusBadge status={agent?.status} />}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Conversations" value={String(Number(stats?.conversations ?? 0))} />
-        <StatCard label="Leads captured" value={String(Number(stats?.leads ?? 0))} />
-        <StatCard label="Confirmed bookings" value={String(Number(stats?.bookings ?? 0))} />
-        <StatCard label="Last updated" value={formatDate(lastUpdated)} hint="Assistant configuration" />
+        <StatCard
+          label="Conversations"
+          value={String(Number(stats?.conversations ?? 0))}
+          icon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
+        <StatCard
+          label="Leads captured"
+          value={String(Number(stats?.leads ?? 0))}
+          icon={<UsersRound className="h-4 w-4" aria-hidden="true" />}
+          tone="sky"
+        />
+        <StatCard
+          label="Confirmed bookings"
+          value={String(Number(stats?.bookings ?? 0))}
+          icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
+        />
+        <StatCard
+          label="Last updated"
+          value={formatDate(lastUpdated)}
+          hint="Assistant configuration"
+          icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <section className="brand-card p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Assistant configuration
-            </h2>
-            <AssistantStatusBadge status={agent?.status} />
-          </div>
+          <SectionHeader
+            title="Assistant configuration"
+            action={<AssistantStatusBadge status={agent?.status} />}
+          />
 
           {project.description && (
             <p className="mt-4 text-sm leading-relaxed text-zinc-400">{project.description}</p>
@@ -114,9 +134,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
               </dl>
 
               <div className="mt-6 border-t border-white/10 pt-5">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-                  Knowledge & content
-                </h3>
+                <SectionHeader title="Knowledge & content" />
                 <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                   <Detail label="Knowledge base">
                     {agent.knowledgeBase
@@ -155,8 +173,8 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
 
         <aside className="space-y-6">
           <section className="brand-card h-fit p-6 text-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Customer</h2>
-            <dl className="mt-4 space-y-3">
+            <SectionHeader title="Customer" />
+            <dl className="space-y-3">
               <Detail label="Name">{row.customerName ?? "Account removed"}</Detail>
               {row.customerEmail && <Detail label="Email">{row.customerEmail}</Detail>}
               <Detail label="Created">{formatDate(project.createdAt)}</Detail>
@@ -178,13 +196,13 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
           </section>
 
           <section className="brand-card p-6 text-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Public page</h2>
+            <SectionHeader title="Public page" />
             {isPublished ? (
               <a
                 href={`/a/${project.id}`}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200"
+                className="brand-btn-secondary mt-3 py-2"
               >
                 Open public chat page ↗
               </a>
@@ -197,8 +215,8 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
           </section>
 
           <section className="brand-card p-6 text-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Actions</h2>
-            <p className="mt-3 text-xs text-zinc-500">
+            <SectionHeader title="Actions" />
+            <p className="text-xs text-zinc-500">
               Assistants are created and configured by customers. Use this view for support,
               monitoring and moderation.
             </p>

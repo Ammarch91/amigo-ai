@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export function SubscriptionActions({
@@ -91,11 +92,12 @@ export function SubscriptionActions({
               type="button"
               disabled={pending !== null}
               onClick={() => void endTrial()}
-              className="rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 transition hover:bg-orange-500/10 disabled:opacity-40"
             >
+              {pending === "end_trial" && <Loader2 className="h-3 w-3 animate-spin" />}
               {pending === "end_trial" ? "Ending…" : "End trial now"}
             </button>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 pl-2">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 pl-2 transition focus-within:border-violet-500/50">
               <input
                 type="number"
                 min={1}
@@ -109,8 +111,9 @@ export function SubscriptionActions({
                 type="button"
                 disabled={pending !== null}
                 onClick={() => act({ action: "extend_trial", days }, "extend_trial")}
-                className="rounded-r-lg px-2.5 py-1.5 text-xs text-emerald-300 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-r-lg px-2.5 py-1.5 text-xs text-emerald-300 transition hover:bg-emerald-500/10 disabled:opacity-40"
               >
+                {pending === "extend_trial" && <Loader2 className="h-3 w-3 animate-spin" />}
                 {pending === "extend_trial" ? "Extending…" : "Extend trial"}
               </button>
             </span>
@@ -121,8 +124,9 @@ export function SubscriptionActions({
             type="button"
             disabled={pending !== null}
             onClick={() => void cancelAtPeriodEnd()}
-            className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 transition hover:bg-red-500/10 disabled:opacity-40"
           >
+            {pending === "cancel" && <Loader2 className="h-3 w-3 animate-spin" />}
             {pending === "cancel" ? "Cancelling…" : "Cancel plan"}
           </button>
         )}
@@ -137,8 +141,9 @@ export function SubscriptionActions({
         type="button"
         disabled={pending !== null || cancelled}
         onClick={() => act({ action: "generate_invoice" }, "invoice")}
-        className="rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 disabled:opacity-40"
       >
+        {pending === "invoice" && <Loader2 className="h-3 w-3 animate-spin" />}
         {pending === "invoice" ? "Generating…" : "Generate next invoice"}
       </button>
       {status === "active" && (
@@ -146,8 +151,9 @@ export function SubscriptionActions({
           type="button"
           disabled={pending !== null}
           onClick={() => act({ action: "set_status", status: "past_due" }, "past_due")}
-          className="rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/30 px-3 py-1.5 text-xs text-orange-300 transition hover:bg-orange-500/10 disabled:opacity-40"
         >
+          {pending === "past_due" && <Loader2 className="h-3 w-3 animate-spin" />}
           Mark past due
         </button>
       )}
@@ -156,8 +162,9 @@ export function SubscriptionActions({
           type="button"
           disabled={pending !== null}
           onClick={() => act({ action: "set_status", status: "active" }, "active")}
-          className="rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs text-emerald-300 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 px-3 py-1.5 text-xs text-emerald-300 transition hover:bg-emerald-500/10 disabled:opacity-40"
         >
+          {pending === "active" && <Loader2 className="h-3 w-3 animate-spin" />}
           Reactivate
         </button>
       )}
@@ -166,8 +173,9 @@ export function SubscriptionActions({
           type="button"
           disabled={pending !== null}
           onClick={() => void cancelSchedule()}
-          className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 transition hover:bg-red-500/10 disabled:opacity-40"
         >
+          {pending === "cancel" && <Loader2 className="h-3 w-3 animate-spin" />}
           Cancel
         </button>
       )}

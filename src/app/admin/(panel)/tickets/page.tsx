@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { LifeBuoy } from "lucide-react";
 import { db } from "@/lib/db";
 import { supportTickets, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
@@ -36,31 +37,44 @@ export default async function AdminTicketsPage({
 
   return (
     <div>
-      <PageHeader title="Support tickets" description="Customer conversations, replies and internal notes." />
+      <PageHeader
+        eyebrow="Operations"
+        title="Support tickets"
+        icon={<LifeBuoy className="h-5 w-5" aria-hidden="true" />}
+        description="Customer conversations, replies and internal notes."
+      />
 
-      <form className="mb-5 flex flex-wrap gap-3" action="/admin/tickets">
+      <form className="brand-card mb-5 flex flex-wrap items-center gap-3 p-4" action="/admin/tickets">
+        <label htmlFor="admin-ticket-status" className="sr-only">
+          Filter by status
+        </label>
         <select
+          id="admin-ticket-status"
           name="status"
           defaultValue={status ?? ""}
-          className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+          className="brand-input w-full sm:w-[200px]"
         >
           <option value="">All statuses</option>
           {STATUSES.map((s) => (
             <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
           ))}
         </select>
-        <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
+        <button type="submit" className="brand-btn-primary">
           Filter
         </button>
       </form>
 
       {rows.length === 0 ? (
-        <EmptyState title="No tickets" description="Support requests from customers will appear here." />
+        <EmptyState
+          icon={<LifeBuoy className="h-5 w-5" aria-hidden="true" />}
+          title="No tickets"
+          description="Support requests from customers will appear here."
+        />
       ) : (
-        <div className="brand-card">
+        <div className="brand-card overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+            <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
               <tr>
                 <th className="px-5 py-3.5 font-medium">Ticket</th>
                 <th className="px-5 py-3.5 font-medium">Customer</th>
@@ -70,18 +84,18 @@ export default async function AdminTicketsPage({
                 <th className="px-5 py-3.5 font-medium">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/[0.06]">
               {rows.map(({ ticket, customerName, customerEmail }) => (
-                <tr key={ticket.id} className="transition hover:bg-white/[0.02]">
+                <tr key={ticket.id} className="transition hover:bg-white/[0.025]">
                   <td className="px-5 py-4">
-                    <Link href={`/admin/tickets/${ticket.id}`} className="font-medium text-violet-300 hover:text-violet-200">
+                    <Link href={`/admin/tickets/${ticket.id}`} className="font-medium text-white transition hover:text-violet-200">
                       {ticket.ticketNumber}
                     </Link>
                     <p className="mt-0.5 max-w-xs truncate text-xs text-zinc-500">{ticket.subject}</p>
                   </td>
                   <td className="px-5 py-4">
                     <p className="text-zinc-200">{customerName ?? "Customer"}</p>
-                    <p className="text-xs text-zinc-500">{customerEmail ?? ""}</p>
+                    <p className="truncate text-xs text-zinc-500">{customerEmail ?? ""}</p>
                   </td>
                   <td className="px-5 py-4 capitalize text-zinc-400">{ticket.category.replace(/_/g, " ")}</td>
                   <td className="px-5 py-4 capitalize text-zinc-400">{ticket.priority}</td>

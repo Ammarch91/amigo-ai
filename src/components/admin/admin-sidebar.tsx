@@ -12,18 +12,24 @@ import {
   Inbox,
   LayoutDashboard,
   LifeBuoy,
+  Loader2,
   LogOut,
-  Menu,
   Receipt,
   Repeat,
   Settings,
   TrendingUp,
   Users,
-  X,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
-const sections = [
+type NavItem = {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact?: boolean;
+};
+
+const sections: { heading?: string; items: NavItem[] }[] = [
   {
     items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true }],
   },
@@ -56,6 +62,13 @@ const sections = [
   },
 ];
 
+function initials(name: string, email: string) {
+  const source = name?.trim() || email;
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return source.slice(0, 2).toUpperCase();
+}
+
 export function AdminSidebar({
   email,
   name,
@@ -67,122 +80,180 @@ export function AdminSidebar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
-    await authClient.signOut();
-    router.push("/admin/login");
-    router.refresh();
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await authClient.signOut();
+      router.push("/admin/login");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
   }
 
-  const content = (
-    <>
-      <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
-        <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600">
-            <Bot className="h-4 w-4 text-white" />
-          </span>
-          <span className="text-sm font-semibold text-white">
-            Amigo <span className="brand-gradient-text">Admin</span>
-          </span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="text-zinc-400 lg:hidden"
-          aria-label="Close navigation"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
+  function isActive(item: NavItem) {
+    return item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(`${item.href}/`);
+  }
 
-      <nav aria-label="Admin navigation" className="flex-1 space-y-5 overflow-y-auto p-3">
-        {sections.map((section, index) => (
-          <div key={section.heading ?? `section-${index}`} className="space-y-1">
-            {section.heading ? (
-              <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                {section.heading}
-              </p>
-            ) : null}
-            {section.items.map((item) => {
-              const Icon = item.icon;
-              const active =
-                "exact" in item && item.exact
-                  ? pathname === item.href
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const showBadge = item.href === "/admin/notifications" && unreadCount > 0;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition ${
-                    active
-                      ? "bg-violet-500/15 text-white"
-                      : "text-zinc-400 hover:bg-white/5 hover:text-white"
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 ${active ? "text-violet-300" : ""}`} /> {item.label}
-                  {showBadge && (
-                    <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                      {unreadCount > 99 ? "99+" : unreadCount}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        ))}
-      </nav>
+  const allItems = sections.flatMap((section) => section.items);
 
-      <div className="border-t border-white/10 p-4">
-        <div className="flex items-center gap-2 text-xs text-zinc-500">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-semibold uppercase text-white">
-            {name.slice(0, 2)}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-zinc-300">{name}</p>
-            <p className="truncate">{email}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={signOut}
-          className="mt-3 flex w-full items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-zinc-300 transition hover:bg-white/5"
-        >
-          <LogOut className="h-4 w-4" /> Sign out
-        </button>
-      </div>
-    </>
+  const brand = (
+    <Link href="/admin" className="group flex items-center gap-2.5">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-[0_10px_30px_-12px_rgba(139,92,246,0.9)] transition group-hover:opacity-95">
+        <Bot className="h-5 w-5 text-white" aria-hidden="true" />
+      </span>
+      <span className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
+        Amigo <span className="brand-gradient-text">Admin</span>
+      </span>
+    </Link>
   );
 
   return (
     <>
-      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-white/10 bg-[#0b0913] px-4 lg:hidden">
-        <Link href="/admin" className="text-sm font-semibold text-white">Amigo Admin</Link>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="rounded-lg border border-white/10 p-2 text-zinc-300"
-          aria-label="Open navigation"
+      <div className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#05040a]/85 backdrop-blur-xl lg:hidden">
+        <header className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
+          {brand}
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white">
+              {initials(name, email)}
+            </span>
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-violet-500/40 hover:text-white disabled:opacity-60"
+            >
+              {signingOut ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </header>
+        <nav
+          aria-label="Admin navigation"
+          className="brand-scroll -mx-1 flex gap-1.5 overflow-x-auto px-4 pb-3 sm:px-6"
         >
-          <Menu className="h-5 w-5" />
-        </button>
+          {allItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item);
+            const showBadge = item.href === "/admin/notifications" && unreadCount > 0;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
+                  active
+                    ? "border-violet-500/40 bg-violet-500/15 text-white"
+                    : "border-white/10 text-zinc-400 hover:border-violet-500/30 hover:text-white"
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 ${active ? "text-violet-300" : ""}`} />
+                {item.label}
+                {showBadge ? (
+                  <span className="inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-violet-500 px-1 py-0.5 text-[10px] font-semibold leading-none text-white">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
-      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-white/10 bg-[#0b0913] lg:flex">
-        {content}
-      </aside>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] flex-col border-r border-white/[0.07] bg-[#070510]/70 px-4 py-5 backdrop-blur-xl lg:flex">
+        <div className="px-2">{brand}</div>
 
-      {open && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/70" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-white/10 bg-[#0b0913]">
-            {content}
-          </aside>
+        <nav
+          aria-label="Admin navigation"
+          className="brand-scroll mt-7 flex flex-1 flex-col gap-6 overflow-y-auto pr-1"
+        >
+          {sections.map((section, index) => (
+            <div key={section.heading ?? `section-${index}`} className="flex flex-col gap-1">
+              {section.heading ? (
+                <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-600">
+                  {section.heading}
+                </p>
+              ) : null}
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(item);
+                const showBadge = item.href === "/admin/notifications" && unreadCount > 0;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
+                      active
+                        ? "border-violet-500/30 bg-gradient-to-r from-violet-500/20 via-violet-500/10 to-fuchsia-500/[0.08] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                        : "border-transparent text-zinc-400 hover:border-white/10 hover:bg-white/[0.04] hover:text-zinc-100"
+                    }`}
+                  >
+                    {active ? (
+                      <span
+                        className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-violet-400 to-fuchsia-400"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition ${
+                        active ? "text-violet-200" : "group-hover:text-violet-300"
+                      }`}
+                    />
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                    {showBadge ? (
+                      <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="mt-5 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.14] via-white/[0.03] to-fuchsia-500/[0.08] p-3.5">
+          <p className="brand-eyebrow text-[10px]">Admin access</p>
+          <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+            You&apos;re viewing the internal operations panel. Changes take effect immediately.
+          </p>
         </div>
-      )}
+
+        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 text-xs font-semibold text-white">
+            {initials(name, email)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-white">{name?.trim() || "Admin"}</p>
+            <p className="truncate text-xs text-zinc-500">{email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={signOut}
+            disabled={signingOut}
+            aria-label="Sign out"
+            title="Sign out"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-violet-500/40 hover:text-white disabled:opacity-60"
+          >
+            {signingOut ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </aside>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { asc, isNull } from "drizzle-orm";
+import { CircleDollarSign } from "lucide-react";
 import { db } from "@/lib/db";
 import { pricingPackages } from "@/lib/schema";
 import { PageHeader } from "@/components/ui-blocks";
@@ -16,7 +17,9 @@ export default async function AdminPackagesPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Billing"
         title="Plans & pricing"
+        icon={<CircleDollarSign className="h-5 w-5" aria-hidden="true" />}
         description="Manage the three public plans shown on the homepage and pricing page. Recurring plans bill automatically through Stripe after the free trial."
       />
       <PackagesManager

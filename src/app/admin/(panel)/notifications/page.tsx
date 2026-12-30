@@ -1,4 +1,5 @@
 import { desc, eq } from "drizzle-orm";
+import { Bell } from "lucide-react";
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/schema";
 import { PageHeader, EmptyState } from "@/components/ui-blocks";
@@ -16,9 +17,18 @@ export default async function AdminNotificationsPage() {
 
   return (
     <div>
-      <PageHeader title="Notifications" description="New orders, payments and support activity that need your attention." />
+      <PageHeader
+        eyebrow="Operations"
+        title="Notifications"
+        icon={<Bell className="h-5 w-5" aria-hidden="true" />}
+        description="New orders, payments and support activity that need your attention."
+      />
       {rows.length === 0 ? (
-        <EmptyState title="No notifications" description="You're all caught up. New orders and support requests will appear here." />
+        <EmptyState
+          icon={<Bell className="h-5 w-5" aria-hidden="true" />}
+          title="No notifications"
+          description="You're all caught up. New orders and support requests will appear here."
+        />
       ) : (
         <NotificationsList
           notifications={rows.map((n) => ({

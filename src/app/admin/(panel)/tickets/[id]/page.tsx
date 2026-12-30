@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
+import { LifeBuoy } from "lucide-react";
 import { db } from "@/lib/db";
 import { supportTickets, supportMessages, user as users } from "@/lib/schema";
-import { PageHeader, StatusBadge, Card } from "@/components/ui-blocks";
+import { BackLink, PageHeader, SectionHeader, StatusBadge, Card } from "@/components/ui-blocks";
 import { TicketReplyForm } from "@/components/admin/ticket-reply-form";
 import { formatDateTime } from "@/lib/format";
 
@@ -32,21 +32,27 @@ export default async function AdminTicketDetailPage({ params }: { params: Promis
 
   return (
     <div>
-      <Link href="/admin/tickets" className="text-sm text-violet-300 hover:text-violet-200">← Back to tickets</Link>
-      <div className="mt-4">
-        <PageHeader
-          title={ticket.subject}
-          description={`${ticket.ticketNumber} · ${row.customerName ?? "Customer"} · ${row.customerEmail ?? ""}`}
-          action={<StatusBadge status={ticket.status} />}
-        />
+      <div className="mb-4">
+        <BackLink href="/admin/tickets">Back to tickets</BackLink>
       </div>
+      <PageHeader
+        eyebrow="Support ticket"
+        title={ticket.subject}
+        icon={<LifeBuoy className="h-5 w-5" aria-hidden="true" />}
+        description={`${ticket.ticketNumber} · ${row.customerName ?? "Customer"} · ${row.customerEmail ?? ""}`}
+        action={<StatusBadge status={ticket.status} />}
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {messages.map((m) => (
             <div
               key={m.id}
-              className={`brand-card p-4 ${m.isInternal ? "border-amber-500/30 bg-amber-500/[0.04]" : ""}`}
+              className={`rounded-2xl border p-4 backdrop-blur-xl ${
+                m.isInternal
+                  ? "border-amber-500/30 bg-amber-500/[0.06]"
+                  : "border-white/[0.08] bg-white/[0.025]"
+              }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
@@ -63,8 +69,8 @@ export default async function AdminTicketDetailPage({ params }: { params: Promis
 
         <div className="space-y-6">
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Details</h2>
-            <dl className="mt-4 space-y-2 text-sm">
+            <SectionHeader title="Details" />
+            <dl className="space-y-2.5 text-sm">
               <div className="flex justify-between"><dt className="text-zinc-500">Category</dt><dd className="capitalize text-zinc-200">{ticket.category.replace(/_/g, " ")}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Priority</dt><dd className="capitalize text-zinc-200">{ticket.priority}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Opened</dt><dd className="text-zinc-200">{formatDateTime(ticket.createdAt)}</dd></div>

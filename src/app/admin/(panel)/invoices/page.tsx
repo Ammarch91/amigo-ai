@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
+import { Download, FileText, Receipt } from "lucide-react";
 import { db } from "@/lib/db";
 import { invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
@@ -35,17 +36,23 @@ export default async function AdminInvoicesPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Billing"
         title="Invoices"
+        icon={<Receipt className="h-5 w-5" aria-hidden="true" />}
         description="Stripe subscription invoices are generated and updated automatically. Review them here, download PDFs and send payment reminders for any pending invoices."
       />
 
       {rows.length === 0 ? (
-        <EmptyState title="No invoices yet" description="Subscription invoices from Stripe appear here automatically." />
+        <EmptyState
+          icon={<FileText className="h-5 w-5" aria-hidden="true" />}
+          title="No invoices yet"
+          description="Subscription invoices from Stripe appear here automatically."
+        />
       ) : (
-        <div className="brand-card">
+        <div className="brand-card overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+            <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
               <tr>
                 <th className="px-4 py-3.5 font-medium">Invoice</th>
                 <th className="px-4 py-3.5 font-medium">Customer</th>
@@ -56,13 +63,18 @@ export default async function AdminInvoicesPage({
                 <th className="px-4 py-3.5 font-medium">PDF</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/[0.06]">
               {rows.map(({ invoice }) => (
-                <tr key={invoice.id}>
+                <tr key={invoice.id} className="transition hover:bg-white/[0.025]">
                   <td className="px-4 py-4">
-                    <Link href={`/admin/invoices/${invoice.id}`} className="font-medium text-violet-300 hover:text-violet-200">
-                      {invoice.invoiceNumber}
-                    </Link>
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <Link href={`/admin/invoices/${invoice.id}`} className="font-medium text-white transition hover:text-violet-200">
+                        {invoice.invoiceNumber}
+                      </Link>
+                    </div>
                   </td>
                   <td className="px-4 py-4">
                     <p className="text-zinc-200">{invoice.billingName || "—"}</p>
@@ -70,11 +82,11 @@ export default async function AdminInvoicesPage({
                   </td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(invoice.issueDate)}</td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(invoice.dueDate)}</td>
-                  <td className="px-4 py-4 text-zinc-200">{formatMoney(invoice.totalCents, invoice.currency)}</td>
+                  <td className="whitespace-nowrap px-4 py-4 tabular-nums text-zinc-200">{formatMoney(invoice.totalCents, invoice.currency)}</td>
                   <td className="px-4 py-4"><StatusBadge status={invoice.status} /></td>
                   <td className="px-4 py-4">
-                    <a href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer" className="text-violet-300 hover:text-violet-200">
-                      PDF
+                    <a href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200">
+                      <Download className="h-4 w-4" aria-hidden="true" /> PDF
                     </a>
                   </td>
                 </tr>

@@ -1,4 +1,5 @@
 import { desc, eq, sql } from "drizzle-orm";
+import { Repeat, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { subscriptions, pricingPackages, user as users } from "@/lib/schema";
@@ -37,26 +38,34 @@ export default async function AdminSubscriptionsPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Billing"
         title="Subscriptions"
+        icon={<Repeat className="h-5 w-5" aria-hidden="true" />}
         description="Recurring subscription schedules. Collection is automatic through Stripe using each customer's saved card."
       />
 
-      <div className="brand-card mb-6 border-violet-500/25 p-5 text-sm text-zinc-300">
-        <strong className="text-white">Collection mode: automatic Stripe billing.</strong> Subscriptions start with a
-        14-day trial, then charge the saved card each period automatically. Status and payments are synced from
-        Stripe webhooks.
+      <div className="brand-card mb-6 flex items-start gap-3 border-violet-500/25 p-5 text-sm text-zinc-300">
+        <span className="brand-icon-chip h-9 w-9 rounded-xl">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <p className="leading-relaxed">
+          <strong className="text-white">Collection mode: automatic Stripe billing.</strong> Subscriptions start with a
+          14-day trial, then charge the saved card each period automatically. Status and payments are synced from
+          Stripe webhooks.
+        </p>
       </div>
 
       {rows.length === 0 ? (
         <EmptyState
+          icon={<Repeat className="h-5 w-5" aria-hidden="true" />}
           title="No subscriptions yet"
           description="Create a recurring schedule from a paid recurring order to start tracking billing."
         />
       ) : (
-        <div className="brand-card">
+        <div className="brand-card overflow-hidden">
           <div className="overflow-x-auto">
           <table className="w-full min-w-[1050px] text-left text-sm">
-            <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+            <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
               <tr>
                 <th className="px-4 py-3.5 font-medium">Subscription</th>
                 <th className="px-4 py-3.5 font-medium">Customer</th>
@@ -68,9 +77,9 @@ export default async function AdminSubscriptionsPage({
                 <th className="px-4 py-3.5 font-medium">Manage</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-white/[0.06]">
               {rows.map(({ sub, customerName, customerEmail, packageName }) => (
-                <tr key={sub.id}>
+                <tr key={sub.id} className="transition hover:bg-white/[0.025]">
                   <td className="px-4 py-4 font-medium text-white">{sub.subscriptionNumber}</td>
                   <td className="px-4 py-4">
                     <p className="text-zinc-200">{customerName ?? "Customer"}</p>

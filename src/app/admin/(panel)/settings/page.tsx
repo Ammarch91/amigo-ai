@@ -1,16 +1,17 @@
 import { eq } from "drizzle-orm";
+import { Settings } from "lucide-react";
 import { db } from "@/lib/db";
 import { user as users } from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
-import { PageHeader, Card } from "@/components/ui-blocks";
+import { PageHeader, SectionHeader, Card } from "@/components/ui-blocks";
 import { SettingsForm } from "@/components/admin/settings-form";
 
 export const metadata = { title: "Settings — Admin" };
 
 function StatusRow({ label, ok, note }: { label: string; ok: boolean; note: string }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-white/5 py-2.5 last:border-0">
+    <div className="flex items-start justify-between gap-3 border-b border-white/[0.06] py-2.5 last:border-0">
       <div>
         <p className="text-sm text-zinc-200">{label}</p>
         <p className="text-xs text-zinc-500">{note}</p>
@@ -36,7 +37,9 @@ export default async function AdminSettingsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Operations"
         title="Settings"
+        icon={<Settings className="h-5 w-5" aria-hidden="true" />}
         description="Business profile, Payoneer payment instructions, invoicing and email."
       />
 
@@ -47,8 +50,8 @@ export default async function AdminSettingsPage() {
 
         <div className="space-y-6">
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Integration status</h2>
-            <div className="mt-3">
+            <SectionHeader title="Integration status" />
+            <div>
               <StatusRow label="PostgreSQL database" ok note="Connected via Drizzle ORM." />
               <StatusRow
                 label="Payoneer"
@@ -65,8 +68,8 @@ export default async function AdminSettingsPage() {
           </Card>
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Signed in as</h2>
-            <p className="mt-3 text-sm text-white">{admin?.name ?? "Admin"}</p>
+            <SectionHeader title="Signed in as" />
+            <p className="text-sm text-white">{admin?.name ?? "Admin"}</p>
             <p className="text-xs text-zinc-500">{admin?.email ?? ""}</p>
             <p className="mt-2 text-xs text-zinc-500">
               Role: <span className="capitalize text-zinc-300">{admin?.role ?? "admin"}</span>
@@ -74,10 +77,10 @@ export default async function AdminSettingsPage() {
           </Card>
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Admin users</h2>
-            <ul className="mt-3 space-y-2">
+            <SectionHeader title="Admin users" />
+            <ul className="space-y-2">
               {adminUsers.map((u) => (
-                <li key={u.id} className="rounded-lg border border-white/10 p-2.5">
+                <li key={u.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
                   <p className="text-sm text-zinc-200">{u.name}</p>
                   <p className="text-xs text-zinc-500">{u.email}</p>
                 </li>
@@ -91,8 +94,8 @@ export default async function AdminSettingsPage() {
           </Card>
 
           <Card>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Security notes</h2>
-            <ul className="mt-3 space-y-1.5 text-xs text-zinc-500">
+            <SectionHeader title="Security notes" />
+            <ul className="space-y-2 text-xs leading-relaxed text-zinc-500">
               <li>Admin access is enforced server-side on every admin page and API route.</li>
               <li>Only verified (paid) payments are counted as revenue.</li>
               <li>Card numbers and CVVs are never collected or stored.</li>

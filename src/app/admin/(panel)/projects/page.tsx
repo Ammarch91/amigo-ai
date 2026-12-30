@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
+import { Bot, CircleDot, MessageSquare, Radio } from "lucide-react";
 import { db } from "@/lib/db";
 import { agents, conversations, leads, projects, user as users } from "@/lib/schema";
 import { PageHeader, StatCard, EmptyState } from "@/components/ui-blocks";
@@ -53,18 +54,40 @@ export default async function AdminProjectsPage({
   return (
     <div>
       <PageHeader
+        eyebrow="Customers"
         title="AI assistants"
+        icon={<Bot className="h-5 w-5" aria-hidden="true" />}
         description="Assistants customers have created and configured themselves, with publishing status and activity."
       />
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Assistants" value={String(total)} hint="Created by customers" />
-        <StatCard label="Published" value={String(published)} hint="Live on a public chat page" />
-        <StatCard label="In setup" value={String(inSetup)} hint="Draft, testing or not configured" />
+        <StatCard
+          label="Assistants"
+          value={String(total)}
+          hint="Created by customers"
+          icon={<Bot className="h-4 w-4" aria-hidden="true" />}
+          tone="violet"
+        />
+        <StatCard
+          label="Published"
+          value={String(published)}
+          hint="Live on a public chat page"
+          icon={<Radio className="h-4 w-4" aria-hidden="true" />}
+          tone="emerald"
+        />
+        <StatCard
+          label="In setup"
+          value={String(inSetup)}
+          hint="Draft, testing or not configured"
+          icon={<CircleDot className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
         <StatCard
           label="Conversations"
           value={String(Number(conversationRow[0]?.count ?? 0))}
           hint={`${Number(leadRow[0]?.count ?? 0)} leads captured`}
+          icon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
+          tone="fuchsia"
         />
       </div>
 
@@ -77,7 +100,7 @@ export default async function AdminProjectsPage({
         <div className="brand-card">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1000px] text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
+              <thead className="border-b border-white/10 bg-white/[0.02] text-[11px] uppercase tracking-[0.12em] text-zinc-500">
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Assistant</th>
                   <th className="px-4 py-3.5 font-medium">Customer</th>
@@ -88,7 +111,7 @@ export default async function AdminProjectsPage({
                   <th className="px-4 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-white/[0.06]">
                 {rows.map(
                   ({
                     project,
@@ -101,11 +124,11 @@ export default async function AdminProjectsPage({
                     conversationCount,
                     leadCount,
                   }) => (
-                    <tr key={project.id} className="transition hover:bg-white/[0.02]">
+                    <tr key={project.id} className="transition hover:bg-white/[0.025]">
                       <td className="px-4 py-4">
                         <Link
                           href={`/admin/projects/${project.id}`}
-                          className="font-medium text-violet-300 hover:text-violet-200"
+                          className="font-medium text-white transition hover:text-violet-200"
                         >
                           {project.title}
                         </Link>

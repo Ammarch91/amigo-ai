@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CalendarClock } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/ui-blocks";
+import { CalendarClock, History } from "lucide-react";
+import { EmptyState, PageHeader, SectionHeader } from "@/components/ui-blocks";
 import { AdminBookingCancel } from "@/components/admin/admin-booking-cancel";
 import { listAllBookingsGrouped } from "@/lib/google";
 
@@ -20,7 +20,9 @@ export default async function AdminBookingsPage() {
   return (
     <div>
       <PageHeader
+        eyebrow="Customers"
         title="Bookings"
+        icon={<CalendarClock className="h-5 w-5" aria-hidden="true" />}
         description="Calls booked by visitors through published assistants, synced with Google Calendar."
       />
 
@@ -32,12 +34,14 @@ export default async function AdminBookingsPage() {
       ) : (
         <div className="space-y-6">
           <section>
-            <div className="mb-3 flex items-center gap-2">
-              <CalendarClock className="h-4 w-4 text-violet-300" />
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-                Upcoming ({upcoming.length})
-              </h2>
-            </div>
+            <SectionHeader
+              title={`Upcoming (${upcoming.length})`}
+              action={
+                <span className="brand-eyebrow gap-1.5">
+                  <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" /> Scheduled
+                </span>
+              }
+            />
             {upcoming.length === 0 ? (
               <div className="brand-card p-6 text-sm text-zinc-400">No upcoming bookings.</div>
             ) : (
@@ -67,7 +71,7 @@ export default async function AdminBookingsPage() {
                         {booking.leadId ? (
                           <Link
                             href={`/admin/leads/${booking.leadId}`}
-                            className="rounded-lg border border-white/15 px-2.5 py-1 text-xs text-white transition hover:bg-white/5"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.02] px-2.5 py-1.5 text-xs text-white transition hover:border-violet-500/40 hover:bg-white/5"
                           >
                             View lead
                           </Link>
@@ -83,10 +87,15 @@ export default async function AdminBookingsPage() {
 
           {history.length > 0 && (
             <section>
-              <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-zinc-400">
-                Earlier and cancelled ({history.length})
-              </h2>
-              <div className="brand-card divide-y divide-white/5 px-5">
+              <SectionHeader
+                title={`Earlier and cancelled (${history.length})`}
+                action={
+                  <span className="brand-eyebrow gap-1.5">
+                    <History className="h-3.5 w-3.5" aria-hidden="true" /> Archive
+                  </span>
+                }
+              />
+              <div className="brand-card divide-y divide-white/[0.06] px-5">
                 {history.map(({ booking, projectTitle }) => (
                   <div
                     key={booking.id}

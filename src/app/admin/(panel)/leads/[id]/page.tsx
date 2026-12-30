@@ -1,9 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
+import {
+  Bot,
+  CalendarClock,
+  ClipboardList,
+  Mail,
+  MessageSquare,
+  Phone,
+  UserRound,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import { agents, leads, projects, user as users } from "@/lib/schema";
-import { PageHeader, StatusBadge } from "@/components/ui-blocks";
+import { BackLink, PageHeader, SectionHeader, StatusBadge } from "@/components/ui-blocks";
 import { LeadStatusForm } from "@/components/leads/lead-status-form";
 import { LeadTranscript } from "@/components/leads/lead-transcript";
 import { LeadBookings } from "@/components/leads/lead-bookings";
@@ -46,35 +55,44 @@ export default async function AdminLeadDetailPage({
 
   return (
     <div>
-      <Link href="/admin/leads" className="text-sm text-violet-300 hover:text-violet-200">
-        ← Back to leads
-      </Link>
-      <div className="mt-4">
-        <PageHeader
-          title={lead.name}
-          description={[lead.email, lead.phone].filter(Boolean).join(" · ")}
-          action={<StatusBadge status={lead.status} />}
-        />
+      <div className="mb-4">
+        <BackLink href="/admin/leads">Back to leads</BackLink>
       </div>
+      <PageHeader
+        eyebrow="Lead"
+        title={lead.name}
+        icon={<UserRound className="h-5 w-5" aria-hidden="true" />}
+        description={[lead.email, lead.phone].filter(Boolean).join(" · ") || undefined}
+        action={<StatusBadge status={lead.status} />}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <div className="brand-card p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Lead details
-            </h2>
-            <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-zinc-500">Email</dt>
-                <dd className="mt-1 break-all text-sm text-zinc-200">
+            <SectionHeader
+              title="Lead details"
+              action={
+                <span className="brand-eyebrow gap-1.5">
+                  <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" /> Profile
+                </span>
+              }
+            />
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <Mail className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" /> Email
+                </dt>
+                <dd className="mt-1.5 break-all text-sm text-zinc-200">
                   <a href={`mailto:${lead.email}`} className="text-violet-300 hover:text-violet-200">
                     {lead.email}
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-zinc-500">Phone</dt>
-                <dd className="mt-1 text-sm text-zinc-200">
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <Phone className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" /> Phone
+                </dt>
+                <dd className="mt-1.5 text-sm text-zinc-200">
                   {lead.phone ? (
                     <a href={`tel:${lead.phone}`} className="text-violet-300 hover:text-violet-200">
                       {lead.phone}
@@ -84,17 +102,21 @@ export default async function AdminLeadDetailPage({
                   )}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-zinc-500">Received</dt>
-                <dd className="mt-1 text-sm text-zinc-200">{formatDateTime(lead.createdAt)}</dd>
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <CalendarClock className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" /> Received
+                </dt>
+                <dd className="mt-1.5 text-sm text-zinc-200">{formatDateTime(lead.createdAt)}</dd>
               </div>
-              <div>
-                <dt className="text-xs text-zinc-500">Source</dt>
-                <dd className="mt-1 text-sm capitalize text-zinc-200">{lead.source}</dd>
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
+                <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <MessageSquare className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" /> Source
+                </dt>
+                <dd className="mt-1.5 text-sm capitalize text-zinc-200">{lead.source}</dd>
               </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs text-zinc-500">Message</dt>
-                <dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-200">
+              <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 sm:col-span-2">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-zinc-500">Message</dt>
+                <dd className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-200">
                   {lead.message || <span className="text-zinc-500">No extra message provided.</span>}
                 </dd>
               </div>
@@ -104,37 +126,39 @@ export default async function AdminLeadDetailPage({
           <LeadBookings bookings={leadBookings} />
 
           <div className="brand-card p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Chat transcript
-            </h2>
-            <div className="mt-4">
-              <LeadTranscript transcript={(lead.transcript ?? []) as LeadTranscriptMessage[]} />
-            </div>
+            <SectionHeader
+              title="Chat transcript"
+              action={
+                <span className="brand-eyebrow gap-1.5">
+                  <Bot className="h-3.5 w-3.5" aria-hidden="true" /> Conversation
+                </span>
+              }
+            />
+            <LeadTranscript transcript={(lead.transcript ?? []) as LeadTranscriptMessage[]} />
           </div>
         </div>
 
         <aside className="space-y-6">
           <div className="brand-card p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
-              Follow-up
-            </h2>
-            <div className="mt-4">
-              <LeadStatusForm
-                leadId={lead.id}
-                initialStatus={lead.status}
-                apiBase={`/api/admin/leads/${lead.id}`}
-              />
-            </div>
+            <SectionHeader title="Follow-up" />
+            <LeadStatusForm
+              leadId={lead.id}
+              initialStatus={lead.status}
+              apiBase={`/api/admin/leads/${lead.id}`}
+            />
           </div>
 
           <div className="brand-card h-fit p-6 text-sm">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Summary</h2>
-            <dl className="mt-4 space-y-3">
+            <SectionHeader title="Summary" />
+            <dl className="space-y-3.5">
               <div>
-                <dt className="text-zinc-500">Assistant</dt>
-                <dd className="text-zinc-200">
+                <dt className="text-xs text-zinc-500">Assistant</dt>
+                <dd className="mt-0.5 text-zinc-200">
                   {row.projectId ? (
-                    <Link href={`/admin/projects/${row.projectId}`} className="text-violet-300">
+                    <Link
+                      href={`/admin/projects/${row.projectId}`}
+                      className="text-violet-300 hover:text-violet-200"
+                    >
                       {row.projectTitle}
                     </Link>
                   ) : (
@@ -143,14 +167,17 @@ export default async function AdminLeadDetailPage({
                 </dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Agent</dt>
-                <dd className="text-zinc-200">{row.agentName ?? "—"}</dd>
+                <dt className="text-xs text-zinc-500">Agent</dt>
+                <dd className="mt-0.5 text-zinc-200">{row.agentName ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Customer</dt>
-                <dd className="text-zinc-200">
+                <dt className="text-xs text-zinc-500">Customer</dt>
+                <dd className="mt-0.5 text-zinc-200">
                   {row.customerId ? (
-                    <Link href={`/admin/customers/${row.customerId}`} className="text-violet-300">
+                    <Link
+                      href={`/admin/customers/${row.customerId}`}
+                      className="text-violet-300 hover:text-violet-200"
+                    >
                       {row.customerName ?? row.customerEmail}
                     </Link>
                   ) : (
@@ -160,8 +187,8 @@ export default async function AdminLeadDetailPage({
                 <dd className="text-xs text-zinc-500">{row.customerEmail}</dd>
               </div>
               <div>
-                <dt className="text-zinc-500">Last updated</dt>
-                <dd className="text-zinc-200">{formatDateTime(lead.updatedAt)}</dd>
+                <dt className="text-xs text-zinc-500">Last updated</dt>
+                <dd className="mt-0.5 text-zinc-200">{formatDateTime(lead.updatedAt)}</dd>
               </div>
             </dl>
           </div>
