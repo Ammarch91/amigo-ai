@@ -63,6 +63,8 @@ export const pricingPackages = pgTable(
     featureAdvancedAnalytics: boolean("feature_advanced_analytics").notNull().default(false),
     featureAccountManager: boolean("feature_account_manager").notNull().default(false),
     featureWorkflows: boolean("feature_workflows").notNull().default(false),
+    featureLeadRescue: boolean("feature_lead_rescue").notNull().default(false),
+    leadRescueMaxLeads: integer("lead_rescue_max_leads"),
     deliveryDays: integer("delivery_days"),
     isPublished: boolean("is_published").notNull().default(true),
     isFeatured: boolean("is_featured").notNull().default(false),
@@ -709,4 +711,124 @@ export const conversationMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("conversation_messages_conversation_idx").on(t.conversationId)],
+);
+
+export type LeadRescueStep = { hours: number; subject: string; body: string };
+
+export const leadRescueCampaigns = pgTable(
+  "lead_rescue_campaigns",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").notNull().default(false),
+    steps: jsonb("steps").$type<LeadRescueStep[]>().notNull().default([]),
+    maxEmails: integer("max_emails").notNull().default(3),
+    dailyLimit: integer("daily_limit").notNull().default(25),
+    tone: text("tone").notNull().default(""),
+    timezone: text("timezone").notNull().default("UTC"),
+    workdayStartHour: integer("workday_start_hour").notNull().default(9),
+    workdayEndHour: integer("workday_end_hour").notNull().default(17),
+    fromName: text("from_name").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("lead_rescue_campaigns_project_idx").on(t.projectId)],
+);
+
+export const leadRescueEnrollments = pgTable(
+  "lead_rescue_enrollments",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    campaignId: integer("campaign_id")
+      .notNull()
+      .references(() => leadRescueCampaigns.id, { onDelete: "cascade" }),
+    leadId: integer("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    status: text("status").notNull().default("active"),
+    stopReason: text("stop_reason").notNull().default(""),
+    stepIndex: integer("step_index").notNull().default(0),
+    nextSendAt: timestamp("next_send_at", { withTimezone: true }).notNull().defaultNow(),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("lead_rescue_enrollments_lead_idx").on(t.leadId),
+    index("lead_rescue_enrollments_project_idx").on(t.projectId),
+    index("lead_rescue_enrollments_due_idx").on(t.status, t.nextSendAt),
+  ],
+);
+
+export const leadRescueMessages = pgTable(
+  "lead_rescue_messages",
+  {
+    id: serial("id").primaryKey(),
+    enrollmentId: integer("enrollment_id")
+      .notNull()
+      .references(() => leadRescueEnrollments.id, { onDelete: "cascade" }),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    leadId: integer("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    step: integer("step").notNull(),
+    toEmail: text("to_email").notNull(),
+    subject: text("subject").notNull().default(""),
+    body: text("body").notNull().default(""),
+    status: text("status").notNull().default("pending"),
+    provider: text("provider").notNull().default(""),
+    providerMessageId: text("provider_message_id").notNull().default(""),
+    error: text("error").notNull().default(""),
+    attempts: integer("attempts").notNull().default(0),
+    scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("lead_rescue_messages_step_idx").on(t.enrollmentId, t.step),
+    index("lead_rescue_messages_project_idx").on(t.projectId),
+    index("lead_rescue_messages_created_idx").on(t.createdAt),
+  ],
+);
+
+export const leadRescueEvents = pgTable(
+  "lead_rescue_events",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    leadId: integer("lead_id").references(() => leads.id, { onDelete: "set null" }),
+    enrollmentId: integer("enrollment_id").references(() => leadRescueEnrollments.id, {
+      onDelete: "set null",
+    }),
+    type: text("type").notNull(),
+    detail: text("detail").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("lead_rescue_events_project_idx").on(t.projectId),
+    index("lead_rescue_events_created_idx").on(t.createdAt),
+  ],
+);
+
+export const leadSuppressions = pgTable(
+  "lead_suppressions",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    reason: text("reason").notNull().default("unsubscribe"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("lead_suppressions_project_email_idx").on(t.projectId, t.email)],
 );

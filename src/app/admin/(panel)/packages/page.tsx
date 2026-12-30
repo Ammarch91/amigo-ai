@@ -47,6 +47,8 @@ export default async function AdminPackagesPage() {
           featureAdvancedAnalytics: p.featureAdvancedAnalytics,
           featureAccountManager: p.featureAccountManager,
           featureWorkflows: p.featureWorkflows,
+          featureLeadRescue: p.featureLeadRescue,
+          leadRescueMaxLeads: p.leadRescueMaxLeads,
           deliveryDays: p.deliveryDays,
           isPublished: p.isPublished,
           isFeatured: p.isFeatured,

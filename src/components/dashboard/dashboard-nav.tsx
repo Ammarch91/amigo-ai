@@ -15,6 +15,7 @@ import {
   Palette,
   PlugZap,
   Receipt,
+  Send,
   Settings,
   Sparkles,
   Wallet,
@@ -75,6 +76,7 @@ export function DashboardNav({
       items: [
         { href: "/dashboard/conversations", label: "Conversations", icon: MessagesSquare },
         { href: "/dashboard/leads", label: "Leads", icon: Inbox },
+        { href: "/dashboard/lead-rescue", label: "Lead Rescue", icon: Send },
         {
           href: "/dashboard/analytics",
           label: "Analytics & reports",

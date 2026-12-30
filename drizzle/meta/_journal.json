@@ -85,6 +85,20 @@
       "when": 1798629433919,
       "tag": "0011_rich_marvex",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798661423636,
+      "tag": "0012_handy_young_avengers",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798661953708,
+      "tag": "0013_lead_rescue_entitlements",
+      "breakpoints": true
     }
   ]
 }

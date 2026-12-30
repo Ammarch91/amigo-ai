@@ -12,6 +12,7 @@ import { dispatchGoogleLeadNotifications } from "@/lib/google";
 import { linkConversationToLead } from "@/lib/conversations";
 import { appUrl } from "@/lib/app-url";
 import { getUserPlan } from "@/lib/plans";
+import { maybeEnrollLead } from "@/lib/lead-rescue";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(120),
@@ -126,6 +127,11 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
     ]);
 
     after(async () => {
+      try {
+        await maybeEnrollLead({ projectId, leadId: lead.id });
+      } catch (err) {
+        console.error("[lead-rescue] enrollment failed", err);
+      }
       try {
         await dispatchGoogleLeadNotifications({
           projectId,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import {
   Bot,
   CalendarClock,
@@ -11,14 +11,23 @@ import {
   UserRound,
 } from "lucide-react";
 import { db } from "@/lib/db";
-import { agents, leads, projects } from "@/lib/schema";
+import {
+  agents,
+  leadRescueEnrollments,
+  leadRescueEvents,
+  leadRescueMessages,
+  leads,
+  projects,
+} from "@/lib/schema";
 import { getSession } from "@/lib/session";
 import { BackLink, PageHeader, SectionHeader, StatusBadge } from "@/components/ui-blocks";
 import { LeadStatusForm } from "@/components/leads/lead-status-form";
 import { LeadTranscript } from "@/components/leads/lead-transcript";
 import { LeadBookings } from "@/components/leads/lead-bookings";
+import { RescueTimeline } from "@/components/lead-rescue/rescue-timeline";
 import { listBookingsForLead } from "@/lib/google";
 import type { LeadTranscriptMessage } from "@/lib/leads";
+import { campaignFromRow, getCampaign } from "@/lib/lead-rescue";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata = { title: "Lead details" };
@@ -52,6 +61,38 @@ export default async function DashboardLeadDetailPage({
   if (!row) notFound();
   const { lead } = row;
   const leadBookings = await listBookingsForLead(lead.id);
+
+  const enrollmentRows = await db
+    .select()
+    .from(leadRescueEnrollments)
+    .where(eq(leadRescueEnrollments.leadId, lead.id))
+    .limit(1);
+  const enrollment = enrollmentRows[0] ?? null;
+
+  type RescueMessageRow = typeof leadRescueMessages.$inferSelect;
+  type RescueEventRow = typeof leadRescueEvents.$inferSelect;
+  let rescueMessages: RescueMessageRow[] = [];
+  let rescueEvents: RescueEventRow[] = [];
+
+  const rescueCampaign = await getCampaign(row.projectId);
+  if (enrollment) {
+    const [messages, events] = await Promise.all([
+      db
+        .select()
+        .from(leadRescueMessages)
+        .where(eq(leadRescueMessages.enrollmentId, enrollment.id))
+        .orderBy(asc(leadRescueMessages.step)),
+      db
+        .select()
+        .from(leadRescueEvents)
+        .where(eq(leadRescueEvents.leadId, lead.id))
+        .orderBy(desc(leadRescueEvents.createdAt))
+        .limit(12),
+    ]);
+    rescueMessages = messages;
+    rescueEvents = events;
+  }
+  const rescueStepCount = campaignFromRow(rescueCampaign).steps.length;
 
   return (
     <div>
@@ -126,6 +167,40 @@ export default async function DashboardLeadDetailPage({
           <LeadBookings
             bookings={leadBookings}
             manageHref={`/dashboard/projects/${row.projectId}`}
+          />
+
+          <RescueTimeline
+            enrollment={
+              enrollment
+                ? {
+                    id: enrollment.id,
+                    status: enrollment.status,
+                    stopReason: enrollment.stopReason,
+                    stepIndex: enrollment.stepIndex,
+                    nextSendAt: enrollment.nextSendAt?.toISOString() ?? null,
+                    lastSentAt: enrollment.lastSentAt?.toISOString() ?? null,
+                    createdAt: enrollment.createdAt.toISOString(),
+                  }
+                : null
+            }
+            stepCount={rescueStepCount}
+            messages={rescueMessages.map((message) => ({
+              id: message.id,
+              step: message.step,
+              subject: message.subject,
+              status: message.status,
+              provider: message.provider,
+              sentAt: message.sentAt?.toISOString() ?? null,
+              createdAt: message.createdAt.toISOString(),
+              error: message.error,
+              attempts: message.attempts,
+            }))}
+            events={rescueEvents.map((event) => ({
+              id: event.id,
+              type: event.type,
+              detail: event.detail,
+              createdAt: event.createdAt.toISOString(),
+            }))}
           />
 
           <div className="brand-card p-6">

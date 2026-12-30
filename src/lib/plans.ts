@@ -16,7 +16,11 @@ import { appUrl } from "./app-url";
 export type SubscriptionRow = typeof subscriptions.$inferSelect;
 export type PackageRow = typeof pricingPackages.$inferSelect;
 
-export type PlanLimitKey = "maxAssistants" | "monthlyConversations" | "maxWebhooks";
+export type PlanLimitKey =
+  | "maxAssistants"
+  | "monthlyConversations"
+  | "maxWebhooks"
+  | "leadRescueMaxLeads";
 export type PlanFeatureKey =
   | "leadExport"
   | "calendarBooking"
@@ -26,7 +30,8 @@ export type PlanFeatureKey =
   | "customDomain"
   | "advancedAnalytics"
   | "accountManager"
-  | "workflows";
+  | "workflows"
+  | "leadRescue";
 
 export type PlanLimits = Record<PlanLimitKey, number | null>;
 export type PlanFeatures = Record<PlanFeatureKey, boolean>;
@@ -57,6 +62,7 @@ export const NO_ACCESS_LIMITS: PlanLimits = {
   maxAssistants: 0,
   monthlyConversations: 0,
   maxWebhooks: 0,
+  leadRescueMaxLeads: 0,
 };
 
 export const NO_ACCESS_FEATURES: PlanFeatures = {
@@ -69,6 +75,7 @@ export const NO_ACCESS_FEATURES: PlanFeatures = {
   advancedAnalytics: false,
   accountManager: false,
   workflows: false,
+  leadRescue: false,
 };
 
 export const ALL_FEATURES: PlanFeatures = {
@@ -81,12 +88,14 @@ export const ALL_FEATURES: PlanFeatures = {
   advancedAnalytics: true,
   accountManager: true,
   workflows: true,
+  leadRescue: true,
 };
 
 export const UNLIMITED_LIMITS: PlanLimits = {
   maxAssistants: null,
   monthlyConversations: null,
   maxWebhooks: null,
+  leadRescueMaxLeads: null,
 };
 
 function utcDateString(date = new Date()) {
@@ -126,6 +135,7 @@ export function resolveLimitsFromPackage(pkg: PackageRow | null): {
       maxAssistants: pkg.maxAssistants,
       monthlyConversations: pkg.monthlyConversations,
       maxWebhooks: pkg.maxWebhooks,
+      leadRescueMaxLeads: pkg.leadRescueMaxLeads,
     },
     features: {
       leadExport: pkg.featureLeadExport,
@@ -137,6 +147,7 @@ export function resolveLimitsFromPackage(pkg: PackageRow | null): {
       advancedAnalytics: pkg.featureAdvancedAnalytics,
       accountManager: pkg.featureAccountManager,
       workflows: pkg.featureWorkflows,
+      leadRescue: pkg.featureLeadRescue,
     },
     grandfather: false,
   };
@@ -429,5 +440,7 @@ export function planFeatureLabel(feature: PlanFeatureKey) {
       return "Dedicated account manager";
     case "workflows":
       return "Custom workflows";
+    case "leadRescue":
+      return "Lead Rescue autopilot";
   }
 }

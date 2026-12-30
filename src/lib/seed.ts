@@ -174,6 +174,8 @@ const PACKAGE_SEED = [
     featureAdvancedAnalytics: false,
     featureAccountManager: false,
     featureWorkflows: false,
+    featureLeadRescue: false,
+    leadRescueMaxLeads: 0,
   },
   {
     slug: "growth",
@@ -188,6 +190,7 @@ const PACKAGE_SEED = [
       "Up to 3 AI assistants",
       "2,500 conversations per month",
       "Lead qualification and routing",
+      "Lead Rescue email follow-ups",
       "Gmail, Google Sheets and webhooks",
       "Priority support",
     ],
@@ -207,6 +210,8 @@ const PACKAGE_SEED = [
     featureAdvancedAnalytics: false,
     featureAccountManager: false,
     featureWorkflows: false,
+    featureLeadRescue: true,
+    leadRescueMaxLeads: 100,
   },
   {
     slug: "scale",
@@ -241,6 +246,8 @@ const PACKAGE_SEED = [
     featureAdvancedAnalytics: true,
     featureAccountManager: true,
     featureWorkflows: true,
+    featureLeadRescue: true,
+    leadRescueMaxLeads: 1000,
   },
 ];
 
@@ -313,6 +320,8 @@ async function seedServicesAndPackages() {
         featureAdvancedAnalytics: p.featureAdvancedAnalytics,
         featureAccountManager: p.featureAccountManager,
         featureWorkflows: p.featureWorkflows,
+        featureLeadRescue: p.featureLeadRescue,
+        leadRescueMaxLeads: p.leadRescueMaxLeads,
         deliveryDays: p.deliveryDays,
         isPublished: true,
         isFeatured: p.isFeatured,
@@ -345,6 +354,8 @@ async function seedServicesAndPackages() {
           featureAdvancedAnalytics: p.featureAdvancedAnalytics,
           featureAccountManager: p.featureAccountManager,
           featureWorkflows: p.featureWorkflows,
+          featureLeadRescue: p.featureLeadRescue,
+          leadRescueMaxLeads: p.leadRescueMaxLeads,
           deliveryDays: p.deliveryDays,
           isPublished: true,
           isFeatured: p.isFeatured,

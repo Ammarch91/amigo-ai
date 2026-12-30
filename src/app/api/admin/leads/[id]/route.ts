@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { leads } from "@/lib/schema";
 import { fail, handleError, logAdminAction, ok, requireAdminSession } from "@/lib/api";
 import { leadStatusSchema } from "@/lib/leads";
+import { stopRescueForLead } from "@/lib/lead-rescue";
 
 const schema = z.object({ status: leadStatusSchema });
 
@@ -24,6 +25,18 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       .where(eq(leads.id, leadId.data))
       .returning();
     if (!updated) return fail("Lead not found.", 404);
+
+    if (updated.status !== "new") {
+      try {
+        await stopRescueForLead({
+          leadId: updated.id,
+          reason: "status_changed",
+          detail: `Admin set the lead status to "${updated.status}".`,
+        });
+      } catch (err) {
+        console.error("[lead-rescue] status stop failed", err);
+      }
+    }
 
     await logAdminAction(auth.session.user.id, "lead.status", "lead", updated.id, {
       status: updated.status,

@@ -27,6 +27,8 @@ const planSchema = z.object({
   featureAdvancedAnalytics: z.boolean().optional(),
   featureAccountManager: z.boolean().optional(),
   featureWorkflows: z.boolean().optional(),
+  featureLeadRescue: z.boolean().optional(),
+  leadRescueMaxLeads: z.number().int().min(0).nullable().optional(),
   deliveryDays: z.number().int().min(1).max(365).nullable().optional(),
   isPublished: z.boolean().default(true),
   isFeatured: z.boolean().default(false),
@@ -71,6 +73,8 @@ export async function POST(req: Request) {
         featureAdvancedAnalytics: data.featureAdvancedAnalytics ?? false,
         featureAccountManager: data.featureAccountManager ?? false,
         featureWorkflows: data.featureWorkflows ?? false,
+        featureLeadRescue: data.featureLeadRescue ?? false,
+        leadRescueMaxLeads: data.leadRescueMaxLeads ?? null,
       })
       .returning();
     await logAdminAction(auth.session.user.id, "package.create", "package", row!.id, { name: row!.name });

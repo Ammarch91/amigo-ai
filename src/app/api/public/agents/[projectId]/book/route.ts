@@ -11,6 +11,7 @@ import { dispatchProjectWorkflows } from "@/lib/workflows";
 import { appUrl } from "@/lib/app-url";
 import { bookSlot, findLeadForBooking, getProjectAvailability } from "@/lib/google";
 import { hasPlanFeature, getUserPlan } from "@/lib/plans";
+import { stopRescueForLead } from "@/lib/lead-rescue";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(120),
@@ -128,6 +129,17 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
     ]);
 
     after(async () => {
+      if (leadId) {
+        try {
+          await stopRescueForLead({
+            leadId,
+            reason: "booked",
+            detail: "Lead booked a call, so follow-ups stopped.",
+          });
+        } catch (err) {
+          console.error("[lead-rescue] booking stop failed", err);
+        }
+      }
       try {
         await dispatchProjectWorkflows({
           projectId,

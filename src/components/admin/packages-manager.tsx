@@ -31,6 +31,8 @@ type Plan = {
   featureAdvancedAnalytics: boolean;
   featureAccountManager: boolean;
   featureWorkflows: boolean;
+  featureLeadRescue: boolean;
+  leadRescueMaxLeads: number | null;
   deliveryDays: number | null;
   isPublished: boolean;
   isFeatured: boolean;
@@ -59,6 +61,8 @@ type FormState = {
   featureAdvancedAnalytics: boolean;
   featureAccountManager: boolean;
   featureWorkflows: boolean;
+  featureLeadRescue: boolean;
+  leadRescueMaxLeads: string;
   deliveryDays: string;
   isPublished: boolean;
   isFeatured: boolean;
@@ -87,6 +91,8 @@ const empty: FormState = {
   featureAdvancedAnalytics: false,
   featureAccountManager: false,
   featureWorkflows: false,
+  featureLeadRescue: false,
+  leadRescueMaxLeads: "",
   deliveryDays: "",
   isPublished: true,
   isFeatured: false,
@@ -155,6 +161,9 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         featureAdvancedAnalytics: plan.featureAdvancedAnalytics,
         featureAccountManager: plan.featureAccountManager,
         featureWorkflows: plan.featureWorkflows,
+        featureLeadRescue: plan.featureLeadRescue,
+        leadRescueMaxLeads:
+          plan.leadRescueMaxLeads === null ? "" : String(plan.leadRescueMaxLeads),
         deliveryDays: plan.deliveryDays ? String(plan.deliveryDays) : "",
         isPublished: plan.isPublished,
         isFeatured: plan.isFeatured,
@@ -191,6 +200,9 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         featureAdvancedAnalytics: form.featureAdvancedAnalytics,
         featureAccountManager: form.featureAccountManager,
         featureWorkflows: form.featureWorkflows,
+        featureLeadRescue: form.featureLeadRescue,
+        leadRescueMaxLeads:
+          form.leadRescueMaxLeads.trim() === "" ? null : Number(form.leadRescueMaxLeads),
         deliveryDays: form.deliveryDays ? Number(form.deliveryDays) : null,
         isPublished: form.isPublished,
         isFeatured: form.isFeatured,
@@ -302,10 +314,11 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 <p className="mt-1 text-xs text-zinc-500">
                   Leave a limit blank for unlimited. Changes apply to existing subscriptions on this plan right away.
                 </p>
-                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <Field label="Max published assistants" value={form.maxAssistants} onChange={(v) => setForm({ ...form, maxAssistants: v })} type="number" placeholder="Unlimited" />
                   <Field label="Conversations per month" value={form.monthlyConversations} onChange={(v) => setForm({ ...form, monthlyConversations: v })} type="number" placeholder="Unlimited" />
                   <Field label="Webhooks per project" value={form.maxWebhooks} onChange={(v) => setForm({ ...form, maxWebhooks: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Lead Rescue leads / month" value={form.leadRescueMaxLeads} onChange={(v) => setForm({ ...form, leadRescueMaxLeads: v })} type="number" placeholder="Unlimited" />
                 </div>
                 <p className="mt-4 text-sm font-medium text-white">Included features</p>
                 <div className="mt-2 grid gap-2.5 text-sm text-zinc-300 sm:grid-cols-2">
@@ -445,7 +458,8 @@ const FEATURE_FIELDS: {
     | "featureCustomDomain"
     | "featureAdvancedAnalytics"
     | "featureAccountManager"
-    | "featureWorkflows";
+    | "featureWorkflows"
+    | "featureLeadRescue";
   label: string;
 }[] = [
   { key: "featureLeadExport", label: "Lead export" },
@@ -457,6 +471,7 @@ const FEATURE_FIELDS: {
   { key: "featureAdvancedAnalytics", label: "Advanced analytics & reporting" },
   { key: "featureAccountManager", label: "Dedicated account manager" },
   { key: "featureWorkflows", label: "Custom workflows" },
+  { key: "featureLeadRescue", label: "Lead Rescue autopilot" },
 ];
 
 function Field({
