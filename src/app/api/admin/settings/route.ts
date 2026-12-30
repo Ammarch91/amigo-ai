@@ -25,6 +25,21 @@ export async function PATCH(req: Request) {
       return ok({ marked: true });
     }
 
+    if (body.action === "delete_all") {
+      await db.delete(notifications).where(eq(notifications.audience, "admin"));
+      await logAdminAction(auth.session.user.id, "notifications.delete_all", "notifications", "admin");
+      return ok({ deleted: true });
+    }
+
+    if (body.action === "delete") {
+      const id = z.number().int().positive().parse(body.id);
+      await db
+        .delete(notifications)
+        .where(and(eq(notifications.id, id), eq(notifications.audience, "admin")));
+      await logAdminAction(auth.session.user.id, "notifications.delete", "notification", id);
+      return ok({ deleted: true });
+    }
+
     if (body.action === "save_settings") {
       const parsed = z
         .object({

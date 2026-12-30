@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, Trash2 } from "lucide-react";
 
 type Notification = {
   id: number;
@@ -18,7 +18,9 @@ type Notification = {
 export function NotificationsList({ notifications }: { notifications: Notification[] }) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [markingAll, setMarkingAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
   const unread = notifications.filter((n) => !n.readAt).length;
 
   async function markRead(id: number) {
@@ -58,18 +60,68 @@ export function NotificationsList({ notifications }: { notifications: Notificati
     }
   }
 
+  async function deleteOne(id: number) {
+    if (!window.confirm("Delete this notification? This cannot be undone.")) return;
+    setDeletingId(id);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete the notification.");
+      toast.success("Notification deleted");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete the notification.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function deleteAll() {
+    if (!window.confirm("Delete all notifications? This cannot be undone.")) return;
+    setDeletingAll(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_all" }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete notifications.");
+      toast.success("All notifications deleted");
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete notifications.");
+    } finally {
+      setDeletingAll(false);
+    }
+  }
+
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-zinc-400">{unread} unread of {notifications.length}</p>
-        <button
-          type="button"
-          onClick={markAll}
-          disabled={markingAll || unread === 0}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm text-zinc-200 disabled:opacity-50"
-        >
-          <CheckCheck className="h-4 w-4" /> Mark all read
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={markAll}
+            disabled={markingAll || unread === 0}
+            className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-sm text-zinc-200 disabled:opacity-50"
+          >
+            <CheckCheck className="h-4 w-4" /> Mark all read
+          </button>
+          <button
+            type="button"
+            onClick={deleteAll}
+            disabled={deletingAll}
+            className="inline-flex items-center gap-2 rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" /> Delete all
+          </button>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -104,6 +156,15 @@ export function NotificationsList({ notifications }: { notifications: Notificati
                   Mark read
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => deleteOne(n.id)}
+                disabled={deletingId === n.id}
+                aria-label="Delete notification"
+                className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete
+              </button>
             </div>
           </div>
         ))}
