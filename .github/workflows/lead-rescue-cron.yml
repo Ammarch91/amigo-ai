@@ -1,0 +1,32 @@
+name: Lead Rescue scheduler
+
+# Vercel Hobby only allows one cron run per day, so this workflow provides the
+# hourly tick instead. It is a no-op until the repository has both:
+#   - secret CRON_SECRET (same value as the deployment env var)
+#   - variable APP_URL (e.g. https://amigoaibot.vercel.app)
+# Overlapping ticks with the Vercel cron are safe: sends are idempotent.
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: lead-rescue-cron
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger scheduler
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then
+            echo "CRON_SECRET or APP_URL not configured; skipping scheduler tick."
+            exit 0
+          fi
+          curl -fsS -X POST "$APP_URL/api/cron/lead-rescue" \
+            -H "Authorization: Bearer $CRON_SECRET"
