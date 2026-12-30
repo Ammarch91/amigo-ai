@@ -7,7 +7,7 @@ import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
-export const metadata = { title: "My invoices" };
+export const metadata = { title: "Invoices" };
 
 export default async function MyInvoicesPage({
   searchParams,
@@ -33,7 +33,7 @@ export default async function MyInvoicesPage({
 
   return (
     <div>
-      <PageHeader title="My invoices" description="Invoices issued to your account." />
+      <PageHeader title="Invoices" description="Invoices issued to your account." />
 
       {rows.length === 0 ? (
         <EmptyState

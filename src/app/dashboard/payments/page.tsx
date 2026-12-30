@@ -6,7 +6,7 @@ import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
-export const metadata = { title: "My payments" };
+export const metadata = { title: "Payments" };
 
 export default async function MyPaymentsPage({
   searchParams,
@@ -32,7 +32,7 @@ export default async function MyPaymentsPage({
 
   return (
     <div>
-      <PageHeader title="My payments" description="Payment requests and verified payments on your account." />
+      <PageHeader title="Payments" description="Payment requests and verified payments on your account." />
 
       {rows.length === 0 ? (
         <EmptyState

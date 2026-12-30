@@ -18,7 +18,7 @@ import {
 } from "@/lib/plans";
 import { titleCase } from "@/lib/format";
 
-export const metadata = { title: "My plan" };
+export const metadata = { title: "Plan & usage" };
 
 export default async function MyPlanPage() {
   const session = await getSession();
@@ -114,7 +114,7 @@ export default async function MyPlanPage() {
   return (
     <div>
       <PageHeader
-        title="My plan"
+        title="Plan & usage"
         description="Manage your subscription, see what's included and track your usage each month."
       />
       <PlanOverview

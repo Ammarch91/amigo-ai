@@ -19,12 +19,18 @@ export default async function DashboardProjectPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ google?: string }>;
+  searchParams: Promise<{ google?: string; tab?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
   const projectId = Number(id);
   if (!Number.isFinite(projectId)) notFound();
+  const initialTab =
+    query.google || query.tab === "integrations"
+      ? "integrations"
+      : query.tab === "sandbox"
+        ? "sandbox"
+        : "builder";
 
   const session = await getSession();
   const rows = await db
@@ -141,7 +147,7 @@ export default async function DashboardProjectPage({
           webhookApiBase={`/api/account/projects/${project.id}/webhooks`}
           projectId={project.id}
           initialAgent={agent}
-          initialTab={query.google ? "integrations" : "builder"}
+          initialTab={initialTab}
         />
       </div>
     </div>
