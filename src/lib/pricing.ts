@@ -1,3 +1,5 @@
+import type { PlanFeatures } from "./plans";
+
 export type BillingCycle = "monthly" | "yearly";
 
 export type PublicPricingPlan = {
@@ -11,6 +13,8 @@ export type PublicPricingPlan = {
   setupPriceCents: number;
   currency: string;
   features: string[];
+  featureFlags: PlanFeatures;
+  leadRescueMaxLeads: number | null;
   deliveryDays: number | null;
   isFeatured: boolean;
   maxAssistants: number | null;

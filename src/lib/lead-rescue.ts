@@ -15,6 +15,7 @@ import {
 import {
   getProjectOwnerId,
   getProjectOwnerPlan,
+  getUserPlan,
   hasPlanFeature,
   startOfUtcMonth,
 } from "./plans";
@@ -322,7 +323,21 @@ export async function getRescueUsage(projectId: number) {
   const ownerId = await getProjectOwnerId(projectId);
   const limit = plan?.limits.leadRescueMaxLeads ?? null;
   const used = ownerId ? await countOwnerEnrollmentsThisMonth(ownerId) : 0;
-  return { limit, used };
+  return {
+    limit,
+    used,
+    included: Boolean(plan && hasPlanFeature(plan, "leadRescue")),
+  };
+}
+
+export async function getLeadRescueUsageForUser(userId: string) {
+  const plan = await getUserPlan(userId);
+  const used = await countOwnerEnrollmentsThisMonth(userId);
+  return {
+    used,
+    limit: plan.limits.leadRescueMaxLeads,
+    included: hasPlanFeature(plan, "leadRescue"),
+  };
 }
 
 async function countSentToday(projectId: number, timezone: string, now: Date) {

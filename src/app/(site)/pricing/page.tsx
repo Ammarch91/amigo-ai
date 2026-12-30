@@ -6,6 +6,7 @@ import { getAgentTemplate } from "@/lib/agent-templates";
 import { getSession } from "@/lib/session";
 import { PageHero } from "@/components/site/page-hero";
 import { PricingPlans } from "@/components/site/pricing-plans";
+import { PlanComparison } from "@/components/site/plan-comparison";
 
 export const metadata: Metadata = { title: "Pricing" };
 
@@ -78,6 +79,10 @@ export default async function PricingPage({
             signedIn={Boolean(session?.user)}
           />
         </section>
+
+        <div className="mt-14">
+          <PlanComparison plans={plans} />
+        </div>
 
         <div className="brand-panel mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
           <div>

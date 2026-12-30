@@ -69,6 +69,7 @@ export type PlanUsage = {
   assistants: number;
   conversations: number;
   webhooks: number;
+  leadRescue: { included: boolean; used: number; limit: number | null };
 };
 
 export type PlanHistoryRow = {
@@ -412,7 +413,7 @@ export function PlanOverview({
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">
           Usage this month
         </h2>
-        <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <UsageCard
             label="Published assistants"
             used={usage.assistants}
@@ -446,6 +447,63 @@ export function PlanOverview({
                 See plans
               </Link>
             ) : null}
+          </div>
+          <div className="brand-card p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-white">Lead Rescue leads</p>
+              {usage.leadRescue.included &&
+              usage.leadRescue.limit !== null &&
+              usage.leadRescue.used >= usage.leadRescue.limit ? (
+                <Link
+                  href="#plans"
+                  className="inline-flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200"
+                >
+                  Upgrade
+                </Link>
+              ) : null}
+            </div>
+            {usage.leadRescue.included ? (
+              <>
+                <p className="mt-2 text-2xl font-semibold tabular-nums text-white">
+                  {usage.leadRescue.used.toLocaleString()}{" "}
+                  <span className="text-sm font-normal text-zinc-500">
+                    {usage.leadRescue.limit === null
+                      ? "leads this month"
+                      : `of ${usage.leadRescue.limit.toLocaleString()} used`}
+                  </span>
+                </p>
+                {usage.leadRescue.limit !== null ? (
+                  <Progress
+                    value={
+                      usage.leadRescue.limit > 0
+                        ? Math.min(
+                            100,
+                            Math.round((usage.leadRescue.used / usage.leadRescue.limit) * 100),
+                          )
+                        : 100
+                    }
+                    className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-violet-500 [&>[data-slot=progress-indicator]]:to-fuchsia-500"
+                  />
+                ) : null}
+                <p className="mt-2 text-xs text-zinc-500">
+                  {usage.leadRescue.limit === null ? "Unlimited · " : ""}Leads enrolled in
+                  automatic follow-ups this month.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-sm text-zinc-400">Not included in your plan</p>
+                <p className="mt-1 text-xs text-zinc-500">
+                  Growth and Scale include automatic AI follow-ups for unbooked leads.
+                </p>
+                <Link
+                  href="#plans"
+                  className="mt-3 inline-block text-xs text-violet-300 hover:text-violet-200"
+                >
+                  Compare plans
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

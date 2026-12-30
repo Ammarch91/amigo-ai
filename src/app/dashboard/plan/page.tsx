@@ -18,6 +18,7 @@ import {
   resolveLimitsFromPackage,
 } from "@/lib/plans";
 import { titleCase } from "@/lib/format";
+import { getLeadRescueUsageForUser } from "@/lib/lead-rescue";
 
 export const metadata = { title: "Plan & usage" };
 
@@ -25,7 +26,8 @@ export default async function MyPlanPage() {
   const session = await getSession();
   const userId = session!.user.id;
 
-  const [plan, packages, assistants, conversations, webhooks, paymentRows] = await Promise.all([
+  const [plan, packages, assistants, conversations, webhooks, rescue, paymentRows] =
+    await Promise.all([
     getUserPlan(userId),
     db
       .select()
@@ -36,6 +38,7 @@ export default async function MyPlanPage() {
     getAssistantCount(userId),
     getMonthlyConversationCount(userId),
     getWebhookCountForUser(userId),
+    getLeadRescueUsageForUser(userId),
     db
       .select({
         payment: payments,
@@ -123,7 +126,7 @@ export default async function MyPlanPage() {
       <PlanOverview
         initialCurrent={current}
         plans={plans}
-        usage={{ assistants, conversations, webhooks }}
+        usage={{ assistants, conversations, webhooks, leadRescue: rescue }}
         history={history}
       />
     </div>
