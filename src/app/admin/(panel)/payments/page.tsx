@@ -4,7 +4,6 @@ import { payments, invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PaymentActions } from "@/components/admin/payment-actions";
-import { RecordPaymentForm } from "@/components/admin/record-payment-form";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Payments — Admin" };
@@ -29,27 +28,20 @@ export default async function AdminPaymentsPage({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, totalPages);
 
-  const [rows, invoiceOptions] = await Promise.all([
-    db
-      .select({
-        payment: payments,
-        invoiceNumber: invoices.invoiceNumber,
-        customerName: users.name,
-        customerEmail: users.email,
-      })
-      .from(payments)
-      .leftJoin(invoices, eq(payments.invoiceId, invoices.id))
-      .leftJoin(users, eq(payments.userId, users.id))
-      .where(where)
-      .orderBy(desc(payments.createdAt))
-      .limit(PAGE_SIZE)
-      .offset((current - 1) * PAGE_SIZE),
-    db
-      .select({ id: invoices.id, invoiceNumber: invoices.invoiceNumber })
-      .from(invoices)
-      .orderBy(desc(invoices.createdAt))
-      .limit(100),
-  ]);
+  const rows = await db
+    .select({
+      payment: payments,
+      invoiceNumber: invoices.invoiceNumber,
+      customerName: users.name,
+      customerEmail: users.email,
+    })
+    .from(payments)
+    .leftJoin(invoices, eq(payments.invoiceId, invoices.id))
+    .leftJoin(users, eq(payments.userId, users.id))
+    .where(where)
+    .orderBy(desc(payments.createdAt))
+    .limit(PAGE_SIZE)
+    .offset((current - 1) * PAGE_SIZE);
 
   const totals = await db
     .select({ status: payments.status, total: sql<string>`sum(${payments.amountCents})`, count: sql<string>`count(*)` })
@@ -82,7 +74,7 @@ export default async function AdminPaymentsPage({
     <div>
       <PageHeader
         title="Payments"
-        description="Payment requests and verified payments. Review submitted receipts before verifying. Unverified payments are never counted as revenue."
+        description="Subscription payments collected through Stripe. Paid payments count toward revenue; pending, failed and refunded payments are excluded."
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -97,28 +89,21 @@ export default async function AdminPaymentsPage({
         ))}
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <form className="flex flex-wrap items-center gap-3" action="/admin/payments">
-          <select
-            name="status"
-            defaultValue={status ?? ""}
-            className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
-          >
-            <option value="">All statuses</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
-            ))}
-          </select>
-          <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
-            Filter
-          </button>
-        </form>
-
-        <RecordPaymentForm
-          orders={[]}
-          invoices={invoiceOptions.map((i) => ({ id: i.id, label: i.invoiceNumber }))}
-        />
-      </div>
+      <form className="mb-5 flex flex-wrap items-center gap-3" action="/admin/payments">
+        <select
+          name="status"
+          defaultValue={status ?? ""}
+          className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+        >
+          <option value="">All statuses</option>
+          {STATUSES.map((s) => (
+            <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+          ))}
+        </select>
+        <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
+          Filter
+        </button>
+      </form>
 
       {rows.length === 0 ? (
         <EmptyState
