@@ -109,6 +109,11 @@ export async function buildInvoicePdf(invoiceId: number): Promise<Buffer | null>
     if (invoice.notes) {
       doc.fontSize(11).fillColor("#111827").text("Notes", 50, y);
       doc.fontSize(10).fillColor("#374151").text(invoice.notes, 50, y + 16, { width: 495 });
+      y = doc.y + 20;
+    }
+    if (settings.invoiceTerms) {
+      doc.fontSize(11).fillColor("#111827").text("Terms", 50, y);
+      doc.fontSize(9).fillColor("#6b7280").text(settings.invoiceTerms, 50, y + 16, { width: 495 });
     }
 
     doc.end();

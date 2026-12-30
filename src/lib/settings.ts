@@ -8,10 +8,7 @@ export type BusinessSettings = {
   email: string;
   phone: string;
   website: string;
-  logoUrl: string;
   address: string;
-  country: string;
-  supportedCurrencies: string[];
   defaultCurrency: string;
   taxEnabled: boolean;
   taxRateBps: number;
@@ -25,16 +22,12 @@ export type BusinessSettings = {
     paymentLink: string;
     paymentInstructions: string;
     referencePrefix: string;
-    autoCollection: boolean;
     mode: "manual_request" | "payment_link";
   };
   emailNotifications: {
     enabled: boolean;
     provider: string;
     fromAddress: string;
-  };
-  security: {
-    adminSetupComplete: boolean;
   };
 };
 
@@ -44,10 +37,7 @@ export const defaultSettings: BusinessSettings = {
   email: "",
   phone: "",
   website: "",
-  logoUrl: "",
   address: "",
-  country: "",
-  supportedCurrencies: ["USD"],
   defaultCurrency: "USD",
   taxEnabled: false,
   taxRateBps: 0,
@@ -62,16 +52,12 @@ export const defaultSettings: BusinessSettings = {
     paymentInstructions:
       "Pay via Payoneer using the payment reference shown on your invoice. Send the receipt to us so we can verify and release your project.",
     referencePrefix: "AM",
-    autoCollection: false,
     mode: "manual_request",
   },
   emailNotifications: {
     enabled: false,
     provider: "console",
     fromAddress: "",
-  },
-  security: {
-    adminSetupComplete: false,
   },
 };
 
@@ -89,8 +75,6 @@ export async function getSettings(): Promise<BusinessSettings> {
         ...merged.emailNotifications,
         ...(value as object),
       } as BusinessSettings["emailNotifications"];
-    } else if (row.key === "security") {
-      merged.security = { ...merged.security, ...(value as object) } as BusinessSettings["security"];
     }
   }
   return merged;
@@ -100,7 +84,6 @@ export async function saveSettings(patch: {
   business?: Partial<BusinessSettings>;
   payoneer?: Partial<BusinessSettings["payoneer"]>;
   email?: Partial<BusinessSettings["emailNotifications"]>;
-  security?: Partial<BusinessSettings["security"]>;
 }) {
   const existing = await db.select().from(settings);
   const current = Object.fromEntries(existing.map((r) => [r.key, r.value]));
@@ -123,12 +106,6 @@ export async function saveSettings(patch: {
     upserts.push({
       key: "email",
       value: { ...(current.email as object | undefined), ...patch.email } as never,
-    });
-  }
-  if (patch.security) {
-    upserts.push({
-      key: "security",
-      value: { ...(current.security as object | undefined), ...patch.security } as never,
     });
   }
 

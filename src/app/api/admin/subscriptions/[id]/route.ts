@@ -150,8 +150,11 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         return fail("This subscription is no longer active.", 409);
       }
       const settings = await getSettings();
+      const taxRateBps = settings.taxEnabled ? settings.taxRateBps : 0;
+      const taxCents = Math.round((sub.amountCents * taxRateBps) / 10000);
+      const totalCents = sub.amountCents + taxCents;
       const request = await buildPaymentRequest({
-        amountCents: sub.amountCents,
+        amountCents: totalCents,
         currency: sub.currency,
       });
       const due = addDays(now, 7);
@@ -168,7 +171,9 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
           issueDate: format(now, "yyyy-MM-dd"),
           dueDate: format(due, "yyyy-MM-dd"),
           subtotalCents: sub.amountCents,
-          totalCents: sub.amountCents,
+          taxRateBps,
+          taxCents,
+          totalCents,
           paymentInstructions: paymentInstructionsBlock(
             request,
             `Recurring invoice ${sub.subscriptionNumber}`,
@@ -193,7 +198,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         invoiceId: invoice!.id,
         subscriptionId: sub.id,
         userId: sub.userId,
-        amountCents: sub.amountCents,
+        amountCents: totalCents,
         currency: sub.currency,
         provider: "payoneer",
         paymentType: "recurring",

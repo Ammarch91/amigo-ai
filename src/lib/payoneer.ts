@@ -48,7 +48,8 @@ export async function buildPaymentRequest(input: {
     amountCents: input.amountCents,
     currency,
     reference: paymentReference(settings.payoneer.referencePrefix || "AM"),
-    paymentLink: settings.payoneer.paymentLink || null,
+    paymentLink:
+      settings.payoneer.mode === "payment_link" ? settings.payoneer.paymentLink || null : null,
     instructions: settings.payoneer.paymentInstructions,
     accountName: settings.payoneer.accountName,
     accountEmail: settings.payoneer.accountEmail,

@@ -63,6 +63,18 @@ export default async function ContactPage() {
                     {settings.address}
                   </ContactRow>
                 )}
+                {settings.website && (
+                  <ContactRow icon={Globe2} label="Website">
+                    <a
+                      href={settings.website.startsWith("http") ? settings.website : `https://${settings.website}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-violet-300 transition hover:text-violet-200"
+                    >
+                      {settings.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                    </a>
+                  </ContactRow>
+                )}
                 <ContactRow icon={Globe2} label="Coverage">
                   USA &amp; UK
                 </ContactRow>

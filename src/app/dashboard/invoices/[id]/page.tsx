@@ -156,7 +156,8 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
               enabled: settings.payoneer.enabled,
               accountName: settings.payoneer.accountName,
               accountEmail: settings.payoneer.accountEmail,
-              paymentLink: settings.payoneer.paymentLink,
+              paymentLink:
+                settings.payoneer.mode === "payment_link" ? settings.payoneer.paymentLink : "",
               paymentInstructions: settings.payoneer.paymentInstructions,
             }}
             evidence={evidence}
@@ -171,6 +172,12 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
             <Card>
               <SectionHeader title="Notes" />
               <p className="whitespace-pre-line text-sm text-zinc-300">{invoice.notes}</p>
+            </Card>
+          )}
+          {settings.invoiceTerms && (
+            <Card>
+              <SectionHeader title="Terms" />
+              <p className="whitespace-pre-line text-sm text-zinc-400">{settings.invoiceTerms}</p>
             </Card>
           )}
         </div>

@@ -379,10 +379,7 @@ async function seedSettings() {
         email: "hello@amigo.ai",
         phone: "",
         website: "https://amigo.ai",
-        logoUrl: "",
         address: "",
-        country: "",
-        supportedCurrencies: ["USD"],
         defaultCurrency: "USD",
         taxEnabled: false,
         taxRateBps: 0,
@@ -401,7 +398,6 @@ async function seedSettings() {
         paymentInstructions:
           "Pay via Payoneer using the payment reference shown on your invoice. Send the receipt to us so we can verify and release your project.",
         referencePrefix: "AM",
-        autoCollection: false,
         mode: "manual_request",
       },
     },

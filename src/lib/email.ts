@@ -19,7 +19,7 @@ export async function sendEmail(input: EmailInput): Promise<EmailResult> {
   const settings = await getSettings();
   const envProvider = process.env.EMAIL_PROVIDER?.toLowerCase();
   const provider = (envProvider || settings.emailNotifications.provider).toLowerCase();
-  const enabled = settings.emailNotifications.enabled || envProvider === "resend";
+  const enabled = settings.emailNotifications.enabled;
 
   if (!enabled || provider !== "resend") {
     console.info(

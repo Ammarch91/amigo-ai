@@ -50,10 +50,7 @@ export async function PATCH(req: Request) {
               email: z.string().trim().max(200).optional(),
               phone: z.string().trim().max(60).optional(),
               website: z.string().trim().max(300).optional(),
-              logoUrl: z.string().trim().max(500).optional(),
               address: z.string().trim().max(400).optional(),
-              country: z.string().trim().max(80).optional(),
-              supportedCurrencies: z.array(z.string().length(3)).max(10).optional(),
               defaultCurrency: z.string().length(3).optional(),
               taxEnabled: z.boolean().optional(),
               taxRateBps: z.number().int().min(0).max(10000).optional(),
@@ -81,9 +78,12 @@ export async function PATCH(req: Request) {
             })
             .optional(),
         })
-        .parse(body.settings);
+        .safeParse(body.settings);
+      if (!parsed.success) {
+        return fail("Some settings are invalid. Check currency codes, tax rate and prefixes.", 422);
+      }
 
-      await saveSettings(parsed);
+      await saveSettings(parsed.data);
       await logAdminAction(auth.session.user.id, "settings.update", "settings", "business");
       return ok({ saved: true });
     }

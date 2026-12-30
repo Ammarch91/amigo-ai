@@ -12,10 +12,7 @@ type Settings = {
   email: string;
   phone: string;
   website: string;
-  logoUrl: string;
   address: string;
-  country: string;
-  supportedCurrencies: string[];
   defaultCurrency: string;
   taxEnabled: boolean;
   taxRateBps: number;
@@ -44,7 +41,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
   const [tab, setTab] = useState<"business" | "payoneer" | "email">("business");
   const [form, setForm] = useState({
     ...settings,
-    supportedCurrencies: settings.supportedCurrencies.join(", "),
     taxRatePercent: String((settings.taxRateBps / 100).toFixed(2)),
   });
 
@@ -59,13 +55,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           email: form.email,
           phone: form.phone,
           website: form.website,
-          logoUrl: form.logoUrl,
           address: form.address,
-          country: form.country,
-          supportedCurrencies: form.supportedCurrencies
-            .split(",")
-            .map((c) => c.trim().toUpperCase())
-            .filter((c) => c.length === 3),
           defaultCurrency: form.defaultCurrency.toUpperCase(),
           taxEnabled: form.taxEnabled,
           taxRateBps: Math.round((Number(form.taxRatePercent) || 0) * 100),
@@ -130,9 +120,6 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <Field label="Email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} />
             <Field label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
             <Field label="Website" value={form.website} onChange={(v) => setForm({ ...form, website: v })} />
-            <Field label="Logo URL" value={form.logoUrl} onChange={(v) => setForm({ ...form, logoUrl: v })} />
-            <Field label="Country" value={form.country} onChange={(v) => setForm({ ...form, country: v })} />
-            <Field label="Supported currencies (comma separated)" value={form.supportedCurrencies} onChange={(v) => setForm({ ...form, supportedCurrencies: v })} placeholder="USD, EUR" />
             <Field label="Default currency" value={form.defaultCurrency} onChange={(v) => setForm({ ...form, defaultCurrency: v })} />
             <Field label="Order prefix" value={form.orderPrefix} onChange={(v) => setForm({ ...form, orderPrefix: v })} />
             <Field label="Invoice prefix" value={form.invoicePrefix} onChange={(v) => setForm({ ...form, invoicePrefix: v })} />
@@ -189,11 +176,22 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         <div className="brand-card space-y-5 p-6">
           <SectionHeader title="Email notifications" description="Outbound email provider and sender identity." />
           <p className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm leading-relaxed text-zinc-400">
-            Email currently logs to the server console. Enable a provider by setting EMAIL_PROVIDER and
-            RESEND_API_KEY in the environment — no messages are marked as delivered unless the provider succeeds.
+            Emails are sent with Resend when notifications are enabled below and RESEND_API_KEY is set.
+            Without a provider key, messages are logged to the server console and never marked as delivered.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Provider" value={form.emailNotifications.provider} onChange={(v) => setForm({ ...form, emailNotifications: { ...form.emailNotifications, provider: v } })} placeholder="console" />
+            <div>
+              <label htmlFor="st-provider" className="mb-1.5 block text-sm text-zinc-300">Provider</label>
+              <select
+                id="st-provider"
+                value={form.emailNotifications.provider}
+                onChange={(e) => setForm({ ...form, emailNotifications: { ...form.emailNotifications, provider: e.target.value } })}
+                className="brand-input"
+              >
+                <option value="console">Console (log only)</option>
+                <option value="resend">Resend</option>
+              </select>
+            </div>
             <Field label="From address" value={form.emailNotifications.fromAddress} onChange={(v) => setForm({ ...form, emailNotifications: { ...form.emailNotifications, fromAddress: v } })} />
           </div>
           <label className="flex items-center gap-2.5 text-sm text-zinc-300">

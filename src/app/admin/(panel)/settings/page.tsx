@@ -56,13 +56,23 @@ export default async function AdminSettingsPage() {
               <StatusRow label="PostgreSQL database" ok note="Connected via Drizzle ORM." />
               <StatusRow
                 label="Payoneer"
-                ok={Boolean(settings.payoneer.enabled && (settings.payoneer.accountEmail || settings.payoneer.paymentLink))}
+                ok={Boolean(
+                  settings.payoneer.enabled &&
+                    (settings.payoneer.accountEmail ||
+                      (settings.payoneer.mode === "payment_link" && settings.payoneer.paymentLink)),
+                )}
                 note="Manual verification only — no official Payoneer API is connected."
               />
               <StatusRow
                 label="Email provider"
-                ok={settings.emailNotifications.provider !== "console"}
-                note={settings.emailNotifications.provider === "console" ? "Logging to server console." : `Provider: ${settings.emailNotifications.provider}`}
+                ok={settings.emailNotifications.enabled && settings.emailNotifications.provider !== "console"}
+                note={
+                  !settings.emailNotifications.enabled
+                    ? "Email notifications are turned off."
+                    : settings.emailNotifications.provider === "console"
+                      ? "Logging to server console."
+                      : `Provider: ${settings.emailNotifications.provider}`
+                }
               />
               <StatusRow label="Authentication" ok note="Better Auth with admin + 2FA support." />
             </div>

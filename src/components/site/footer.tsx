@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Hexagon, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Globe2, Hexagon, Mail, MapPin, Phone } from "lucide-react";
 import { getSettings } from "@/lib/settings";
 
 const columns = [
@@ -104,6 +104,17 @@ export async function SiteFooter() {
                   className="inline-flex w-fit items-center gap-2 text-sm text-violet-300 transition hover:text-violet-200"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" /> {settings.phone}
+                </a>
+              )}
+              {settings.website && (
+                <a
+                  href={settings.website.startsWith("http") ? settings.website : `https://${settings.website}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex w-fit items-center gap-2 text-sm text-violet-300 transition hover:text-violet-200"
+                >
+                  <Globe2 className="h-4 w-4" aria-hidden="true" />{" "}
+                  {settings.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               )}
             </div>

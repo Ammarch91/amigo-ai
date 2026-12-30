@@ -17,7 +17,6 @@ import { randomUUID } from "crypto";
 import { eq } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "./db";
-import { settings } from "./schema";
 import { user, account } from "./schema/auth-schema";
 
 async function main() {
@@ -79,14 +78,6 @@ async function main() {
     });
     console.info("Admin user created.");
   }
-
-  await db
-    .insert(settings)
-    .values({ key: "security", value: { adminSetupComplete: true } })
-    .onConflictDoUpdate({
-      target: settings.key,
-      set: { value: { adminSetupComplete: true }, updatedAt: new Date() },
-    });
 
   console.info(`Admin ready: ${email}`);
   process.exit(0);
