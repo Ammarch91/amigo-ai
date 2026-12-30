@@ -5,6 +5,7 @@ import { agents, conversations, leads, projects, user as users } from "@/lib/sch
 import { PageHeader, StatCard, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
+import { AssistantDeleteButton } from "@/components/admin/assistant-delete-button";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
 
 export const metadata = { title: "Assistants — Admin" };
@@ -75,7 +76,7 @@ export default async function AdminProjectsPage({
       ) : (
         <div className="brand-card">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-left text-sm">
+            <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
                 <tr>
                   <th className="px-4 py-3.5 font-medium">Assistant</th>
@@ -84,6 +85,7 @@ export default async function AdminProjectsPage({
                   <th className="px-4 py-3.5 font-medium">Status</th>
                   <th className="px-4 py-3.5 font-medium">Activity</th>
                   <th className="px-4 py-3.5 font-medium">Created</th>
+                  <th className="px-4 py-3.5 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -138,6 +140,14 @@ export default async function AdminProjectsPage({
                         </p>
                       </td>
                       <td className="px-4 py-4 text-zinc-400">{formatDate(project.createdAt)}</td>
+                      <td className="px-4 py-4 text-right">
+                        <AssistantDeleteButton
+                          projectId={project.id}
+                          title={project.title}
+                          compact
+                          redirectAfterDelete={false}
+                        />
+                      </td>
                     </tr>
                   ),
                 )}

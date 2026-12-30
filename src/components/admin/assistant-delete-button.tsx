@@ -9,9 +9,13 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 export function AssistantDeleteButton({
   projectId,
   title,
+  compact = false,
+  redirectAfterDelete = true,
 }: {
   projectId: number;
   title: string;
+  compact?: boolean;
+  redirectAfterDelete?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -37,13 +41,29 @@ export function AssistantDeleteButton({
       }
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete assistant.");
       toast.success("Assistant deleted");
-      router.push("/admin/projects");
+      if (redirectAfterDelete) router.push("/admin/projects");
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not delete assistant.");
     } finally {
       setPending(false);
     }
+  }
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={remove}
+        disabled={pending}
+        title={`Delete ${title}`}
+        aria-label={`Delete ${title}`}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/20 disabled:opacity-50"
+      >
+        {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+        Delete
+      </button>
+    );
   }
 
   return (
