@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { payments, paymentEvidence, invoices, user as users } from "@/lib/schema";
+import { payments, invoices, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatMoney, formatDate } from "@/lib/format";
 import { PaymentActions } from "@/components/admin/payment-actions";
@@ -56,26 +55,28 @@ export default async function AdminPaymentsPage({
     .select({ status: payments.status, total: sql<string>`sum(${payments.amountCents})`, count: sql<string>`count(*)` })
     .from(payments)
     .groupBy(payments.status);
-
-  const paymentIds = rows.map((row) => row.payment.id);
-  const evidenceRows =
-    paymentIds.length > 0
-      ? await db
-          .select({
-            id: paymentEvidence.id,
-            paymentId: paymentEvidence.paymentId,
-            fileName: paymentEvidence.fileName,
-            sizeBytes: paymentEvidence.sizeBytes,
-            createdAt: paymentEvidence.createdAt,
-          })
-          .from(paymentEvidence)
-          .where(inArray(paymentEvidence.paymentId, paymentIds))
-          .orderBy(desc(paymentEvidence.createdAt))
-      : [];
-  const latestEvidence = new Map<number, (typeof evidenceRows)[number]>();
-  for (const item of evidenceRows) {
-    if (!latestEvidence.has(item.paymentId)) latestEvidence.set(item.paymentId, item);
-  }
+  const totalsByStatus = new Map(
+    totals.map((row) => [
+      row.status,
+      { amount: Number(row.total ?? 0), count: Number(row.count ?? 0) },
+    ]),
+  );
+  const summary = [
+    { label: "Paid", statuses: ["paid"] },
+    { label: "Pending", statuses: ["pending", "awaiting_verification", "processing"] },
+    { label: "Refunded", statuses: ["refunded", "partially_refunded"] },
+    { label: "Failed", statuses: ["failed"] },
+  ].map(({ label, statuses }) => {
+    let amount = 0;
+    let count = 0;
+    for (const statusKey of statuses) {
+      const entry = totalsByStatus.get(statusKey);
+      if (!entry) continue;
+      amount += entry.amount;
+      count += entry.count;
+    }
+    return { label, amount, count };
+  });
 
   return (
     <div>
@@ -84,38 +85,40 @@ export default async function AdminPaymentsPage({
         description="Payment requests and verified payments. Review submitted receipts before verifying. Unverified payments are never counted as revenue."
       />
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
-        {totals.map((t) => (
-          <div key={t.status} className="brand-card p-3.5">
-            <p className="text-[11px] uppercase tracking-wider text-zinc-500">{t.status.replace(/_/g, " ")}</p>
-            <p className="mt-1 text-sm font-semibold text-white">{formatMoney(Number(t.total))}</p>
-            <p className="text-xs text-zinc-500">{t.count} payments</p>
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {summary.map((card) => (
+          <div key={card.label} className="brand-card p-4">
+            <p className="text-xs uppercase tracking-wider text-zinc-500">{card.label}</p>
+            <p className="mt-1.5 text-xl font-semibold text-white">{formatMoney(card.amount)}</p>
+            <p className="mt-0.5 text-xs text-zinc-500">
+              {card.count} payment{card.count === 1 ? "" : "s"}
+            </p>
           </div>
         ))}
       </div>
 
-      <div className="mb-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <form className="flex flex-wrap items-center gap-3" action="/admin/payments">
+          <select
+            name="status"
+            defaultValue={status ?? ""}
+            className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
+          >
+            <option value="">All statuses</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+            ))}
+          </select>
+          <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
+            Filter
+          </button>
+        </form>
+
         <RecordPaymentForm
           orders={[]}
           invoices={invoiceOptions.map((i) => ({ id: i.id, label: i.invoiceNumber }))}
         />
       </div>
-
-      <form className="mb-5 flex flex-wrap gap-3" action="/admin/payments">
-        <select
-          name="status"
-          defaultValue={status ?? ""}
-          className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white"
-        >
-          <option value="">All statuses</option>
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
-          ))}
-        </select>
-        <button type="submit" className="rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white">
-          Filter
-        </button>
-      </form>
 
       {rows.length === 0 ? (
         <EmptyState
@@ -125,7 +128,7 @@ export default async function AdminPaymentsPage({
       ) : (
         <div className="brand-card">
           <div className="overflow-x-auto">
-          <table className="w-full min-w-[1200px] text-left text-sm">
+          <table className="w-full min-w-[1000px] text-left text-sm">
             <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="px-4 py-3.5 font-medium">Transaction</th>
@@ -133,7 +136,6 @@ export default async function AdminPaymentsPage({
                 <th className="px-4 py-3.5 font-medium">Amount</th>
                 <th className="px-4 py-3.5 font-medium">Type</th>
                 <th className="px-4 py-3.5 font-medium">Reference</th>
-                <th className="px-4 py-3.5 font-medium">Evidence</th>
                 <th className="px-4 py-3.5 font-medium">Date</th>
                 <th className="px-4 py-3.5 font-medium">Status</th>
                 <th className="px-4 py-3.5 font-medium">Actions</th>
@@ -155,21 +157,6 @@ export default async function AdminPaymentsPage({
                   <td className="px-4 py-4 text-zinc-200">{formatMoney(payment.amountCents, payment.currency)}</td>
                   <td className="px-4 py-4 capitalize text-zinc-400">{payment.paymentType.replace(/_/g, " ")}</td>
                   <td className="px-4 py-4 text-zinc-400">{payment.paymentReference ?? "—"}</td>
-                  <td className="px-4 py-4">
-                    {latestEvidence.get(payment.id) ? (
-                      <Link
-                        href={`/api/payments/evidence/${latestEvidence.get(payment.id)!.id}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-block max-w-[160px] truncate text-violet-300 hover:text-violet-200"
-                        title={latestEvidence.get(payment.id)!.fileName}
-                      >
-                        View receipt
-                      </Link>
-                    ) : (
-                      <span className="text-zinc-500">—</span>
-                    )}
-                  </td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(payment.paidAt ?? payment.createdAt)}</td>
                   <td className="px-4 py-4"><StatusBadge status={payment.status} /></td>
                   <td className="px-4 py-4">
