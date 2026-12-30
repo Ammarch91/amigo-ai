@@ -133,7 +133,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
         <CustomerNotesForm
           userId={customer.id}
           profile={{
