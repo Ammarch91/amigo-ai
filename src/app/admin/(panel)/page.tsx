@@ -16,7 +16,7 @@ import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate } from "@/lib/format";
 import { revenueByPeriod } from "@/lib/revenue";
 import { RevenueAreaChart } from "@/components/admin/charts";
-import { AnalyticsRangeFilter } from "@/components/admin/analytics-range-filter";
+import { RevenueDateRangeFilter } from "@/components/admin/revenue-date-range-filter";
 
 export const metadata = { title: "Admin dashboard" };
 
@@ -35,6 +35,8 @@ const MONTH_LONG = [
   "November",
   "December",
 ];
+const DATE_PARAM_RE = /^\d{4}-\d{2}-\d{2}$/;
+const DAY_MS = 86_400_000;
 
 type SeriesPoint = { key: string; label: string; fullLabel: string };
 
@@ -47,10 +49,39 @@ function fillSeries(points: SeriesPoint[], rows: { label: string; amountCents: n
   }));
 }
 
+function parseDateParam(value: string | undefined, endOfDay: boolean) {
+  if (!value || !DATE_PARAM_RE.test(value)) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = endOfDay
+    ? new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999))
+    : new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return date;
+}
+
+function dateParamValue(date: Date) {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(
+    date.getUTCDate(),
+  ).padStart(2, "0")}`;
+}
+
+const rangeFormatter = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export default async function AdminOverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string }>;
+  searchParams: Promise<{ from?: string; to?: string }>;
 }) {
   const params = await searchParams;
   const now = new Date();
@@ -59,76 +90,66 @@ export default async function AdminOverviewPage({
   const startOfMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
   const startOfYear = new Date(Date.UTC(currentYear, 0, 1));
 
-  const [earliestPaidRow] = await db
-    .select({ v: sql<string | null>`min(${payments.paidAt})` })
-    .from(payments)
-    .where(eq(payments.status, "paid"));
-  const earliestRaw = earliestPaidRow?.v ? new Date(earliestPaidRow.v) : null;
-  const earliestYear =
-    earliestRaw && !Number.isNaN(earliestRaw.getTime())
-      ? earliestRaw.getUTCFullYear()
-      : currentYear;
-  const firstYear = Math.min(earliestYear, currentYear - 1);
-
-  const rangeOptions = [
-    { value: "last12", label: "Last 12 months" },
-    ...Array.from({ length: currentYear - firstYear + 1 }, (_, index) => {
-      const year = currentYear - index;
-      return {
-        value: `year-${year}`,
-        label: year === currentYear ? `${year} (this year)` : String(year),
-      };
-    }),
-  ];
-  const requestedRange = typeof params.range === "string" ? params.range : "last12";
-  const selectedRange = rangeOptions.some((option) => option.value === requestedRange)
-    ? requestedRange
-    : "last12";
-  const selectedYear = selectedRange.startsWith("year-")
-    ? Number(selectedRange.slice(5))
-    : currentYear;
-
-  let trendSpec: {
-    from: Date;
-    to: Date;
-    points: SeriesPoint[];
-    periodLabel: string;
-    previousFrom: Date;
-    previousTo: Date;
-  };
-  if (selectedRange === "last12") {
-    trendSpec = {
-      from: new Date(Date.UTC(currentYear, currentMonth - 11, 1)),
-      to: new Date(Date.UTC(currentYear, currentMonth + 1, 0, 23, 59, 59)),
-      points: Array.from({ length: 12 }, (_, index) => {
-        const date = new Date(Date.UTC(currentYear, currentMonth - 11 + index, 1));
-        const year = date.getUTCFullYear();
-        const month = date.getUTCMonth();
-        return {
-          key: `${year}-${String(month + 1).padStart(2, "0")}`,
-          label: MONTH_SHORT[month],
-          fullLabel: `${MONTH_LONG[month]} ${year}`,
-        };
-      }),
-      periodLabel: "Last 12 months",
-      previousFrom: new Date(Date.UTC(currentYear, currentMonth - 23, 1)),
-      previousTo: new Date(Date.UTC(currentYear, currentMonth - 11, 0, 23, 59, 59)),
-    };
-  } else {
-    trendSpec = {
-      from: new Date(Date.UTC(selectedYear, 0, 1)),
-      to: new Date(Date.UTC(selectedYear, 11, 31, 23, 59, 59)),
-      points: Array.from({ length: 12 }, (_, month) => ({
-        key: `${selectedYear}-${String(month + 1).padStart(2, "0")}`,
-        label: MONTH_SHORT[month],
-        fullLabel: `${MONTH_LONG[month]} ${selectedYear}`,
-      })),
-      periodLabel:
-        selectedYear === currentYear ? `This year (${selectedYear})` : String(selectedYear),
-      previousFrom: new Date(Date.UTC(selectedYear - 1, 0, 1)),
-      previousTo: new Date(Date.UTC(selectedYear - 1, 11, 31, 23, 59, 59)),
-    };
+  const defaultFromDate = new Date(Date.UTC(currentYear, currentMonth - 11, 1));
+  const defaultToDate = new Date(
+    Date.UTC(currentYear, currentMonth, now.getUTCDate(), 23, 59, 59, 999),
+  );
+  const requestedFrom = parseDateParam(params.from, false);
+  const requestedTo = parseDateParam(params.to, true);
+  let rangeFrom = defaultFromDate;
+  let rangeTo = defaultToDate;
+  if (requestedFrom && requestedTo && requestedFrom <= requestedTo) {
+    rangeFrom = requestedFrom;
+    rangeTo = requestedTo;
   }
+
+  const startDayUTC = Date.UTC(
+    rangeFrom.getUTCFullYear(),
+    rangeFrom.getUTCMonth(),
+    rangeFrom.getUTCDate(),
+  );
+  const endDayUTC = Date.UTC(
+    rangeTo.getUTCFullYear(),
+    rangeTo.getUTCMonth(),
+    rangeTo.getUTCDate(),
+  );
+  const rangeDays = Math.max(1, Math.round((endDayUTC - startDayUTC) / DAY_MS) + 1);
+  const granularity: "day" | "month" = rangeDays <= 45 ? "day" : "month";
+
+  let trendPoints: SeriesPoint[];
+  if (granularity === "day") {
+    trendPoints = Array.from({ length: rangeDays }, (_, index) => {
+      const date = new Date(startDayUTC + index * DAY_MS);
+      const year = date.getUTCFullYear();
+      const month = date.getUTCMonth();
+      const day = date.getUTCDate();
+      return {
+        key: `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+        label: `${day} ${MONTH_SHORT[month]}`,
+        fullLabel: `${day} ${MONTH_LONG[month]} ${year}`,
+      };
+    });
+  } else {
+    const startYear = rangeFrom.getUTCFullYear();
+    const startMonth = rangeFrom.getUTCMonth();
+    const endYear = rangeTo.getUTCFullYear();
+    const endMonth = rangeTo.getUTCMonth();
+    const monthCount = (endYear - startYear) * 12 + (endMonth - startMonth) + 1;
+    const multiYear = startYear !== endYear;
+    trendPoints = Array.from({ length: monthCount }, (_, index) => {
+      const date = new Date(Date.UTC(startYear, startMonth + index, 1));
+      const year = date.getUTCFullYear();
+      const month = date.getUTCMonth();
+      return {
+        key: `${year}-${String(month + 1).padStart(2, "0")}`,
+        label: multiYear ? `${MONTH_SHORT[month]} '${String(year).slice(2)}` : MONTH_SHORT[month],
+        fullLabel: `${MONTH_LONG[month]} ${year}`,
+      };
+    });
+  }
+
+  const previousFrom = new Date(startDayUTC - rangeDays * DAY_MS);
+  const previousTo = new Date(startDayUTC - 1);
 
   const yearlyStartYear = currentYear - 4;
   const yearlyPoints: SeriesPoint[] = Array.from({ length: 5 }, (_, index) => {
@@ -185,15 +206,15 @@ export default async function AdminOverviewPage({
       .leftJoin(users, eq(projects.customerId, users.id))
       .orderBy(desc(projects.createdAt))
       .limit(5),
-    revenueByPeriod(trendSpec.from, trendSpec.to, "month"),
+    revenueByPeriod(rangeFrom, rangeTo, granularity),
     db
       .select({ v: sum(payments.amountCents) })
       .from(payments)
       .where(
         and(
           eq(payments.status, "paid"),
-          gte(payments.paidAt, trendSpec.previousFrom),
-          lte(payments.paidAt, trendSpec.previousTo),
+          gte(payments.paidAt, previousFrom),
+          lte(payments.paidAt, previousTo),
         ),
       ),
     revenueByPeriod(
@@ -209,7 +230,7 @@ export default async function AdminOverviewPage({
   const pendingAmount = Number(pendingPaymentsRow[0]?.v ?? 0);
   const outstanding = Number(outstandingRow[0]?.v ?? 0);
 
-  const trendSeries = fillSeries(trendSpec.points, trendRows);
+  const trendSeries = fillSeries(trendPoints, trendRows);
   const yearlySeries = fillSeries(yearlyPoints, yearlyRows);
   const trendTotal = trendSeries.reduce((total, point) => total + point.amountCents, 0);
   const previousTrendTotal = Number(previousTrendRow[0]?.v ?? 0);
@@ -218,6 +239,9 @@ export default async function AdminOverviewPage({
       ? ((trendTotal - previousTrendTotal) / previousTrendTotal) * 100
       : null;
   const yearlyTotal = yearlySeries.reduce((total, point) => total + point.amountCents, 0);
+
+  const rangeLabel = `${rangeFormatter.format(rangeFrom)} – ${rangeFormatter.format(rangeTo)}`;
+  const trendTitle = granularity === "day" ? "Daily revenue" : "Monthly revenue";
 
   const monthlyProjected = await db
     .select({ v: sum(subscriptions.amountCents) })
@@ -244,15 +268,22 @@ export default async function AdminOverviewPage({
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Revenue trend</h2>
-              <p className="mt-1 text-xs text-zinc-500">{trendSpec.periodLabel} · verified payments</p>
-            </div>
-            <AnalyticsRangeFilter value={selectedRange} options={rangeOptions} />
+          <div>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">{trendTitle}</h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              {rangeLabel} · {granularity === "day" ? "by day" : "by month"} · verified payments
+            </p>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-end gap-3">
+          <div className="mt-4">
+            <RevenueDateRangeFilter
+              key={`${dateParamValue(rangeFrom)}:${dateParamValue(rangeTo)}`}
+              from={dateParamValue(rangeFrom)}
+              to={dateParamValue(rangeTo)}
+            />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-end gap-3">
             <p className="text-3xl font-semibold tracking-tight text-white">{formatMoney(trendTotal)}</p>
             {trendDelta === null ? (
               <span className="inline-flex items-center rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-zinc-400">
@@ -277,7 +308,7 @@ export default async function AdminOverviewPage({
             )}
           </div>
           <p className="mt-1 text-xs text-zinc-500">
-            Previous period revenue: {formatMoney(previousTrendTotal)}
+            Previous {rangeDays}-day period: {formatMoney(previousTrendTotal)}
           </p>
 
           <div className="mt-5">
