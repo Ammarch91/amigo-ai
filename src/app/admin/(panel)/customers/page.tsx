@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { customerProfiles, orders, user as users } from "@/lib/schema";
+import { customerProfiles, projects, user as users } from "@/lib/schema";
 import { PageHeader, StatusBadge, EmptyState } from "@/components/ui-blocks";
 import { formatDate } from "@/lib/format";
 import { PAGE_SIZE, Pager, parsePage } from "@/components/pager";
@@ -33,7 +33,7 @@ export default async function AdminCustomersPage({
     .select({
       user: users,
       profile: customerProfiles,
-      orderCount: sql<string>`(select count(*) from ${orders} where ${orders.userId} = ${users.id})`,
+      assistantCount: sql<string>`(select count(*) from ${projects} where ${projects.customerId} = ${users.id})`,
     })
     .from(users)
     .leftJoin(customerProfiles, eq(customerProfiles.userId, users.id))
@@ -44,7 +44,7 @@ export default async function AdminCustomersPage({
 
   return (
     <div>
-      <PageHeader title="Customers" description="Accounts, business details and order history." />
+      <PageHeader title="Customers" description="Accounts, business details and AI assistants." />
 
       <form className="mb-5 flex gap-3" action="/admin/customers">
         <input
@@ -69,13 +69,13 @@ export default async function AdminCustomersPage({
                 <th className="px-4 py-3.5 font-medium">Customer</th>
                 <th className="px-4 py-3.5 font-medium">Business</th>
                 <th className="px-4 py-3.5 font-medium">Country</th>
-                <th className="px-4 py-3.5 font-medium">Orders</th>
+                <th className="px-4 py-3.5 font-medium">Assistants</th>
                 <th className="px-4 py-3.5 font-medium">Joined</th>
                 <th className="px-4 py-3.5 font-medium">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {rows.map(({ user, profile, orderCount }) => (
+              {rows.map(({ user, profile, assistantCount }) => (
                 <tr key={user.id} className="transition hover:bg-white/[0.02]">
                   <td className="px-4 py-4">
                     <Link href={`/admin/customers/${user.id}`} className="font-medium text-violet-300 hover:text-violet-200">
@@ -85,7 +85,7 @@ export default async function AdminCustomersPage({
                   </td>
                   <td className="px-4 py-4 text-zinc-300">{profile?.businessName ?? "—"}</td>
                   <td className="px-4 py-4 text-zinc-400">{profile?.country ?? "—"}</td>
-                  <td className="px-4 py-4 text-zinc-300">{orderCount}</td>
+                  <td className="px-4 py-4 text-zinc-300">{assistantCount}</td>
                   <td className="px-4 py-4 text-zinc-400">{formatDate(user.createdAt)}</td>
                   <td className="px-4 py-4">
                     <StatusBadge status={profile?.accountStatus ?? "active"} />
