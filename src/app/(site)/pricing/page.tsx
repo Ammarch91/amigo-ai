@@ -2,13 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Receipt } from "lucide-react";
 import { listPublishedPlans } from "@/lib/catalog";
+import { getAgentTemplate } from "@/lib/agent-templates";
+import { getSession } from "@/lib/session";
 import { PageHero } from "@/components/site/page-hero";
 import { PricingPlans } from "@/components/site/pricing-plans";
 
 export const metadata: Metadata = { title: "Pricing" };
 
-export default async function PricingPage() {
+export default async function PricingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ template?: string }>;
+}) {
   const plans = await listPublishedPlans();
+  const params = await searchParams;
+  const template = params.template?.trim() || null;
+  const selectedTemplate = template ? getAgentTemplate(template) : null;
+  const session = await getSession();
 
   return (
     <div>
@@ -19,10 +29,34 @@ export default async function PricingPage() {
         highlight="built to grow with you"
         description="Self-serve AI assistant plans with everything included. Every plan starts with a 14-day free trial, then bills automatically to your saved card, and can be cancelled anytime. Choose monthly or yearly billing to compare."
         primary={{ href: "#plans", label: "Compare plans" }}
-        secondary={{ href: "/auth/sign-up", label: "Start free trial" }}
+        secondary={{
+          href: selectedTemplate
+            ? `/auth/sign-up?template=${encodeURIComponent(selectedTemplate.id)}`
+            : "/auth/sign-up",
+          label: "Start free trial",
+        }}
       />
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        {selectedTemplate ? (
+          <div className="brand-card mb-10 flex flex-wrap items-center justify-between gap-4 border-violet-500/30 bg-violet-500/5 p-5">
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-wider text-violet-300">
+                Your assistant
+              </p>
+              <p className="mt-1 truncate text-lg font-semibold text-white">
+                {selectedTemplate.name}
+              </p>
+              <p className="mt-0.5 truncate text-xs text-zinc-400">
+                {selectedTemplate.description}
+              </p>
+            </div>
+            <span className="rounded-full border border-violet-500/40 px-3 py-1 text-xs text-violet-200">
+              {selectedTemplate.category}
+            </span>
+          </div>
+        ) : null}
+
         <section id="plans" className="scroll-mt-24">
           <div className="mb-8 text-center">
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -35,7 +69,11 @@ export default async function PricingPage() {
             </p>
           </div>
 
-          <PricingPlans plans={plans} />
+          <PricingPlans
+            plans={plans}
+            template={selectedTemplate ? selectedTemplate.id : null}
+            signedIn={Boolean(session?.user)}
+          />
         </section>
 
         <div className="brand-card mt-14 flex flex-col items-start justify-between gap-4 p-7 sm:flex-row sm:items-center">
@@ -47,7 +85,11 @@ export default async function PricingPage() {
             </p>
           </div>
           <Link
-            href="/auth/sign-up"
+            href={
+              selectedTemplate
+                ? `/auth/sign-up?template=${encodeURIComponent(selectedTemplate.id)}`
+                : "/auth/sign-up"
+            }
             className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/5"
           >
             Create free account <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -19,6 +19,7 @@ import {
 import { listPublishedPlans } from "@/lib/catalog";
 import { AGENT_TEMPLATES } from "@/lib/agent-templates";
 import { findVerifiedWorkspaceByDomain, getFirstReadyProject } from "@/lib/workspace";
+import { getSession } from "@/lib/session";
 import { PricingPlans } from "@/components/site/pricing-plans";
 import { HeroAgentSearch } from "@/components/site/hero-agent-search";
 
@@ -132,12 +133,14 @@ export default async function HomePage() {
   }
 
   const plans = await listPublishedPlans();
+  const session = await getSession();
   const heroTemplates = AGENT_TEMPLATES.map((template) => ({
     id: template.id,
     name: template.name,
     category: template.category,
     description: template.description,
     tags: template.tags,
+    keywords: template.keywords,
   }));
 
   return (
@@ -253,7 +256,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-12">
-            <PricingPlans plans={plans} />
+            <PricingPlans plans={plans} signedIn={Boolean(session?.user)} />
           </div>
 
           <div className="mt-10 text-center">

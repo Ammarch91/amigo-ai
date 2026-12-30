@@ -9,8 +9,8 @@ import { applyAgentTemplateToProject } from "@/lib/agent-template-apply";
 
 const PENDING_COOKIE = "bf_pending_template";
 
-function redirectTo(path: string, templateId?: string) {
-  const response = NextResponse.redirect(new URL(path, process.env.BETTER_AUTH_URL ?? "http://localhost:3000"));
+function redirectTo(path: string, origin: string, templateId?: string) {
+  const response = NextResponse.redirect(new URL(path, origin));
   if (templateId) {
     response.cookies.set(PENDING_COOKIE, templateId, {
       path: "/",
@@ -32,6 +32,7 @@ function redirectTo(path: string, templateId?: string) {
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  const origin = url.origin;
   const requested = url.searchParams.get("template")?.trim() || null;
   const cookieTemplate =
     req.headers
@@ -44,17 +45,17 @@ export async function GET(req: Request) {
   const templateId = requested ?? (cookieTemplate ? decodeURIComponent(cookieTemplate) : null);
   const template = templateId ? getAgentTemplate(templateId) : null;
 
-  if (!template) return redirectTo("/pricing");
+  if (!template) return redirectTo("/pricing", origin);
 
   const session = await getSession();
   if (!session?.user) {
-    return redirectTo(`/auth/sign-up?template=${encodeURIComponent(template.id)}`, template.id);
+    return redirectTo(`/auth/sign-up?template=${encodeURIComponent(template.id)}`, origin, template.id);
   }
 
   const user = session.user;
   const plan = await getUserPlan(user.id);
   if (!plan.hasAccess) {
-    return redirectTo(`/pricing?template=${encodeURIComponent(template.id)}`, template.id);
+    return redirectTo(`/pricing?template=${encodeURIComponent(template.id)}`, origin, template.id);
   }
 
   const agentName = template.config.name || template.name;
@@ -76,7 +77,7 @@ export async function GET(req: Request) {
 
     const limit = plan.limits.maxAssistants;
     if (limit !== null && Number(count) >= limit) {
-      return redirectTo("/dashboard/plan", template.id);
+      return redirectTo("/dashboard/plan", origin, template.id);
     }
 
     const [created] = await db
@@ -94,11 +95,11 @@ export async function GET(req: Request) {
 
   const applied = await applyAgentTemplateToProject(projectId, user.id, template.id);
   if (!applied.ok) {
-    if (applied.code === "plan_required") return redirectTo("/dashboard/plan", template.id);
-    return redirectTo("/dashboard/templates", template.id);
+    if (applied.code === "plan_required") return redirectTo("/dashboard/plan", origin, template.id);
+    return redirectTo("/dashboard/templates", origin, template.id);
   }
 
-  const response = redirectTo(`/dashboard/projects/${projectId}`);
+  const response = redirectTo(`/dashboard/projects/${projectId}`, origin);
   response.cookies.delete(PENDING_COOKIE);
   return response;
 }

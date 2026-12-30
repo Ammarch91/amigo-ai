@@ -304,14 +304,28 @@ export function AuthForm({
             {isSignUp ? (
               <>
                 Already have an account?{" "}
-                <Link href="/auth/sign-in" className="text-violet-300 hover:text-violet-200">
+                <Link
+                  href={
+                    templateId
+                      ? `/auth/sign-in?template=${encodeURIComponent(templateId)}`
+                      : "/auth/sign-in"
+                  }
+                  className="text-violet-300 hover:text-violet-200"
+                >
                   Sign in here
                 </Link>
               </>
             ) : (
               <>
                 New to BotFlow AI?{" "}
-                <Link href="/auth/sign-up" className="text-violet-300 hover:text-violet-200">
+                <Link
+                  href={
+                    templateId
+                      ? `/auth/sign-up?template=${encodeURIComponent(templateId)}`
+                      : "/auth/sign-up"
+                  }
+                  className="text-violet-300 hover:text-violet-200"
+                >
                   Create a customer account
                 </Link>
               </>

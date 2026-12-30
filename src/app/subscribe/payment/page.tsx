@@ -40,7 +40,9 @@ export default async function SubscribePaymentPage({
   if (!plan) redirect("/pricing");
 
   const current = await getUserPlan(session.user.id);
-  if (current.hasAccess) redirect("/dashboard/plan");
+  if (current.hasAccess) {
+    redirect(templateId ? `/start?template=${encodeURIComponent(templateId)}` : "/dashboard/plan");
+  }
 
   const interval = normalizeInterval(params.billing);
   const priceCents = planPriceForInterval(plan, interval);
@@ -219,7 +221,10 @@ export default async function SubscribePaymentPage({
           </div>
 
           <div className="mt-6 flex justify-center">
-            <Link href="/pricing" className="text-sm text-violet-300 transition hover:text-violet-200">
+            <Link
+              href={templateId ? `/pricing?template=${encodeURIComponent(templateId)}` : "/pricing"}
+              className="text-sm text-violet-300 transition hover:text-violet-200"
+            >
               Back to pricing
             </Link>
           </div>

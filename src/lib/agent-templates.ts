@@ -7,6 +7,8 @@ export type AgentTemplate = {
   description: string;
   highlights: string[];
   tags: string[];
+  /** Extra search terms so common business words find the right assistant. */
+  keywords?: string[];
   config: Partial<AgentInput>;
 };
 
@@ -36,6 +38,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Escalates to a human with full context",
     ],
     tags: ["faq", "tickets", "escalation"],
+    keywords: ["helpdesk", "customer service", "faq", "troubleshooting", "ticket", "help", "after sales", "complaint", "returns help"],
     config: {
       name: "Support assistant",
       goal: "Answer customer questions accurately, resolve common issues and escalate to a human when the request needs one.",
@@ -72,6 +75,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Summarises the lead for your CRM",
     ],
     tags: ["qualify", "inbound", "crm"],
+    keywords: ["lead capture", "crm", "enquiry", "prospect", "qualify", "inbound", "b2b sales", "contact capture"],
     config: {
       name: "Lead qualification agent",
       goal: "Qualify inbound enquiries, understand budget and timeline, and capture contact details for the sales team.",
@@ -105,6 +109,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Hands off to calendar booking",
     ],
     tags: ["calendar", "slots", "services"],
+    keywords: ["bookings", "booking", "scheduler", "calendar", "slot", "availability", "salon", "spa", "meeting", "reservation request"],
     config: {
       name: "Booking assistant",
       goal: "Help customers choose the right service, collect the details needed for a booking and guide them to schedule an appointment.",
@@ -137,6 +142,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Nudges visitors to the next step",
     ],
     tags: ["products", "upsell", "ecommerce"],
+    keywords: ["product recommendation", "upsell", "pre sales", "buying guide", "quote", "cross sell", "checkout help"],
     config: {
       name: "Sales assistant",
       goal: "Understand what the visitor needs, recommend the most relevant product or service and guide them to the next step.",
@@ -170,6 +176,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Captures questions for follow-up",
     ],
     tags: ["shipping", "returns", "orders"],
+    keywords: ["shop", "store", "retail", "sizing", "shipping", "returns", "basket", "order tracking", "clothes"],
     config: {
       name: "Store assistant",
       goal: "Help shoppers find products, answer shipping and return questions and capture contact details when a human is needed.",
@@ -206,6 +213,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Sends a tidy brief to your inbox",
     ],
     tags: ["intake", "brief", "services"],
+    keywords: ["brief", "scope", "budget", "timeline", "creative agency", "marketing agency", "project request", "discovery call"],
     config: {
       name: "Project intake assistant",
       goal: "Collect a concise project brief — objectives, scope, budget range and deadline — and capture contact details for a proposal.",
@@ -243,6 +251,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Answers listing questions",
     ],
     tags: ["listings", "viewings", "buyers"],
+    keywords: ["property", "listings", "viewings", "realtor", "estate agent", "houses", "apartments", "rental"],
     config: {
       name: "Property assistant",
       goal: "Understand what the buyer is looking for, answer questions about available listings and capture details to arrange a viewing.",
@@ -275,6 +284,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Guides users to the right resource",
     ],
     tags: ["pricing", "onboarding", "plans"],
+    keywords: ["onboarding", "activation", "trial signup", "pricing plan", "setup wizard", "churn", "subscription"],
     config: {
       name: "Onboarding assistant",
       goal: "Help new signups understand the product, choose a plan and complete the first setup steps without contacting support.",
@@ -311,6 +321,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Flags large groups for the team",
     ],
     tags: ["tables", "menu", "hours"],
+    keywords: ["bakery", "cafe", "restaurant", "coffee", "pizzeria", "menu", "table booking", "food", "bar", "diner"],
     config: {
       name: "Reservation assistant",
       goal: "Answer questions about the restaurant and collect reservation requests with date, time, party size and contact details.",
@@ -347,6 +358,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Escalates urgent issues to staff",
     ],
     tags: ["appointments", "patients", "services"],
+    keywords: ["dental", "dentist", "doctor", "medical", "patients", "healthcare", "physio", "therapy", "appointment front desk"],
     config: {
       name: "Clinic reception assistant",
       goal: "Help patients find the right service, collect appointment requests with contact details and escalate anything urgent to staff. Never give medical advice.",
@@ -383,6 +395,7 @@ export const AGENT_TEMPLATES: AgentTemplate[] = [
       "Answers enrolment questions",
     ],
     tags: ["courses", "enrolment", "students"],
+    keywords: ["school", "college", "university", "courses", "students", "applications", "curriculum", "admission"],
     config: {
       name: "Admissions assistant",
       goal: "Help prospective students understand course options, fees and start dates and capture contact details for an admissions follow-up.",

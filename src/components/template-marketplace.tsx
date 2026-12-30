@@ -83,7 +83,8 @@ export function TemplateMarketplace({
         template.name.toLowerCase().includes(needle) ||
         template.description.toLowerCase().includes(needle) ||
         template.tags.some((tag) => tag.includes(needle)) ||
-        template.category.toLowerCase().includes(needle)
+        template.category.toLowerCase().includes(needle) ||
+        (template.keywords ?? []).some((word) => word.toLowerCase().includes(needle))
       );
     });
   }, [templates, category, query]);

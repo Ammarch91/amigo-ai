@@ -12,6 +12,7 @@ export type HeroTemplate = {
   category: string;
   description: string;
   tags: string[];
+  keywords?: string[];
 };
 
 const SUGGESTIONS = [
@@ -24,17 +25,20 @@ const SUGGESTIONS = [
   "SaaS support",
 ];
 
-function score(template: HeroTemplate, needle: string) {
+function score(template: HeroTemplate, needle: string): number {
   const name = template.name.toLowerCase();
   const category = template.category.toLowerCase();
   const description = template.description.toLowerCase();
   const tags = template.tags.map((tag) => tag.toLowerCase());
+  const keywords = (template.keywords ?? []).map((word) => word.toLowerCase());
 
   if (name.startsWith(needle)) return 0;
   if (name.includes(needle)) return 1;
-  if (category.includes(needle)) return 2;
-  if (tags.some((tag) => tag.includes(needle))) return 3;
-  if (description.includes(needle)) return 4;
+  if (keywords.some((word) => word.startsWith(needle))) return 2;
+  if (keywords.some((word) => word.includes(needle))) return 3;
+  if (category.includes(needle)) return 4;
+  if (tags.some((tag) => tag.includes(needle))) return 5;
+  if (description.includes(needle)) return 6;
   return -1;
 }
 
@@ -49,17 +53,23 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
+    const tokens = needle.split(/\s+/).filter(Boolean);
     return templates
-      .map((template) => ({ template, rank: score(template, needle) }))
-      .filter((entry) => entry.rank >= 0)
+      .map((template) => {
+        const ranks = tokens.map((token) => score(template, token));
+        const matched = ranks.filter((rank) => rank >= 0);
+        if (matched.length === 0) return { template, rank: Infinity };
+        // Templates matching more of the words rank first; ties go to the
+        // strongest single field match.
+        const best = Math.min(...matched);
+        const average = matched.reduce((sum, rank) => sum + rank, 0) / matched.length;
+        return { template, rank: -matched.length * 100 + best + average / 100 };
+      })
+      .filter((entry) => Number.isFinite(entry.rank))
       .sort((a, b) => a.rank - b.rank)
       .slice(0, 7)
       .map((entry) => entry.template);
   }, [query, templates]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -105,7 +115,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
   const showResults = open && query.trim().length > 0;
 
   return (
-    <div className="mx-auto mt-10 w-full max-w-3xl" ref={containerRef}>
+    <div className="mx-auto mt-10 w-full max-w-4xl" ref={containerRef}>
       <div className="relative">
         <div className="brand-card border-violet-500/25 p-2 shadow-[0_30px_90px_-45px_rgba(139,92,246,0.85)]">
           <div className="flex items-center gap-2">
@@ -121,6 +131,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
+                setActiveIndex(0);
                 setOpen(true);
               }}
               onFocus={() => setOpen(true)}
@@ -219,6 +230,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
             type="button"
             onClick={() => {
               setQuery(suggestion);
+              setActiveIndex(0);
               setOpen(true);
               inputRef.current?.focus();
             }}

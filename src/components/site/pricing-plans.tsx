@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { formatMoney } from "@/lib/format";
@@ -23,6 +23,7 @@ export function PricingPlans({
 }) {
   const [billing, setBilling] = useState<BillingCycle>("monthly");
   const maxSavings = Math.max(0, ...plans.map(planSavingsPercent));
+  const billingParam = billing === "yearly" ? "year" : "month";
 
   if (plans.length === 0) {
     return (
