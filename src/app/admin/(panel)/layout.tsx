@@ -16,7 +16,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     .where(and(eq(notifications.audience, "admin"), isNull(notifications.readAt)));
 
   return (
-    <div className="brand-shell relative min-h-screen overflow-x-clip">
+    <div data-theme-scope="app" className="brand-shell relative min-h-screen overflow-x-clip">
       <div
         className="brand-grid pointer-events-none fixed inset-0 opacity-[0.16] [mask-image:radial-gradient(ellipse_at_top,black,transparent_65%)]"
         aria-hidden="true"

@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function initials(name: string | null | undefined, email: string) {
   const source = name?.trim() || email;
@@ -43,7 +44,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   );
 
   return (
-    <div className="brand-shell relative min-h-screen overflow-x-clip">
+    <div data-theme-scope="app" className="brand-shell relative min-h-screen overflow-x-clip">
       <div
         className="brand-grid pointer-events-none fixed inset-0 opacity-[0.16] [mask-image:radial-gradient(ellipse_at_top,black,transparent_65%)]"
         aria-hidden="true"
@@ -55,7 +56,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px]">
         <aside className="hidden w-[268px] shrink-0 lg:block">
-          <div className="sticky top-0 flex h-screen flex-col border-r border-white/[0.07] bg-[#070510]/70 px-4 py-5 backdrop-blur-xl">
+          <div className="app-sidebar sticky top-0 flex h-screen flex-col border-r border-white/[0.07] px-4 py-5 backdrop-blur-xl">
             <div className="px-2">{brand}</div>
 
             <div className="brand-scroll mt-7 flex-1 overflow-y-auto pr-1">
@@ -66,7 +67,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
               />
             </div>
 
-            <div className="mt-5 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.14] via-white/[0.03] to-fuchsia-500/[0.08] p-4">
+            <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5">
+              <span className="text-xs font-medium text-zinc-400">Theme</span>
+              <ThemeToggle />
+            </div>
+
+            <div className="mt-3 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.14] via-white/[0.03] to-fuchsia-500/[0.08] p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="brand-eyebrow text-[10px]">Your plan</p>
                 <span
@@ -117,13 +123,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#05040a]/85 backdrop-blur-xl lg:hidden">
+          <div className="app-header sticky top-0 z-40 border-b border-white/[0.07] backdrop-blur-xl lg:hidden">
             <header className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
               {brand}
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard/plan"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+                  className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white sm:inline-flex"
                   title="View your plan"
                 >
                   <span
@@ -137,6 +143,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white">
                   {userInitials}
                 </span>
+                <ThemeToggle />
                 <SignOutButton iconOnly />
               </div>
             </header>

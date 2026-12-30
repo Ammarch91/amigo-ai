@@ -31,11 +31,11 @@ function money(cents: number) {
 }
 
 const tooltipStyle = {
-  backgroundColor: "#12101c",
-  border: "1px solid rgba(255,255,255,0.12)",
+  backgroundColor: "var(--chart-tooltip-bg)",
+  border: "1px solid var(--chart-tooltip-border)",
   borderRadius: 10,
   fontSize: 12,
-  color: "#e9e5f5",
+  color: "var(--chart-tooltip-text)",
 };
 
 export function RevenueBarChart({
@@ -48,10 +48,10 @@ export function RevenueBarChart({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-        <XAxis dataKey="label" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+        <XAxis dataKey="label" stroke="var(--chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
         <YAxis
-          stroke="#71717a"
+          stroke="var(--chart-axis)"
           fontSize={11}
           tickLine={false}
           axisLine={false}
@@ -88,10 +88,10 @@ export function RevenueAreaChart({
             <stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="4 4" stroke="rgba(255,255,255,0.06)" vertical={false} />
+        <CartesianGrid strokeDasharray="4 4" stroke="var(--chart-grid)" vertical={false} />
         <XAxis
           dataKey="label"
-          stroke="#71717a"
+          stroke="var(--chart-axis)"
           fontSize={11}
           tickLine={false}
           axisLine={false}
@@ -99,7 +99,7 @@ export function RevenueAreaChart({
           minTickGap={14}
         />
         <YAxis
-          stroke="#71717a"
+          stroke="var(--chart-axis)"
           fontSize={11}
           tickLine={false}
           axisLine={false}
@@ -108,13 +108,13 @@ export function RevenueAreaChart({
           tickMargin={6}
         />
         <Tooltip
-          cursor={{ stroke: "rgba(255,255,255,0.15)", strokeWidth: 1 }}
+          cursor={{ stroke: "var(--chart-grid)", strokeWidth: 1 }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const point = payload[0]?.payload as RevenueChartPoint | undefined;
             if (!point) return null;
             return (
-              <div className="rounded-xl border border-white/10 bg-[#12101c]/95 px-3.5 py-2.5 shadow-2xl shadow-black/40">
+              <div className="chart-tooltip">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   {point.fullLabel ?? point.label}
                 </p>
@@ -133,7 +133,7 @@ export function RevenueAreaChart({
           strokeWidth={2.5}
           fill={`url(#${gradientId})`}
           dot={{ r: 2.5, fill: color, strokeWidth: 0 }}
-          activeDot={{ r: 5, strokeWidth: 2, stroke: "#12101c", fill: color }}
+          activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--chart-tooltip-bg)", fill: color }}
         />
       </AreaChart>
     </ResponsiveContainer>
@@ -150,10 +150,10 @@ export function RevenueLineChart({
   return (
     <ResponsiveContainer width="100%" height={height}>
       <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
-        <XAxis dataKey="label" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" vertical={false} />
+        <XAxis dataKey="label" stroke="var(--chart-axis)" fontSize={11} tickLine={false} axisLine={false} />
         <YAxis
-          stroke="#71717a"
+          stroke="var(--chart-axis)"
           fontSize={11}
           tickLine={false}
           axisLine={false}

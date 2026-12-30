@@ -21,6 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 type NavItem = {
   href: string;
@@ -115,10 +116,11 @@ export function AdminSidebar({
 
   return (
     <>
-      <div className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#05040a]/85 backdrop-blur-xl lg:hidden">
+      <div className="app-header sticky top-0 z-40 border-b border-white/[0.07] backdrop-blur-xl lg:hidden">
         <header className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           {brand}
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white">
               {initials(name, email)}
             </span>
@@ -160,7 +162,7 @@ export function AdminSidebar({
                 <Icon className={`h-3.5 w-3.5 ${active ? "text-violet-300" : ""}`} />
                 {item.label}
                 {showBadge ? (
-                  <span className="inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-violet-500 px-1 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  <span className="app-on-brand inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-violet-500 px-1 py-0.5 text-[10px] font-semibold leading-none text-white">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 ) : null}
@@ -170,7 +172,7 @@ export function AdminSidebar({
         </nav>
       </div>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[268px] flex-col border-r border-white/[0.07] bg-[#070510]/70 px-4 py-5 backdrop-blur-xl lg:flex">
+      <aside className="app-sidebar fixed inset-y-0 left-0 z-40 hidden w-[268px] flex-col border-r border-white/[0.07] px-4 py-5 backdrop-blur-xl lg:flex">
         <div className="px-2">{brand}</div>
 
         <nav
@@ -212,7 +214,7 @@ export function AdminSidebar({
                     />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     {showBadge ? (
-                      <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                      <span className="app-on-brand inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-violet-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
                         {unreadCount > 99 ? "99+" : unreadCount}
                       </span>
                     ) : null}
@@ -223,7 +225,12 @@ export function AdminSidebar({
           ))}
         </nav>
 
-        <div className="mt-5 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.14] via-white/[0.03] to-fuchsia-500/[0.08] p-3.5">
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5">
+          <span className="text-xs font-medium text-zinc-400">Theme</span>
+          <ThemeToggle />
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.14] via-white/[0.03] to-fuchsia-500/[0.08] p-3.5">
           <p className="brand-eyebrow text-[10px]">Admin access</p>
           <p className="mt-2 text-xs leading-relaxed text-zinc-400">
             You&apos;re viewing the internal operations panel. Changes take effect immediately.
