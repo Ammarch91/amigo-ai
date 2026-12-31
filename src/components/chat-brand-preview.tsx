@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Send, Sparkles } from "lucide-react";
+import { MessageCircle, Send, Sparkles } from "lucide-react";
 import type { ChatDesign } from "@/lib/chat-design";
-import { bubbleRadius, chatSurfaceStyle, fontStack } from "@/lib/chat-design";
+import { bubbleRadius, chatSurfaceStyle, fontStack, resolveTeaserText } from "@/lib/chat-design";
 
 export function ChatBrandPreview({
   brandName,
@@ -30,6 +30,8 @@ export function ChatBrandPreview({
   const assistantRadius = { borderRadius: radius, borderTopLeftRadius: Math.min(radius, 6) };
   const userRadius = { borderRadius: radius, borderTopRightRadius: Math.min(radius, 6) };
   const welcome = welcomeMessage.trim() || "Welcome! How can I help you today?";
+  const teaser = resolveTeaserText(design, welcomeMessage);
+  const showLauncherLogo = design.showLauncherLogo && Boolean(logoUrl);
   const sendStyle =
     design.sendButtonStyle === "solid"
       ? { backgroundColor: design.sendButtonBackground, color: design.sendButtonText }
@@ -39,18 +41,19 @@ export function ChatBrandPreview({
         };
 
   return (
-    <div
-      className="overflow-hidden rounded-2xl border"
-      style={
-        {
-          "--brand-from": primaryColor,
-          "--brand-to": accentColor,
-          backgroundColor: design.panelBackground,
-          borderColor: design.borderColor,
-          fontFamily: fontStack(design.font),
-        } as React.CSSProperties
-      }
-    >
+    <div className="space-y-3">
+      <div
+        className="overflow-hidden rounded-2xl border"
+        style={
+          {
+            "--brand-from": primaryColor,
+            "--brand-to": accentColor,
+            backgroundColor: design.panelBackground,
+            borderColor: design.borderColor,
+            fontFamily: fontStack(design.font),
+          } as React.CSSProperties
+        }
+      >
       <div
         className="flex items-center gap-2.5 border-b px-4 py-3"
         style={{
@@ -169,6 +172,44 @@ export function ChatBrandPreview({
         ) : null}
         {hideBranding ? <p>{label}</p> : <p>Powered by Amigo AI</p>}
       </div>
+      </div>
+
+      <div className="flex items-end justify-end gap-2 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-3">
+        {teaser ? (
+          <div
+            className="min-w-0 flex-1 rounded-2xl border px-3 py-2 text-[11px] leading-snug shadow-lg"
+            style={{
+              backgroundColor: design.panelBackground,
+              borderColor: design.borderColor,
+              color: design.textColor,
+              fontFamily: fontStack(design.font),
+            }}
+          >
+            {teaser}
+          </div>
+        ) : null}
+        <span
+          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-white shadow-lg"
+          style={{ backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+          aria-hidden="true"
+        >
+          {showLauncherLogo ? (
+            <Image
+              src={logoUrl}
+              alt=""
+              width={30}
+              height={30}
+              className="h-[30px] w-[30px] rounded-full bg-white object-contain p-0.5"
+              unoptimized
+            />
+          ) : (
+            <MessageCircle className="h-5 w-5" />
+          )}
+        </span>
+      </div>
+      <p className="text-center text-[10px] text-zinc-600">
+        Floating bubble on your website{design.showLauncherLogo && !logoUrl ? " — upload a logo to show it here" : ""}
+      </p>
     </div>
   );
 }

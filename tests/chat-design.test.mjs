@@ -14,7 +14,9 @@ import {
   fontStack,
   normalizeChatDesign,
   normalizeDisclaimer,
+  normalizeTeaserText,
   normalizeWelcomeMessage,
+  resolveTeaserText,
   sendButtonStyle,
 } from "../src/lib/chat-design.ts";
 
@@ -84,6 +86,9 @@ test("normalizeChatDesign keeps valid choices", () => {
     showAvatar: false,
     showDisclaimer: false,
     disclaimerText: "Answers can be wrong.",
+    showLauncherLogo: true,
+    showTeaser: true,
+    teaserText: "",
     panelBackground: "#112233",
     windowBackground: "#223344",
     headerBackground: "#334455",
@@ -116,6 +121,40 @@ test("normalizeChatDesign rejects unsafe colour values", () => {
   expect(design.textColor).toBe("#abcdef");
   expect(design.borderColor).toBe(DEFAULT_CHAT_DESIGN.borderColor);
   expect(design.sendButtonStyle).toBe("gradient");
+});
+
+test("normalizeChatDesign keeps launcher and bubble greeting settings", () => {
+  const design = normalizeChatDesign({
+    showLauncherLogo: false,
+    showTeaser: false,
+    teaserText: "  Hi there!   Need a hand?  ",
+  });
+  expect(design.showLauncherLogo).toBe(false);
+  expect(design.showTeaser).toBe(false);
+  expect(design.teaserText).toBe("Hi there! Need a hand?");
+  expect(normalizeChatDesign({ showLauncherLogo: "no", showTeaser: 1 }).showLauncherLogo).toBe(
+    true,
+  );
+  expect(normalizeChatDesign({ showTeaser: null }).showTeaser).toBe(true);
+  expect(normalizeChatDesign({ teaserText: 42 }).teaserText).toBe("");
+  expect(normalizeChatDesign({ teaserText: "x".repeat(400) }).teaserText.length).toBe(160);
+});
+
+test("normalizeTeaserText trims, collapses whitespace and caps length", () => {
+  expect(normalizeTeaserText("  Need a hand?\n".repeat(4))).toBe(
+    "Need a hand? Need a hand? Need a hand? Need a hand?",
+  );
+  expect(normalizeTeaserText(null)).toBe("");
+});
+
+test("resolveTeaserText falls back to the welcome message and respects the toggle", () => {
+  const base = DEFAULT_CHAT_DESIGN;
+  expect(resolveTeaserText({ ...base, teaserText: "Hola" }, "Welcome!")).toBe("Hola");
+  expect(resolveTeaserText({ ...base, teaserText: "   " }, "  Hello there  ")).toBe("Hello there");
+  expect(resolveTeaserText({ ...base, teaserText: "" }, "")).toBe(DEFAULT_WELCOME_MESSAGE);
+  expect(resolveTeaserText({ ...base, showTeaser: false, teaserText: "Hola" }, "Welcome!")).toBe(
+    "",
+  );
 });
 
 test("normalizeWelcomeMessage trims, collapses whitespace and caps length", () => {

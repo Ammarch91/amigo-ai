@@ -1,10 +1,12 @@
 import { test, expect } from "bun:test";
 import {
+  buildWidgetConfig,
   hostAllowed,
   normalizeHost,
   parseDomainList,
   widgetSnippet,
 } from "../src/lib/widget.ts";
+import { DEFAULT_CHAT_DESIGN } from "../src/lib/chat-design.ts";
 
 test("normalizeHost strips scheme, path, port and www", () => {
   expect(normalizeHost("https://www.Example.com/path?q=1")).toBe("example.com");
@@ -55,4 +57,49 @@ test("widget snippet points at the loader with the project id", () => {
   expect(snippet).toContain('src="https://amigoaibot.vercel.app/widget.js"');
   expect(snippet).toContain('data-project="12"');
   expect(snippet).toContain("async");
+});
+
+test("buildWidgetConfig carries branding, logo and greeting to the launcher", () => {
+  const config = buildWidgetConfig({
+    projectId: 10,
+    brandName: "Acme",
+    logoUrl: "https://cdn.test/logo.png",
+    primaryColor: "#7c3aed",
+    accentColor: "#d946ef",
+    welcomeMessage: "Welcome! How can I help you today?",
+    design: DEFAULT_CHAT_DESIGN,
+  });
+  expect(config.projectId).toBe(10);
+  expect(config.label).toBe("Chat with Acme");
+  expect(config.logoUrl).toBe("https://cdn.test/logo.png");
+  expect(config.teaser).toBe("Welcome! How can I help you today?");
+  expect(config.fontFamily).toContain("sans-serif");
+});
+
+test("buildWidgetConfig prefers the bubble message over the welcome message", () => {
+  const config = buildWidgetConfig({
+    projectId: 4,
+    brandName: "",
+    logoUrl: "",
+    primaryColor: "#7c3aed",
+    accentColor: "#d946ef",
+    welcomeMessage: "Welcome back",
+    design: { ...DEFAULT_CHAT_DESIGN, teaserText: "Need a hand?" },
+  });
+  expect(config.label).toBe("Chat with us");
+  expect(config.teaser).toBe("Need a hand?");
+});
+
+test("buildWidgetConfig hides the logo and greeting when turned off", () => {
+  const config = buildWidgetConfig({
+    projectId: 7,
+    brandName: "Acme",
+    logoUrl: "https://cdn.test/logo.png",
+    primaryColor: "#7c3aed",
+    accentColor: "#d946ef",
+    welcomeMessage: "Hello",
+    design: { ...DEFAULT_CHAT_DESIGN, showLauncherLogo: false, showTeaser: false },
+  });
+  expect(config.logoUrl).toBe("");
+  expect(config.teaser).toBe("");
 });

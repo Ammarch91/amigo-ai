@@ -2,7 +2,7 @@
  * Amigo AI chat widget
  * Usage: <script src="https://<your-app>/widget.js" data-project="12" async></script>
  *
- * Optional attributes:
+ * Optional attributes (override the workspace branding):
  *   data-position   right (default) | left
  *   data-label      accessible label / tooltip text
  *   data-accent     launcher gradient start colour
@@ -33,9 +33,34 @@
   }
 
   var position = (script.getAttribute("data-position") || "right").toLowerCase() === "left" ? "left" : "right";
-  var accent = script.getAttribute("data-accent") || "#7c3aed";
-  var accent2 = script.getAttribute("data-accent-2") || "#d946ef";
-  var label = script.getAttribute("data-label") || "Chat with us";
+  var accentAttr = script.getAttribute("data-accent");
+  var accent2Attr = script.getAttribute("data-accent-2");
+  var labelAttr = script.getAttribute("data-label");
+  var accent = accentAttr || "#7c3aed";
+  var accent2 = accent2Attr || "#d946ef";
+  var label = labelAttr || "Chat with us";
+
+  var DISMISS_KEY = "amigo:teaser:dismissed:" + projectId;
+
+  function teaserDismissed() {
+    try {
+      return window.sessionStorage.getItem(DISMISS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function markTeaserDismissed() {
+    try {
+      window.sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* storage can be unavailable in private mode */
+    }
+  }
+
+  function hex(value, fallback) {
+    return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
+  }
 
   function mount() {
     var host = document.createElement("div");
@@ -50,13 +75,29 @@
       ".launcher{position:fixed;bottom:20px;" + position + ":20px;width:56px;height:56px;border:0;border-radius:999px;",
       "background:linear-gradient(135deg," + accent + "," + accent2 + ");color:#fff;cursor:pointer;pointer-events:auto;",
       "display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.35);",
-      "transition:transform .18s ease,box-shadow .18s ease;}",
+      "overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;}",
       ".launcher:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 16px 36px rgba(0,0,0,.45);}",
       ".launcher:focus-visible{outline:2px solid #fff;outline-offset:3px;}",
       ".launcher svg{width:26px;height:26px;display:block;}",
+      ".launcher .logo-img{display:none;width:34px;height:34px;border-radius:999px;object-fit:contain;background:#fff;pointer-events:none;}",
+      ".launcher[data-logo='true'] .logo-img{display:block}",
       ".launcher .close-icon{display:none}",
+      ".launcher[data-logo='true']:not([aria-expanded='true']) .chat-icon{display:none}",
       ".launcher[aria-expanded='true'] .chat-icon{display:none}",
+      ".launcher[aria-expanded='true'] .logo-img{display:none}",
       ".launcher[aria-expanded='true'] .close-icon{display:block}",
+      ".teaser{position:fixed;bottom:24px;" + position + ":88px;max-width:230px;display:flex;align-items:flex-start;gap:4px;",
+      "background:#0b0913;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 8px 10px 12px;",
+      "box-shadow:0 12px 30px rgba(0,0,0,.35);pointer-events:auto;opacity:0;transform:translateY(6px);",
+      "transition:opacity .18s ease,transform .18s ease;}",
+      ".teaser[hidden]{display:none}",
+      ".teaser[data-show='true']{opacity:1;transform:translateY(0)}",
+      ".teaser-text{margin:0;flex:1;font-size:13px;line-height:1.4;color:#fff;cursor:pointer;background:none;border:0;",
+      "padding:0;text-align:left;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}",
+      ".teaser-text:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px;}",
+      ".teaser-close{flex-shrink:0;background:none;border:0;color:rgba(255,255,255,.55);cursor:pointer;font:inherit;",
+      "font-size:15px;line-height:1;padding:2px 3px;border-radius:6px;}",
+      ".teaser-close:hover{color:#fff}",
       ".panel{position:fixed;bottom:88px;" + position + ":20px;width:390px;height:min(620px,calc(100vh - 120px));",
       "border-radius:18px;overflow:hidden;background:#0b0913;pointer-events:auto;",
       "border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 60px rgba(0,0,0,.55);",
@@ -64,9 +105,10 @@
       ".panel[data-open='true']{opacity:1;transform:translateY(0) scale(1);}",
       ".panel iframe{display:block;width:100%;height:100%;border:0;background:#0b0913;}",
       ".panel[hidden]{display:none}",
-      "@media (prefers-reduced-motion: reduce){.launcher,.panel{transition:none}}",
+      "@media (prefers-reduced-motion: reduce){.launcher,.panel,.teaser{transition:none}}",
       "@media (max-width:480px){.panel{left:10px;right:10px;width:auto;bottom:84px;height:calc(100vh - 104px);}",
-      ".launcher{bottom:16px;" + position + ":16px;}}"
+      ".launcher{bottom:16px;" + position + ":16px;}",
+      ".teaser{left:12px;right:12px;bottom:84px;max-width:none;}}"
     ].join("");
     root.appendChild(style);
 
@@ -74,6 +116,25 @@
     panel.className = "panel";
     panel.hidden = true;
     panel.setAttribute("data-open", "false");
+
+    var teaser = document.createElement("div");
+    teaser.className = "teaser";
+    teaser.hidden = true;
+    teaser.setAttribute("role", "status");
+    teaser.setAttribute("aria-live", "polite");
+
+    var teaserText = document.createElement("button");
+    teaserText.type = "button";
+    teaserText.className = "teaser-text";
+
+    var teaserClose = document.createElement("button");
+    teaserClose.type = "button";
+    teaserClose.className = "teaser-close";
+    teaserClose.setAttribute("aria-label", "Dismiss welcome message");
+    teaserClose.textContent = "\u00d7";
+
+    teaser.appendChild(teaserText);
+    teaser.appendChild(teaserClose);
 
     var button = document.createElement("button");
     button.type = "button";
@@ -87,6 +148,7 @@
 
     var iframe = null;
     var isOpen = false;
+    var teaserTimer = null;
 
     function ensureFrame() {
       if (iframe) return iframe;
@@ -94,6 +156,7 @@
       iframe.title = label;
       iframe.setAttribute("allow", "clipboard-write");
       iframe.setAttribute("loading", "eager");
+      if (panel.style.background) iframe.style.background = panel.style.background;
       iframe.src =
         origin +
         "/embed/" +
@@ -104,9 +167,29 @@
       return iframe;
     }
 
+    function hideTeaser(persist) {
+      if (teaserTimer) {
+        window.clearTimeout(teaserTimer);
+        teaserTimer = null;
+      }
+      teaser.setAttribute("data-show", "false");
+      teaser.hidden = true;
+      if (persist) markTeaserDismissed();
+    }
+
+    function showTeaser() {
+      teaserTimer = null;
+      if (isOpen || teaserDismissed() || !teaserText.textContent) return;
+      teaser.hidden = false;
+      window.requestAnimationFrame(function () {
+        teaser.setAttribute("data-show", "true");
+      });
+    }
+
     function setOpen(next) {
       isOpen = next;
       if (next) {
+        hideTeaser(true);
         ensureFrame();
         panel.hidden = false;
         button.setAttribute("aria-expanded", "true");
@@ -122,8 +205,99 @@
       }
     }
 
+    function applyLogo(url) {
+      if (!url || button.getAttribute("data-logo") === "true") return;
+      var img = document.createElement("img");
+      img.className = "logo-img";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.draggable = false;
+      img.onerror = function () {
+        if (img.parentNode) img.parentNode.removeChild(img);
+        button.removeAttribute("data-logo");
+      };
+      img.src = url;
+      button.insertBefore(img, button.firstChild);
+      button.setAttribute("data-logo", "true");
+    }
+
+    function applyConfig(config) {
+      if (!config || typeof config !== "object") return;
+
+      if (!accentAttr) accent = hex(config.primaryColor, accent);
+      if (!accent2Attr) accent2 = hex(config.accentColor, accent2);
+      button.style.backgroundImage = "linear-gradient(135deg," + accent + "," + accent2 + ")";
+
+      if (!labelAttr && typeof config.label === "string" && config.label.trim()) {
+        label = config.label.trim();
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        if (iframe) iframe.title = label;
+      }
+
+      applyLogo(typeof config.logoUrl === "string" ? config.logoUrl.trim() : "");
+
+      var panelBackground = hex(config.panelBackground, "");
+      if (panelBackground) {
+        panel.style.background = panelBackground;
+        teaser.style.background = panelBackground;
+        if (iframe) iframe.style.background = panelBackground;
+      }
+
+      var borderColor = hex(config.borderColor, "");
+      if (borderColor) {
+        teaser.style.borderColor = borderColor;
+        panel.style.borderColor = borderColor;
+      }
+
+      var textColor = hex(config.textColor, "");
+      if (textColor) {
+        teaserText.style.color = textColor;
+        teaserClose.style.color = textColor;
+      }
+
+      if (typeof config.fontFamily === "string" && config.fontFamily) {
+        teaser.style.fontFamily = config.fontFamily;
+      }
+
+      var copy = typeof config.teaser === "string" ? config.teaser.trim() : "";
+      if (copy && !isOpen && !teaserDismissed()) {
+        teaserText.textContent = copy;
+        teaserTimer = window.setTimeout(showTeaser, 700);
+      }
+    }
+
+    function loadConfig() {
+      if (typeof window.fetch !== "function") return;
+      var url =
+        origin +
+        "/api/widget/config?project=" +
+        encodeURIComponent(projectId) +
+        "&host=" +
+        encodeURIComponent(window.location.host);
+      window
+        .fetch(url, { credentials: "omit", mode: "cors" })
+        .then(function (response) {
+          return response.ok ? response.json() : null;
+        })
+        .then(function (body) {
+          if (body && body.ok && body.data) applyConfig(body.data);
+        })
+        .catch(function () {
+          /* keep the default launcher if the config cannot be fetched */
+        });
+    }
+
     button.addEventListener("click", function () {
       setOpen(!isOpen);
+    });
+
+    teaserText.addEventListener("click", function () {
+      setOpen(true);
+    });
+
+    teaserClose.addEventListener("click", function () {
+      hideTeaser(true);
     });
 
     window.addEventListener("message", function (event) {
@@ -137,6 +311,7 @@
     });
 
     root.appendChild(panel);
+    root.appendChild(teaser);
     root.appendChild(button);
     document.body.appendChild(host);
 
@@ -151,6 +326,8 @@
         setOpen(!isOpen);
       }
     };
+
+    loadConfig();
   }
 
   if (document.readyState === "loading") {

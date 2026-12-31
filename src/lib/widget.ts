@@ -6,6 +6,12 @@
  * those hosts so other sites cannot borrow their conversation quota.
  */
 
+import {
+  fontStack,
+  resolveTeaserText,
+  type ChatDesign,
+} from "./chat-design";
+
 export function normalizeHost(input: string) {
   const raw = input.trim().toLowerCase();
   if (!raw) return "";
@@ -56,3 +62,50 @@ export function widgetSnippet(origin: string, projectId: number) {
 }
 
 export const WIDGET_DOMAIN_LIMIT = 20;
+
+/**
+ * What the loader needs to paint the launcher before the chat is opened:
+ * brand colours, the logo that replaces the chat icon and the greeting shown
+ * next to the bubble.
+ */
+export type WidgetConfig = {
+  projectId: number;
+  label: string;
+  brandName: string;
+  logoUrl: string;
+  primaryColor: string;
+  accentColor: string;
+  panelBackground: string;
+  borderColor: string;
+  headerText: string;
+  textColor: string;
+  fontFamily: string;
+  teaser: string;
+};
+
+export function buildWidgetConfig(input: {
+  projectId: number;
+  brandName: string;
+  logoUrl: string;
+  primaryColor: string;
+  accentColor: string;
+  welcomeMessage: string;
+  design: ChatDesign;
+}): WidgetConfig {
+  const brandName = input.brandName.trim();
+  const logoUrl = input.design.showLauncherLogo ? input.logoUrl.trim() : "";
+  return {
+    projectId: input.projectId,
+    label: brandName ? `Chat with ${brandName}` : "Chat with us",
+    brandName,
+    logoUrl,
+    primaryColor: input.primaryColor,
+    accentColor: input.accentColor,
+    panelBackground: input.design.panelBackground,
+    borderColor: input.design.borderColor,
+    headerText: input.design.headerText,
+    textColor: input.design.textColor,
+    fontFamily: fontStack(input.design.font),
+    teaser: resolveTeaserText(input.design, input.welcomeMessage),
+  };
+}

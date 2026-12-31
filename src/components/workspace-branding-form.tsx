@@ -10,6 +10,7 @@ import {
   Copy,
   Globe,
   Loader2,
+  MessageCircle,
   MessageSquareText,
   Paintbrush,
   Palette,
@@ -25,6 +26,7 @@ import type { ChatDesign, ChatDesignPreset } from "@/lib/chat-design";
 import {
   CHAT_DESIGN_PRESETS,
   CHAT_DISCLAIMER_MAX,
+  CHAT_TEASER_MAX,
   CHAT_WELCOME_MAX,
   DEFAULT_CHAT_DESIGN,
   DEFAULT_DISCLAIMER_TEXT,
@@ -550,7 +552,8 @@ export function WorkspaceBrandingForm({
                   <div>
                     <h2 className="text-lg font-semibold text-white">Business logo</h2>
                     <p className="mt-1 text-sm text-zinc-400">
-                      Shown in the chat header and as the assistant avatar inside the conversation.
+                      Shown in the chat header, as the assistant avatar and — optionally — on the
+                      floating chat bubble.
                     </p>
                   </div>
                 </div>
@@ -692,6 +695,81 @@ export function WorkspaceBrandingForm({
                     className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
                   >
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Use recommended text
+                  </button>
+                </div>
+              </section>
+
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Chat bubble</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      The floating button on your website. Greet visitors before they click.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+                  <div>
+                    <p className="text-sm text-zinc-200">Show my logo on the bubble</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      {logoPreview
+                        ? "Uses the logo above instead of the chat icon."
+                        : "Upload a logo above to show it here."}
+                    </p>
+                  </div>
+                  <Toggle
+                    checked={form.chatDesign.showLauncherLogo}
+                    onChange={(value) => updateDesign({ showLauncherLogo: value })}
+                    label="Show my logo on the chat bubble"
+                  />
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+                  <div>
+                    <p className="text-sm text-zinc-200">Greet visitors next to the bubble</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      Shows your message automatically so visitors do not need to click first.
+                    </p>
+                  </div>
+                  <Toggle
+                    checked={form.chatDesign.showTeaser}
+                    onChange={(value) => updateDesign({ showTeaser: value })}
+                    label="Greet visitors next to the bubble"
+                  />
+                </div>
+
+                <label htmlFor="brand-teaser" className="mb-1.5 mt-4 block text-sm text-zinc-300">
+                  Bubble message
+                </label>
+                <textarea
+                  id="brand-teaser"
+                  value={form.chatDesign.teaserText}
+                  onChange={(event) => updateDesign({ teaserText: event.target.value })}
+                  placeholder={form.welcomeMessage.trim() || DEFAULT_WELCOME_MESSAGE}
+                  maxLength={CHAT_TEASER_MAX}
+                  rows={2}
+                  disabled={!form.chatDesign.showTeaser}
+                  className={`${inputClass} resize-none disabled:opacity-50`}
+                />
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-zinc-500">
+                    {form.chatDesign.teaserText.length}/{CHAT_TEASER_MAX} · Leave blank to reuse your
+                    welcome message.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateDesign({
+                        teaserText: form.welcomeMessage.trim() || DEFAULT_WELCOME_MESSAGE,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" /> Use welcome message
                   </button>
                 </div>
               </section>

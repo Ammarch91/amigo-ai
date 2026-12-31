@@ -19,6 +19,12 @@ export type ChatDesign = {
   showAvatar: boolean;
   showDisclaimer: boolean;
   disclaimerText: string;
+  /** Replaces the chat icon on the floating launcher with the business logo. */
+  showLauncherLogo: boolean;
+  /** Greets visitors next to the launcher before they open the chat. */
+  showTeaser: boolean;
+  /** Text for the launcher greeting. Blank reuses the welcome message. */
+  teaserText: string;
   panelBackground: string;
   windowBackground: string;
   headerBackground: string;
@@ -40,6 +46,7 @@ export const DEFAULT_WELCOME_MESSAGE = "Welcome! How can I help you today?";
 
 export const CHAT_DISCLAIMER_MAX = 240;
 export const CHAT_WELCOME_MAX = 300;
+export const CHAT_TEASER_MAX = 160;
 
 export const DEFAULT_CHAT_DESIGN: ChatDesign = {
   bubbleStyle: "rounded",
@@ -48,6 +55,9 @@ export const DEFAULT_CHAT_DESIGN: ChatDesign = {
   showAvatar: true,
   showDisclaimer: true,
   disclaimerText: DEFAULT_DISCLAIMER_TEXT,
+  showLauncherLogo: true,
+  showTeaser: true,
+  teaserText: "",
   panelBackground: "#0b0913",
   windowBackground: "#08060e",
   headerBackground: "#0b0913",
@@ -301,6 +311,28 @@ export function normalizeWelcomeMessage(input: unknown): string {
   return input.replace(/\s+/g, " ").trim().slice(0, CHAT_WELCOME_MAX);
 }
 
+export function normalizeTeaserText(input: unknown): string {
+  if (typeof input !== "string") return "";
+  return input.replace(/\s+/g, " ").trim().slice(0, CHAT_TEASER_MAX);
+}
+
+/**
+ * Greeting shown next to the floating launcher. An explicit bubble message
+ * wins, then the workspace welcome message, then the Amigo default. Returns an
+ * empty string when the business turned the greeting off.
+ */
+export function resolveTeaserText(
+  design: Pick<ChatDesign, "showTeaser" | "teaserText">,
+  welcomeMessage: string,
+): string {
+  if (!design.showTeaser) return "";
+  return (
+    normalizeTeaserText(design.teaserText) ||
+    normalizeWelcomeMessage(welcomeMessage) ||
+    DEFAULT_WELCOME_MESSAGE
+  );
+}
+
 /** Coerces untrusted JSON into a complete, safe ChatDesign. */
 export function normalizeChatDesign(input: unknown): ChatDesign {
   const source = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
@@ -316,6 +348,13 @@ export function normalizeChatDesign(input: unknown): ChatDesign {
       typeof source.disclaimerText === "string"
         ? normalizeDisclaimer(source.disclaimerText)
         : d.disclaimerText,
+    showLauncherLogo:
+      typeof source.showLauncherLogo === "boolean" ? source.showLauncherLogo : d.showLauncherLogo,
+    showTeaser: typeof source.showTeaser === "boolean" ? source.showTeaser : d.showTeaser,
+    teaserText:
+      typeof source.teaserText === "string"
+        ? normalizeTeaserText(source.teaserText)
+        : d.teaserText,
     panelBackground: pickColor(source.panelBackground, d.panelBackground),
     windowBackground: pickColor(source.windowBackground, d.windowBackground),
     headerBackground: pickColor(source.headerBackground, d.headerBackground),
