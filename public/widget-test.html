@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amigo widget test harness</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: #f6f4ef;
+        color: #1c1917;
+      }
+      .hero { max-width: 720px; margin: 0 auto; padding: 56px 24px 24px; }
+      h1 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; }
+      p { color: #57534e; }
+      .card {
+        max-width: 720px;
+        margin: 0 auto 48px;
+        padding: 20px 24px;
+        background: #fff;
+        border: 1px solid #e7e5e4;
+        border-radius: 14px;
+      }
+      label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+      input, select {
+        width: 100%;
+        padding: 10px 12px;
+        font: inherit;
+        border: 1px solid #d6d3d1;
+        border-radius: 10px;
+        background: #fff;
+      }
+      button {
+        margin-top: 16px;
+        padding: 11px 18px;
+        font: inherit;
+        font-weight: 600;
+        color: #fff;
+        background: #7c3aed;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.55; cursor: default; }
+      code { background: #f5f5f4; padding: 2px 6px; border-radius: 6px; font-size: 13px; }
+      pre {
+        background: #1c1917;
+        color: #e7e5e4;
+        padding: 14px;
+        border-radius: 10px;
+        overflow-x: auto;
+        font-size: 12px;
+      }
+      .hint { font-size: 13px; color: #78716c; }
+      .row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+      .status { margin-top: 14px; font-size: 13px; font-weight: 600; color: #15803d; }
+      .status[data-error="true"] { color: #b91c1c; }
+      @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <h1>A fake customer website</h1>
+      <p>
+        This page exists only to test the embeddable chat widget. It pretends to be a customer's
+        site so you can see exactly what they would see. Safe to delete.
+      </p>
+    </div>
+
+    <div class="card">
+      <label for="project">Assistant (project id)</label>
+      <input id="project" type="number" min="1" placeholder="e.g. 10" />
+
+      <div class="row">
+        <div>
+          <label for="position">Bubble position</label>
+          <select id="position">
+            <option value="right">Bottom right</option>
+            <option value="left">Bottom left</option>
+          </select>
+        </div>
+        <div>
+          <label for="label">Launcher label</label>
+          <input id="label" value="Chat with us" />
+        </div>
+      </div>
+
+      <button id="load" type="button">Load widget</button>
+      <p class="status" id="status"></p>
+
+      <p class="hint" style="margin-top: 18px">The snippet this page injects:</p>
+      <pre id="snippet">Pick an assistant id first.</pre>
+      <p class="hint">
+        Tip: add <code>?project=10</code> to this page's URL to load one automatically. Remove the
+        widget again by reloading the page.
+      </p>
+    </div>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var projectInput = document.getElementById("project");
+        var positionInput = document.getElementById("position");
+        var labelInput = document.getElementById("label");
+        var loadButton = document.getElementById("load");
+        var statusEl = document.getElementById("status");
+        var snippetEl = document.getElementById("snippet");
+
+        if (params.get("project")) projectInput.value = params.get("project");
+
+        function setStatus(message, isError) {
+          statusEl.textContent = message;
+          statusEl.dataset.error = isError ? "true" : "false";
+        }
+
+        function load() {
+          var id = (projectInput.value || "").trim();
+          if (!/^\d+$/.test(id)) {
+            setStatus("Enter a numeric project id.", true);
+            snippetEl.textContent = "Pick an assistant id first.";
+            return;
+          }
+
+          document.querySelectorAll("script[data-project]").forEach(function (node) {
+            node.remove();
+          });
+          var host = document.querySelector("[data-amigo-widget]");
+          if (host) host.remove();
+          if (window.AmigoWidget) delete window.AmigoWidget;
+
+          var snippet =
+            '<script src="' +
+            window.location.origin +
+            '/widget.js" data-project="' +
+            id +
+            '" data-position="' +
+            positionInput.value +
+            '" data-label="' +
+            labelInput.value +
+            '" async><' +
+            "/script>";
+          snippetEl.textContent = snippet;
+
+          var script = document.createElement("script");
+          script.src = "/widget.js";
+          script.async = true;
+          script.setAttribute("data-project", id);
+          script.setAttribute("data-position", positionInput.value);
+          script.setAttribute("data-label", labelInput.value || "Chat with us");
+          script.onerror = function () {
+            setStatus("widget.js failed to load.", true);
+          };
+          script.onload = function () {
+            window.setTimeout(function () {
+              if (document.querySelector("[data-amigo-widget]")) {
+                setStatus("Widget mounted. Look for the bubble in the corner.");
+              } else {
+                setStatus("Script loaded but the bubble did not mount — check the console.", true);
+              }
+            }, 300);
+          };
+          document.body.appendChild(script);
+        }
+
+        loadButton.addEventListener("click", load);
+        if (params.get("project")) load();
+      })();
+    </script>
+  </body>
+</html>
