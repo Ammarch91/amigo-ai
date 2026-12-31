@@ -56,9 +56,16 @@ export function hostAllowed(host: string, list: string[]) {
   return list.some((rule) => matchesRule(normalized, rule));
 }
 
-export function widgetSnippet(origin: string, projectId: number) {
+export type WidgetPosition = {
+  side?: "left" | "right";
+  vertical?: "top" | "bottom";
+};
+
+export function widgetSnippet(origin: string, projectId: number, position: WidgetPosition = {}) {
   const base = origin.replace(/\/+$/, "");
-  return `<script src="${base}/widget.js" data-project="${projectId}" data-position="right" async></script>`;
+  const side = position.side === "left" ? "left" : "right";
+  const vertical = position.vertical === "top" ? "top" : "bottom";
+  return `<script src="${base}/widget.js" data-project="${projectId}" data-position="${side}" data-vertical="${vertical}" async></script>`;
 }
 
 export const WIDGET_DOMAIN_LIMIT = 20;

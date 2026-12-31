@@ -5,6 +5,7 @@ import { agents, projects } from "@/lib/schema";
 import { fail, guardRateLimit, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { parseDomainList, WIDGET_DOMAIN_LIMIT } from "@/lib/widget";
+import { getBrandingForProject } from "@/lib/workspace";
 
 const patchSchema = z.object({
   enabled: z.boolean().optional(),
@@ -40,11 +41,28 @@ async function agentFor(projectId: number) {
   return rows[0] ?? null;
 }
 
-function serialize(row: NonNullable<Awaited<ReturnType<typeof agentFor>>>) {
+type WidgetPosition = {
+  side: "left" | "right";
+  vertical: "top" | "bottom";
+};
+
+async function positionFor(projectId: number): Promise<WidgetPosition> {
+  const branding = await getBrandingForProject(projectId);
+  return {
+    side: branding.chatDesign.launcherSide,
+    vertical: branding.chatDesign.launcherVertical,
+  };
+}
+
+function serialize(
+  row: NonNullable<Awaited<ReturnType<typeof agentFor>>>,
+  position: WidgetPosition,
+) {
   return {
     enabled: row.widgetEnabled,
     published: row.status === "ready",
     domains: parseDomainList(row.widgetDomains),
+    position,
   };
 }
 
@@ -59,7 +77,7 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
     }
     const agent = await agentFor(projectId);
     if (!agent) return fail("Configure this assistant before adding the widget.", 404);
-    return ok(serialize(agent));
+    return ok(serialize(agent, await positionFor(projectId)));
   } catch (err) {
     return handleError(err);
   }
@@ -121,7 +139,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       },
     });
 
-    return ok(serialize(updated));
+    return ok(serialize(updated, await positionFor(projectId)));
   } catch (err) {
     return handleError(err);
   }

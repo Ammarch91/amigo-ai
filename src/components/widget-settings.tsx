@@ -4,11 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Check, Copy, ExternalLink, Loader2 } from "lucide-react";
+import { widgetSnippet } from "@/lib/widget";
+
+type WidgetPosition = {
+  side: "left" | "right";
+  vertical: "top" | "bottom";
+};
 
 type WidgetConfig = {
   enabled: boolean;
   published: boolean;
   domains: string[];
+  position: WidgetPosition;
 };
 
 const inputClass =
@@ -60,7 +67,7 @@ export function WidgetSettings({
   }, [apiBase]);
 
   const snippet = origin
-    ? `<script src="${origin}/widget.js" data-project="${projectId}" data-position="right" async></script>`
+    ? widgetSnippet(origin, projectId, config?.position)
     : "";
 
   const nextDomains = domains
@@ -213,8 +220,10 @@ export function WidgetSettings({
             <p className="mt-1.5 text-xs text-zinc-500">
               Paste it just before <code className="text-zinc-400">&lt;/body&gt;</code>. Optional
               attributes:{" "}
-              <code className="text-zinc-400">data-position=&quot;left&quot;</code>,{" "}
-              <code className="text-zinc-400">data-accent=&quot;#7c3aed&quot;</code>.
+              <code className="text-zinc-400">data-accent=&quot;#7c3aed&quot;</code>. Position comes
+              from Workspace branding; remove{" "}
+              <code className="text-zinc-400">data-position</code> /{" "}
+              <code className="text-zinc-400">data-vertical</code> to follow it automatically.
             </p>
           </div>
 

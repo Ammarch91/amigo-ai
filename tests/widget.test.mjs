@@ -56,7 +56,22 @@ test("widget snippet points at the loader with the project id", () => {
   const snippet = widgetSnippet("https://amigoaibot.vercel.app/", 12);
   expect(snippet).toContain('src="https://amigoaibot.vercel.app/widget.js"');
   expect(snippet).toContain('data-project="12"');
+  expect(snippet).toContain('data-position="right"');
+  expect(snippet).toContain('data-vertical="bottom"');
   expect(snippet).toContain("async");
+});
+
+test("widget snippet reflects the saved launcher position", () => {
+  const leftTop = widgetSnippet("https://amigoaibot.vercel.app", 5, {
+    side: "left",
+    vertical: "top",
+  });
+  expect(leftTop).toContain('data-position="left"');
+  expect(leftTop).toContain('data-vertical="top"');
+
+  const fallback = widgetSnippet("https://amigoaibot.vercel.app", 5);
+  expect(fallback).toContain('data-position="right"');
+  expect(fallback).toContain('data-vertical="bottom"');
 });
 
 test("buildWidgetConfig carries branding, logo and greeting to the launcher", () => {

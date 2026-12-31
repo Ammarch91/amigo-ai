@@ -935,8 +935,9 @@ export function WorkspaceBrandingForm({
                 </div>
                 <p className="mt-3 text-xs text-zinc-500">
                   Currently placed {form.chatDesign.launcherVertical} {form.chatDesign.launcherSide}.
-                  You can still override this per site with <code className="text-violet-200">data-position</code>{" "}
-                  and <code className="text-violet-200">data-vertical</code> on the embed script.
+                  The embed snippet on each project page uses this position. You can still override
+                  it per site with <code className="text-violet-200">data-position</code> and{" "}
+                  <code className="text-violet-200">data-vertical</code> on the embed script.
                 </p>
               </section>
 
