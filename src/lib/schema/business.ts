@@ -10,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import type { ChatDesign } from "../chat-design";
 
 export const services = pgTable(
   "services",
@@ -639,6 +640,7 @@ export const workspaceSettings = pgTable(
     accentColor: text("accent_color").notNull().default("#d946ef"),
     supportEmail: text("support_email").notNull().default(""),
     chatFooterNote: text("chat_footer_note").notNull().default(""),
+    chatDesign: jsonb("chat_design").$type<Partial<ChatDesign>>().notNull().default({}),
     hideBranding: boolean("hide_branding").notNull().default(false),
     customDomain: text("custom_domain").notNull().default(""),
     domainToken: text("domain_token").notNull().default(""),

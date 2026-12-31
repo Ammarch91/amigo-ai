@@ -9,6 +9,7 @@ import { PublicAgentChat } from "@/components/public-agent-chat";
 import { EmbedCloseButton } from "@/components/embed/embed-close-button";
 import { findProjectSettings, googleConfigured } from "@/lib/google";
 import { getBrandingForProject } from "@/lib/workspace";
+import { fontStack } from "@/lib/chat-design";
 import { hostAllowed, parseDomainList } from "@/lib/widget";
 
 export const metadata: Metadata = {
@@ -103,6 +104,7 @@ export default async function EmbedPage({
         {
           "--brand-from": branding.primaryColor,
           "--brand-to": branding.accentColor,
+          fontFamily: fontStack(branding.chatDesign.font),
         } as React.CSSProperties
       }
     >
@@ -149,6 +151,7 @@ export default async function EmbedPage({
           <PublicAgentChat
             projectId={id}
             variant="embed"
+            design={branding.chatDesign}
             bookingEnabled={bookingEnabled}
             agent={{
               name: agent.name,

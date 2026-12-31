@@ -12,6 +12,13 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import type { ChatDesign } from "@/lib/chat-design";
+import {
+  bubbleRadius,
+  chatSurfaceStyle,
+  defaultChatDesign,
+  fontStack,
+} from "@/lib/chat-design";
 
 type ChatTurn = { role: "user" | "assistant"; content: string };
 
@@ -47,13 +54,26 @@ export function PublicAgentChat({
   agent,
   bookingEnabled = false,
   variant = "page",
+  design = defaultChatDesign(),
 }: {
   projectId: number;
   agent: PublicAgent;
   bookingEnabled?: boolean;
   variant?: "page" | "embed";
+  design?: ChatDesign;
 }) {
   const embedded = variant === "embed";
+  const radius = bubbleRadius(design.bubbleStyle);
+  const assistantBubbleStyle: React.CSSProperties = {
+    borderRadius: radius,
+    borderTopLeftRadius: Math.min(radius, 6),
+  };
+  const userBubbleStyle: React.CSSProperties = {
+    ...brandGradient,
+    borderRadius: radius,
+    borderTopRightRadius: Math.min(radius, 6),
+  };
+  const surfaceStyle = chatSurfaceStyle(design.surface);
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -191,7 +211,10 @@ export function PublicAgentChat({
   }
 
   return (
-    <div className={embedded ? "flex h-full min-h-0 flex-col p-3" : "brand-card p-4 sm:p-6"}>
+    <div
+      className={embedded ? "flex h-full min-h-0 flex-col p-3" : "brand-card p-4 sm:p-6"}
+      style={{ fontFamily: fontStack(design.font) }}
+    >
       <div
         ref={scrollRef}
         role="log"
@@ -202,13 +225,21 @@ export function PublicAgentChat({
             ? "min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl border border-white/10 bg-black/20 p-3"
             : "max-h-[60vh] min-h-56 space-y-3 overflow-y-auto rounded-xl border border-white/10 bg-black/20 p-4"
         }
+        style={surfaceStyle}
       >
         <div className="flex items-start gap-2.5">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={brandTint}>
-            <Bot className="h-4 w-4" />
-          </span>
-          <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">
+          {design.showAvatar && (
+            <span
+              className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+              style={brandTint}
+            >
+              <Bot className="h-4 w-4" />
+            </span>
+          )}
+          <div
+            className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100`}
+            style={assistantBubbleStyle}
+          >
             {greeting}
           </div>
         </div>
@@ -216,21 +247,32 @@ export function PublicAgentChat({
         {messages.map((message, index) =>
           message.role === "user" ? (
             <div key={index} className="flex items-start justify-end gap-2.5">
-              <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm leading-relaxed text-white"
-                style={brandGradient}>
+              <div
+                className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words px-3.5 py-2.5 text-sm leading-relaxed text-white`}
+                style={userBubbleStyle}
+              >
                 {message.content}
               </div>
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
-                <User className="h-4 w-4" />
-              </span>
+              {design.showAvatar && (
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
+                  <User className="h-4 w-4" />
+                </span>
+              )}
             </div>
           ) : (
             <div key={index} className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={brandTint}>
-                <Bot className="h-4 w-4" />
-              </span>
-              <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">
+              {design.showAvatar && (
+                <span
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                  style={brandTint}
+                >
+                  <Bot className="h-4 w-4" />
+                </span>
+              )}
+              <div
+                className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100`}
+                style={assistantBubbleStyle}
+              >
                 {message.content}
               </div>
             </div>
@@ -239,11 +281,18 @@ export function PublicAgentChat({
 
         {sending && (
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={brandTint}>
-              <Bot className="h-4 w-4" />
-            </span>
-            <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-400">
+            {design.showAvatar && (
+              <span
+                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+                style={brandTint}
+              >
+                <Bot className="h-4 w-4" />
+              </span>
+            )}
+            <div
+              className="flex items-center gap-2 border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-400"
+              style={assistantBubbleStyle}
+            >
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Typing…
             </div>
           </div>
@@ -479,10 +528,9 @@ export function PublicAgentChat({
           )}
         </form>
       )}
-      <p className="mt-2 text-xs text-zinc-500">
-        Replies are generated by AI and may occasionally be inaccurate. Don&apos;t share payment
-        details.
-      </p>
+      {design.showDisclaimer && design.disclaimerText.trim() ? (
+        <p className="mt-2 text-xs text-zinc-500">{design.disclaimerText}</p>
+      ) : null}
       </div>
     </div>
   );

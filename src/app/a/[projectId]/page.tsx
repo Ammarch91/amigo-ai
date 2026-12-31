@@ -134,6 +134,7 @@ export default async function PublicAgentPage({
             <PublicAgentChat
               projectId={id}
               bookingEnabled={bookingEnabled}
+              design={branding.chatDesign}
               agent={{
                 name: agent.name,
                 businessName: agent.businessName,

@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_settings" ADD COLUMN "chat_design" jsonb DEFAULT '{}'::jsonb NOT NULL;

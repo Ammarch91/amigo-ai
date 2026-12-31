@@ -5,6 +5,8 @@ import { db } from "./db";
 import { agents, projects, workspaceSettings } from "./schema";
 import { getUserPlan, hasPlanFeature } from "./plans";
 import { logoAssetPath } from "./assets";
+import type { ChatDesign } from "./chat-design";
+import { defaultChatDesign, normalizeChatDesign } from "./chat-design";
 
 export const DEFAULT_PRIMARY_COLOR = "#7c3aed";
 export const DEFAULT_ACCENT_COLOR = "#d946ef";
@@ -18,6 +20,7 @@ export type WorkspaceBranding = {
   accentColor: string;
   supportEmail: string;
   chatFooterNote: string;
+  chatDesign: ChatDesign;
   hideBranding: boolean;
 };
 
@@ -37,6 +40,7 @@ export function defaultBranding(): WorkspaceBranding {
     accentColor: DEFAULT_ACCENT_COLOR,
     supportEmail: "",
     chatFooterNote: "",
+    chatDesign: defaultChatDesign(),
     hideBranding: false,
   };
 }
@@ -61,6 +65,7 @@ export function serializeWorkspace(row: WorkspaceRow | null): WorkspaceData {
     accentColor: row.accentColor || DEFAULT_ACCENT_COLOR,
     supportEmail: row.supportEmail,
     chatFooterNote: row.chatFooterNote,
+    chatDesign: normalizeChatDesign(row.chatDesign),
     hideBranding: row.hideBranding,
     customDomain: row.customDomain,
     domainToken: row.domainToken,
@@ -79,6 +84,7 @@ export function brandingFromRow(row: WorkspaceRow | null): WorkspaceBranding {
     accentColor: data.accentColor,
     supportEmail: data.supportEmail,
     chatFooterNote: data.chatFooterNote,
+    chatDesign: data.chatDesign,
     hideBranding: data.hideBranding,
   };
 }

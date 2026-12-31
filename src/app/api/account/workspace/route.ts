@@ -16,6 +16,13 @@ import {
   serializeWorkspace,
 } from "@/lib/workspace";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import {
+  CHAT_BUBBLE_STYLES,
+  CHAT_DISCLAIMER_MAX,
+  CHAT_FONTS,
+  CHAT_SURFACES,
+  normalizeChatDesign,
+} from "@/lib/chat-design";
 
 const schema = z.object({
   brandName: z.string().trim().max(80).optional(),
@@ -41,6 +48,16 @@ const schema = z.object({
     )
     .optional(),
   chatFooterNote: z.string().trim().max(200).optional(),
+  chatDesign: z
+    .object({
+      bubbleStyle: z.enum(CHAT_BUBBLE_STYLES),
+      surface: z.enum(CHAT_SURFACES),
+      font: z.enum(CHAT_FONTS),
+      showAvatar: z.boolean(),
+      showDisclaimer: z.boolean(),
+      disclaimerText: z.string().max(CHAT_DISCLAIMER_MAX),
+    })
+    .optional(),
   hideBranding: z.boolean().optional(),
   customDomain: z.string().trim().max(253).optional(),
 });
@@ -137,6 +154,9 @@ export async function PATCH(req: Request) {
           : {}),
         ...(input.supportEmail !== undefined ? { supportEmail: input.supportEmail } : {}),
         ...(input.chatFooterNote !== undefined ? { chatFooterNote: input.chatFooterNote } : {}),
+        ...(input.chatDesign !== undefined
+          ? { chatDesign: normalizeChatDesign(input.chatDesign) }
+          : {}),
         ...(input.hideBranding !== undefined ? { hideBranding: input.hideBranding } : {}),
         ...domainPatch,
         updatedAt: new Date(),
