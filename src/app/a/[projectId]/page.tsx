@@ -135,6 +135,8 @@ export default async function PublicAgentPage({
               projectId={id}
               bookingEnabled={bookingEnabled}
               design={branding.chatDesign}
+              logoUrl={branding.logoUrl}
+              welcomeMessage={branding.welcomeMessage}
               agent={{
                 name: agent.name,
                 businessName: agent.businessName,

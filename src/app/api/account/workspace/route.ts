@@ -18,10 +18,13 @@ import {
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 import {
   CHAT_BUBBLE_STYLES,
+  CHAT_BUTTON_STYLES,
   CHAT_DISCLAIMER_MAX,
   CHAT_FONTS,
   CHAT_SURFACES,
+  CHAT_WELCOME_MAX,
   normalizeChatDesign,
+  normalizeWelcomeMessage,
 } from "@/lib/chat-design";
 
 const schema = z.object({
@@ -48,6 +51,7 @@ const schema = z.object({
     )
     .optional(),
   chatFooterNote: z.string().trim().max(200).optional(),
+  welcomeMessage: z.string().max(CHAT_WELCOME_MAX).optional(),
   chatDesign: z
     .object({
       bubbleStyle: z.enum(CHAT_BUBBLE_STYLES),
@@ -56,6 +60,18 @@ const schema = z.object({
       showAvatar: z.boolean(),
       showDisclaimer: z.boolean(),
       disclaimerText: z.string().max(CHAT_DISCLAIMER_MAX),
+      panelBackground: z.string().max(7),
+      windowBackground: z.string().max(7),
+      headerBackground: z.string().max(7),
+      headerText: z.string().max(7),
+      textColor: z.string().max(7),
+      botBubbleBackground: z.string().max(7),
+      inputBackground: z.string().max(7),
+      inputText: z.string().max(7),
+      sendButtonStyle: z.enum(CHAT_BUTTON_STYLES),
+      sendButtonBackground: z.string().max(7),
+      sendButtonText: z.string().max(7),
+      borderColor: z.string().max(7),
     })
     .optional(),
   hideBranding: z.boolean().optional(),
@@ -154,6 +170,9 @@ export async function PATCH(req: Request) {
           : {}),
         ...(input.supportEmail !== undefined ? { supportEmail: input.supportEmail } : {}),
         ...(input.chatFooterNote !== undefined ? { chatFooterNote: input.chatFooterNote } : {}),
+        ...(input.welcomeMessage !== undefined
+          ? { welcomeMessage: normalizeWelcomeMessage(input.welcomeMessage) }
+          : {}),
         ...(input.chatDesign !== undefined
           ? { chatDesign: normalizeChatDesign(input.chatDesign) }
           : {}),

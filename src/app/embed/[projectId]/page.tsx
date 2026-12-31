@@ -105,11 +105,19 @@ export default async function EmbedPage({
           "--brand-from": branding.primaryColor,
           "--brand-to": branding.accentColor,
           fontFamily: fontStack(branding.chatDesign.font),
+          backgroundColor: branding.chatDesign.panelBackground,
         } as React.CSSProperties
       }
     >
       <div className="flex h-full min-h-0 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/[0.07] bg-[#05040a]/60 px-3 backdrop-blur-xl">
+        <header
+          className="flex h-14 shrink-0 items-center gap-2.5 border-b px-3 backdrop-blur-xl"
+          style={{
+            backgroundColor: branding.chatDesign.headerBackground,
+            borderColor: branding.chatDesign.borderColor,
+            color: branding.chatDesign.headerText,
+          }}
+        >
           {branding.logoUrl ? (
             <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.06]">
               <Image
@@ -137,10 +145,16 @@ export default async function EmbedPage({
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-white">
+            <p
+              className="truncate text-sm font-semibold"
+              style={{ color: branding.chatDesign.headerText }}
+            >
               {agent.name || brandLabel}
             </p>
-            <p className="truncate text-[11px] text-zinc-500">
+            <p
+              className="truncate text-[11px]"
+              style={{ color: branding.chatDesign.headerText, opacity: 0.65 }}
+            >
               {agent.businessName || branding.brandName || "AI assistant"}
             </p>
           </div>
@@ -152,6 +166,8 @@ export default async function EmbedPage({
             projectId={id}
             variant="embed"
             design={branding.chatDesign}
+            logoUrl={branding.logoUrl}
+            welcomeMessage={branding.welcomeMessage}
             bookingEnabled={bookingEnabled}
             agent={{
               name: agent.name,
@@ -162,7 +178,10 @@ export default async function EmbedPage({
           />
         </div>
 
-        <footer className="shrink-0 border-t border-white/[0.07] px-3 py-2 text-center text-[11px] text-zinc-600">
+        <footer
+          className="shrink-0 border-t px-3 py-2 text-center text-[11px] text-zinc-600"
+          style={{ borderColor: branding.chatDesign.borderColor }}
+        >
           {branding.chatFooterNote.trim() ? (
             <p className="mb-1 truncate text-zinc-500">{branding.chatFooterNote}</p>
           ) : null}

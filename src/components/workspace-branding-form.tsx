@@ -10,11 +10,11 @@ import {
   Copy,
   Globe,
   Loader2,
-  Palette,
+  MessageSquareText,
   Paintbrush,
+  Palette,
   RotateCw,
   Save,
-  Send,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -25,11 +25,12 @@ import type { ChatDesign, ChatDesignPreset } from "@/lib/chat-design";
 import {
   CHAT_DESIGN_PRESETS,
   CHAT_DISCLAIMER_MAX,
+  CHAT_WELCOME_MAX,
+  DEFAULT_CHAT_DESIGN,
   DEFAULT_DISCLAIMER_TEXT,
-  bubbleRadius,
-  chatSurfaceStyle,
-  fontStack,
+  DEFAULT_WELCOME_MESSAGE,
 } from "@/lib/chat-design";
+import { ChatBrandPreview } from "@/components/chat-brand-preview";
 
 type Workspace = {
   brandName: string;
@@ -38,6 +39,7 @@ type Workspace = {
   accentColor: string;
   supportEmail: string;
   chatFooterNote: string;
+  welcomeMessage: string;
   chatDesign: ChatDesign;
   hideBranding: boolean;
   customDomain: string;
@@ -49,8 +51,30 @@ type Workspace = {
 
 type ProjectLink = { id: number; title: string; ready: boolean };
 
-const inputClass =
-  "brand-input";
+type TabId = "general" | "logo" | "colors" | "domain";
+
+const TABS: { id: TabId; label: string; icon: typeof Palette }[] = [
+  { id: "general", label: "General", icon: Palette },
+  { id: "logo", label: "Logo & welcome", icon: MessageSquareText },
+  { id: "colors", label: "Colors & appearance", icon: Paintbrush },
+  { id: "domain", label: "Domain", icon: Globe },
+];
+
+const COLOR_KEYS = [
+  "panelBackground",
+  "windowBackground",
+  "headerBackground",
+  "headerText",
+  "textColor",
+  "botBubbleBackground",
+  "inputBackground",
+  "inputText",
+  "sendButtonBackground",
+  "sendButtonText",
+  "borderColor",
+] as const;
+
+const inputClass = "brand-input";
 
 function Toggle({
   checked,
@@ -84,17 +108,18 @@ function Toggle({
   );
 }
 
-
 function Segmented<T extends string>({
   label,
   value,
   options,
   onChange,
+  disabled,
 }: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  disabled?: boolean;
 }) {
   return (
     <div>
@@ -108,9 +133,10 @@ function Segmented<T extends string>({
           <button
             key={option.value}
             type="button"
+            disabled={disabled}
             aria-pressed={value === option.value}
             onClick={() => onChange(option.value)}
-            className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition ${
+            className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
               value === option.value
                 ? "bg-violet-500/20 text-violet-200 ring-1 ring-inset ring-violet-500/40"
                 : "text-zinc-400 hover:text-white"
@@ -119,6 +145,58 @@ function Segmented<T extends string>({
             {option.label}
           </button>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function ColorField({
+  id,
+  label,
+  value,
+  fallback,
+  onChange,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  fallback: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-xs text-zinc-400">
+        {label}
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          id={id}
+          type="color"
+          value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback}
+          onChange={(event) => onChange(event.target.value)}
+          disabled={disabled}
+          className="h-10 w-11 shrink-0 cursor-pointer rounded-lg border border-white/10 bg-transparent disabled:opacity-50"
+        />
+        <input
+          aria-label={`${label} hex value`}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          maxLength={7}
+          disabled={disabled}
+          className={`${inputClass} font-mono text-xs`}
+        />
+        <button
+          type="button"
+          onClick={() => onChange(fallback)}
+          disabled={disabled}
+          aria-label={`Reset ${label}`}
+          title="Reset to default"
+          className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-violet-500/40 hover:text-white disabled:opacity-40"
+        >
+          <RotateCw className="h-3.5 w-3.5" />
+        </button>
       </div>
     </div>
   );
@@ -134,6 +212,7 @@ export function WorkspaceBrandingForm({
   plan: { hasAccess: boolean; planName: string; whiteLabel: boolean; customDomain: boolean };
 }) {
   const [form, setForm] = useState(initialWorkspace);
+  const [tab, setTab] = useState<TabId>("general");
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
@@ -143,7 +222,7 @@ export function WorkspaceBrandingForm({
   const [dragOver, setDragOver] = useState(false);
 
   const brandLabel = form.brandName.trim() || "Your brand";
-  const initial = brandLabel.slice(0, 1).toUpperCase();
+  const logoPreview = form.logoUrl.trim() || form.logoPreviewUrl;
 
   function update<K extends keyof Workspace>(key: K, value: Workspace[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -163,11 +242,15 @@ export function WorkspaceBrandingForm({
     toast.success(`Applied the ${preset.name} look`);
   }
 
-  const radius = bubbleRadius(form.chatDesign.bubbleStyle);
-  const previewFont = fontStack(form.chatDesign.font);
-  const previewSurface = chatSurfaceStyle(form.chatDesign.surface);
-  const previewAssistantRadius = { borderRadius: radius, borderTopLeftRadius: Math.min(radius, 6) };
-  const previewUserRadius = { borderRadius: radius, borderTopRightRadius: Math.min(radius, 6) };
+  function resetColors() {
+    setForm((prev) => {
+      const chatDesign = { ...prev.chatDesign };
+      for (const key of COLOR_KEYS) chatDesign[key] = DEFAULT_CHAT_DESIGN[key];
+      chatDesign.sendButtonStyle = DEFAULT_CHAT_DESIGN.sendButtonStyle;
+      return { ...prev, chatDesign };
+    });
+    toast.success("Colours reset to the Amigo default");
+  }
 
   async function uploadLogo(file: File) {
     setLogoError(null);
@@ -244,6 +327,7 @@ export function WorkspaceBrandingForm({
           accentColor: form.accentColor,
           supportEmail: form.supportEmail,
           chatFooterNote: form.chatFooterNote,
+          welcomeMessage: form.welcomeMessage,
           chatDesign: form.chatDesign,
           hideBranding: plan.whiteLabel ? form.hideBranding : false,
           customDomain: plan.customDomain ? form.customDomain : "",
@@ -285,601 +369,764 @@ export function WorkspaceBrandingForm({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
-          <section className="brand-card p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
-                <Palette className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-lg font-semibold text-white">Brand identity</h2>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Used on your published chat pages. Leave a field blank to keep the Amigo defaults.
-                </p>
-              </div>
-            </div>
+      <div
+        role="tablist"
+        aria-label="Branding sections"
+        className="brand-card flex gap-1 overflow-x-auto p-1.5"
+      >
+        {TABS.map((item) => {
+          const Icon = item.icon;
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`branding-tab-${item.id}`}
+              aria-selected={active}
+              onClick={() => setTab(item.id)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+                active
+                  ? "bg-violet-500/15 text-white ring-1 ring-inset ring-violet-500/40"
+                  : "text-zinc-400 hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="brand-name" className="mb-1.5 block text-sm text-zinc-300">
-                  Brand name
-                </label>
-                <input
-                  id="brand-name"
-                  value={form.brandName}
-                  onChange={(event) => update("brandName", event.target.value)}
-                  placeholder="Acme Support"
-                  maxLength={80}
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="brand-email" className="mb-1.5 block text-sm text-zinc-300">
-                  Support email
-                </label>
-                <input
-                  id="brand-email"
-                  type="email"
-                  value={form.supportEmail}
-                  onChange={(event) => update("supportEmail", event.target.value)}
-                  placeholder="help@acme.com"
-                  className={inputClass}
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <p className="mb-1.5 block text-sm text-zinc-300">Logo</p>
-                <div
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    setDragOver(true);
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    setDragOver(false);
-                    handleLogoFile(event.dataTransfer.files?.[0]);
-                  }}
-                  className={`flex items-center gap-4 rounded-xl border border-dashed p-4 transition ${
-                    dragOver
-                      ? "border-violet-400/60 bg-violet-500/10"
-                      : "border-white/15 bg-black/20"
-                  }`}
-                >
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
-                    {form.logoPreviewUrl ? (
-                      <Image
-                        src={form.logoPreviewUrl}
-                        alt="Current logo"
-                        width={64}
-                        height={64}
-                        className="h-16 w-16 object-contain p-1.5"
-                        unoptimized
-                      />
-                    ) : (
-                      <span
-                        className="flex h-full w-full items-center justify-center text-lg font-semibold text-white"
-                        style={{
-                          backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
-                        }}
-                      >
-                        {initial}
-                      </span>
-                    )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div
+          role="tabpanel"
+          id={`branding-panel-${tab}`}
+          aria-labelledby={`branding-tab-${tab}`}
+          className="space-y-6"
+        >
+          {tab === "general" ? (
+            <>
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                    <Palette className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Brand identity</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      Used on your published chat pages and the embedded widget.
+                    </p>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <label
-                        htmlFor="logo-file"
-                        className={`brand-btn-secondary cursor-pointer px-3 py-1.5 text-xs ${
-                          uploading ? "pointer-events-none opacity-60" : ""
-                        }`}
-                      >
-                        {uploading ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        {uploading
-                          ? "Uploading…"
-                          : form.logoPreviewUrl
-                            ? "Replace logo"
-                            : "Upload logo"}
-                      </label>
-                      <input
-                        id="logo-file"
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        className="sr-only"
-                        disabled={uploading}
-                        onChange={(event) => {
-                          handleLogoFile(event.target.files?.[0]);
-                          event.target.value = "";
-                        }}
-                      />
-                      {form.logoPreviewUrl ? (
-                        <button
-                          type="button"
-                          onClick={() => void removeLogo()}
-                          disabled={uploading}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-red-500/40 hover:text-red-200 disabled:opacity-50"
+                </div>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="brand-name" className="mb-1.5 block text-sm text-zinc-300">
+                      Brand name
+                    </label>
+                    <input
+                      id="brand-name"
+                      value={form.brandName}
+                      onChange={(event) => update("brandName", event.target.value)}
+                      placeholder="Acme Support"
+                      maxLength={80}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="brand-email" className="mb-1.5 block text-sm text-zinc-300">
+                      Support email
+                    </label>
+                    <input
+                      id="brand-email"
+                      type="email"
+                      value={form.supportEmail}
+                      onChange={(event) => update("supportEmail", event.target.value)}
+                      placeholder="help@acme.com"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="brand-footer" className="mb-1.5 block text-sm text-zinc-300">
+                      Chat footer note <span className="text-zinc-500">(optional)</span>
+                    </label>
+                    <input
+                      id="brand-footer"
+                      value={form.chatFooterNote}
+                      onChange={(event) => update("chatFooterNote", event.target.value)}
+                      placeholder="Replies are AI-generated. For urgent help email help@acme.com."
+                      maxLength={200}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+                  <div>
+                    <p className="text-sm text-zinc-200">Hide Amigo branding</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      Removes “Powered by Amigo AI” from your public chat footer.
+                    </p>
+                    {!plan.whiteLabel ? (
+                      <p className="mt-1 text-xs text-violet-300">
+                        White-label branding isn&apos;t included in your plan.{" "}
+                        <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                          Upgrade to unlock
+                        </Link>
+                      </p>
+                    ) : null}
+                  </div>
+                  <Toggle
+                    checked={plan.whiteLabel && form.hideBranding}
+                    onChange={(value) => update("hideBranding", value)}
+                    label="Hide Amigo branding"
+                    disabled={!plan.whiteLabel}
+                  />
+                </div>
+              </section>
+
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">AI disclaimer</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      Shown under the message box. Keeping it sets visitor expectations and covers
+                      you when the model gets something wrong.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+                  <p className="text-sm text-zinc-200">Show the AI disclaimer</p>
+                  <Toggle
+                    checked={form.chatDesign.showDisclaimer}
+                    onChange={(value) => updateDesign({ showDisclaimer: value })}
+                    label="Show AI disclaimer"
+                  />
+                </div>
+
+                <label
+                  htmlFor="brand-disclaimer"
+                  className="mb-1.5 mt-4 block text-sm text-zinc-300"
+                >
+                  Disclaimer text
+                </label>
+                <textarea
+                  id="brand-disclaimer"
+                  value={form.chatDesign.disclaimerText}
+                  onChange={(event) => updateDesign({ disclaimerText: event.target.value })}
+                  maxLength={CHAT_DISCLAIMER_MAX}
+                  rows={2}
+                  disabled={!form.chatDesign.showDisclaimer}
+                  className={`${inputClass} resize-none disabled:opacity-50`}
+                />
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <p className="text-xs text-zinc-500">
+                    {form.chatDesign.disclaimerText.length}/{CHAT_DISCLAIMER_MAX}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => updateDesign({ disclaimerText: DEFAULT_DISCLAIMER_TEXT })}
+                    className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" /> Use default text
+                  </button>
+                </div>
+              </section>
+            </>
+          ) : null}
+
+          {tab === "logo" ? (
+            <>
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                    <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Business logo</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      Shown in the chat header and as the assistant avatar inside the conversation.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  <div
+                    onDragOver={(event) => {
+                      event.preventDefault();
+                      setDragOver(true);
+                    }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      setDragOver(false);
+                      handleLogoFile(event.dataTransfer.files?.[0]);
+                    }}
+                    className={`flex items-center gap-4 rounded-xl border border-dashed p-4 transition ${
+                      dragOver
+                        ? "border-violet-400/60 bg-violet-500/10"
+                        : "border-white/15 bg-black/20"
+                    }`}
+                  >
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
+                      {logoPreview ? (
+                        <Image
+                          src={logoPreview}
+                          alt="Current logo"
+                          width={64}
+                          height={64}
+                          className="h-16 w-16 object-contain p-1.5"
+                          unoptimized
+                        />
+                      ) : (
+                        <span
+                          className="flex h-full w-full items-center justify-center text-lg font-semibold text-white"
+                          style={{
+                            backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
+                          }}
                         >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
-                        </button>
+                          {brandLabel.slice(0, 1).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label
+                          htmlFor="logo-file"
+                          className={`brand-btn-secondary cursor-pointer px-3 py-1.5 text-xs ${
+                            uploading ? "pointer-events-none opacity-60" : ""
+                          }`}
+                        >
+                          {uploading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {uploading ? "Uploading…" : logoPreview ? "Replace logo" : "Upload logo"}
+                        </label>
+                        <input
+                          id="logo-file"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          className="sr-only"
+                          disabled={uploading}
+                          onChange={(event) => {
+                            handleLogoFile(event.target.files?.[0]);
+                            event.target.value = "";
+                          }}
+                        />
+                        {logoPreview ? (
+                          <button
+                            type="button"
+                            onClick={() => void removeLogo()}
+                            disabled={uploading}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-red-500/40 hover:text-red-200 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                          </button>
+                        ) : null}
+                      </div>
+                      <p className="mt-1.5 text-xs text-zinc-500">
+                        PNG, JPG or WebP up to 1 MB. Square works best — larger images are resized
+                        to 512px. Drag and drop works too.
+                      </p>
+                      {logoError ? (
+                        <p className="mt-1 text-xs text-red-300" role="alert">
+                          {logoError}
+                        </p>
                       ) : null}
                     </div>
-                    <p className="mt-1.5 text-xs text-zinc-500">
-                      PNG, JPG or WebP up to 1 MB. Square works best — larger images are resized to
-                      512px. Drag and drop works too.
+                  </div>
+                  <label htmlFor="brand-logo" className="mb-1.5 mt-3 block text-xs text-zinc-400">
+                    Or use an image URL
+                  </label>
+                  <input
+                    id="brand-logo"
+                    value={form.logoUrl}
+                    onChange={(event) => update("logoUrl", event.target.value)}
+                    placeholder="https://acme.com/logo.png"
+                    className={inputClass}
+                  />
+                </div>
+              </section>
+
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Welcome message</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      The first bubble every visitor sees when they open your chat — like
+                      “Welcome! How can I help you today?”.
                     </p>
-                    {logoError ? (
-                      <p className="mt-1 text-xs text-red-300" role="alert">
-                        {logoError}
+                  </div>
+                </div>
+
+                <label htmlFor="brand-welcome" className="mb-1.5 mt-5 block text-sm text-zinc-300">
+                  Welcome text
+                </label>
+                <textarea
+                  id="brand-welcome"
+                  value={form.welcomeMessage}
+                  onChange={(event) => update("welcomeMessage", event.target.value)}
+                  placeholder={DEFAULT_WELCOME_MESSAGE}
+                  maxLength={CHAT_WELCOME_MAX}
+                  rows={3}
+                  className={`${inputClass} resize-none`}
+                />
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-zinc-500">
+                    {form.welcomeMessage.length}/{CHAT_WELCOME_MAX} · Leave blank to use each
+                    assistant&apos;s own greeting.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => update("welcomeMessage", DEFAULT_WELCOME_MESSAGE)}
+                    className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" /> Use recommended text
+                  </button>
+                </div>
+              </section>
+            </>
+          ) : null}
+
+          {tab === "colors" ? (
+            <>
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                    <Wand2 className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Design presets</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      One click sets the palette, bubbles, backdrop and font. Fine-tune everything
+                      below.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {CHAT_DESIGN_PRESETS.map((preset) => {
+                    const active =
+                      preset.primaryColor.toLowerCase() === form.primaryColor.toLowerCase() &&
+                      preset.accentColor.toLowerCase() === form.accentColor.toLowerCase() &&
+                      preset.design.bubbleStyle === form.chatDesign.bubbleStyle &&
+                      preset.design.surface === form.chatDesign.surface &&
+                      preset.design.font === form.chatDesign.font &&
+                      preset.design.panelBackground === form.chatDesign.panelBackground;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyPreset(preset)}
+                        aria-pressed={active}
+                        className={`rounded-xl border p-2.5 text-left transition ${
+                          active
+                            ? "border-violet-400/60 bg-violet-500/10"
+                            : "border-white/10 bg-black/20 hover:border-white/25"
+                        }`}
+                      >
+                        <span
+                          className="flex h-8 w-full items-center justify-center overflow-hidden rounded-lg border border-white/10"
+                          style={{
+                            backgroundImage: `linear-gradient(120deg, ${preset.primaryColor}, ${preset.accentColor})`,
+                          }}
+                          aria-hidden="true"
+                        >
+                          {active ? <Check className="h-4 w-4 text-white" /> : null}
+                        </span>
+                        <span className="mt-2 block text-xs font-semibold text-white">
+                          {preset.name}
+                        </span>
+                        <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">
+                          {preset.description}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                    <Paintbrush className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Shape &amp; type</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      Bubble corners, backdrop texture, chat font and avatars.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <Segmented
+                    label="Bubble shape"
+                    value={form.chatDesign.bubbleStyle}
+                    onChange={(value) => updateDesign({ bubbleStyle: value })}
+                    options={[
+                      { value: "rounded", label: "Rounded" },
+                      { value: "soft", label: "Soft" },
+                      { value: "pill", label: "Pill" },
+                      { value: "square", label: "Square" },
+                    ]}
+                  />
+                  <Segmented
+                    label="Message backdrop"
+                    value={form.chatDesign.surface}
+                    onChange={(value) => updateDesign({ surface: value })}
+                    options={[
+                      { value: "plain", label: "Plain" },
+                      { value: "glow", label: "Glow" },
+                      { value: "grid", label: "Grid" },
+                    ]}
+                  />
+                  <div className="sm:col-span-2">
+                    <Segmented
+                      label="Chat font"
+                      value={form.chatDesign.font}
+                      onChange={(value) => updateDesign({ font: value })}
+                      options={[
+                        { value: "sans", label: "Sans" },
+                        { value: "serif", label: "Serif" },
+                        { value: "rounded", label: "Rounded" },
+                        { value: "mono", label: "Mono" },
+                      ]}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+                  <div>
+                    <p className="text-sm text-zinc-200">Show avatars</p>
+                    <p className="mt-0.5 text-xs text-zinc-500">
+                      Display your logo and the visitor icon beside each message.
+                    </p>
+                  </div>
+                  <Toggle
+                    checked={form.chatDesign.showAvatar}
+                    onChange={(value) => updateDesign({ showAvatar: value })}
+                    label="Show avatars"
+                  />
+                </div>
+              </section>
+
+              <section className="brand-card p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                      <Palette className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-semibold text-white">Colors</h2>
+                      <p className="mt-1 text-sm text-zinc-400">
+                        Fine control over every surface of the chat window.
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={resetColors}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" aria-hidden="true" /> Reset colours
+                  </button>
+                </div>
+
+                <div className="mt-5 space-y-5">
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Brand palette
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <ColorField
+                        id="brand-primary"
+                        label="Primary colour"
+                        value={form.primaryColor}
+                        fallback="#7c3aed"
+                        onChange={(value) => update("primaryColor", value)}
+                      />
+                      <ColorField
+                        id="brand-accent"
+                        label="Accent colour"
+                        value={form.accentColor}
+                        fallback="#d946ef"
+                        onChange={(value) => update("accentColor", value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-5">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Chat panel
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <ColorField
+                        id="design-panel"
+                        label="Chatbot background"
+                        value={form.chatDesign.panelBackground}
+                        fallback={DEFAULT_CHAT_DESIGN.panelBackground}
+                        onChange={(value) => updateDesign({ panelBackground: value })}
+                      />
+                      <ColorField
+                        id="design-window"
+                        label="Chat window background"
+                        value={form.chatDesign.windowBackground}
+                        fallback={DEFAULT_CHAT_DESIGN.windowBackground}
+                        onChange={(value) => updateDesign({ windowBackground: value })}
+                      />
+                      <ColorField
+                        id="design-header"
+                        label="Header background"
+                        value={form.chatDesign.headerBackground}
+                        fallback={DEFAULT_CHAT_DESIGN.headerBackground}
+                        onChange={(value) => updateDesign({ headerBackground: value })}
+                      />
+                      <ColorField
+                        id="design-header-text"
+                        label="Header text"
+                        value={form.chatDesign.headerText}
+                        fallback={DEFAULT_CHAT_DESIGN.headerText}
+                        onChange={(value) => updateDesign({ headerText: value })}
+                      />
+                      <ColorField
+                        id="design-border"
+                        label="Borders"
+                        value={form.chatDesign.borderColor}
+                        fallback={DEFAULT_CHAT_DESIGN.borderColor}
+                        onChange={(value) => updateDesign({ borderColor: value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-5">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Messages
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <ColorField
+                        id="design-bubble"
+                        label="Chatbot bubble colour"
+                        value={form.chatDesign.botBubbleBackground}
+                        fallback={DEFAULT_CHAT_DESIGN.botBubbleBackground}
+                        onChange={(value) => updateDesign({ botBubbleBackground: value })}
+                      />
+                      <ColorField
+                        id="design-text"
+                        label="Message text colour"
+                        value={form.chatDesign.textColor}
+                        fallback={DEFAULT_CHAT_DESIGN.textColor}
+                        onChange={(value) => updateDesign({ textColor: value })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-5">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Message box &amp; send button
+                    </p>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <ColorField
+                        id="design-input"
+                        label="Input background"
+                        value={form.chatDesign.inputBackground}
+                        fallback={DEFAULT_CHAT_DESIGN.inputBackground}
+                        onChange={(value) => updateDesign({ inputBackground: value })}
+                      />
+                      <ColorField
+                        id="design-input-text"
+                        label="Input text"
+                        value={form.chatDesign.inputText}
+                        fallback={DEFAULT_CHAT_DESIGN.inputText}
+                        onChange={(value) => updateDesign({ inputText: value })}
+                      />
+                      <div className="sm:col-span-2">
+                        <Segmented
+                          label="Send button style"
+                          value={form.chatDesign.sendButtonStyle}
+                          onChange={(value) => updateDesign({ sendButtonStyle: value })}
+                          options={[
+                            { value: "gradient", label: "Brand gradient" },
+                            { value: "solid", label: "Solid colour" },
+                          ]}
+                        />
+                      </div>
+                      <ColorField
+                        id="design-send"
+                        label="Send button colour"
+                        value={form.chatDesign.sendButtonBackground}
+                        fallback={DEFAULT_CHAT_DESIGN.sendButtonBackground}
+                        onChange={(value) => updateDesign({ sendButtonBackground: value })}
+                        disabled={form.chatDesign.sendButtonStyle === "gradient"}
+                      />
+                      <ColorField
+                        id="design-send-text"
+                        label="Send button icon colour"
+                        value={form.chatDesign.sendButtonText}
+                        fallback={DEFAULT_CHAT_DESIGN.sendButtonText}
+                        onChange={(value) => updateDesign({ sendButtonText: value })}
+                      />
+                    </div>
+                    {form.chatDesign.sendButtonStyle === "gradient" ? (
+                      <p className="mt-2 text-xs text-zinc-500">
+                        The gradient uses your primary and accent colours. Switch to a solid colour
+                        to use the picker above.
                       </p>
                     ) : null}
                   </div>
                 </div>
-                <label htmlFor="brand-logo" className="mb-1.5 mt-3 block text-xs text-zinc-400">
-                  Or use an image URL
-                </label>
-                <input
-                  id="brand-logo"
-                  value={form.logoUrl}
-                  onChange={(event) => update("logoUrl", event.target.value)}
-                  placeholder="https://acme.com/logo.png"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label htmlFor="brand-primary" className="mb-1.5 block text-sm text-zinc-300">
-                  Primary colour
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="brand-primary"
-                    type="color"
-                    value={form.primaryColor}
-                    onChange={(event) => update("primaryColor", event.target.value)}
-                    className="h-10 w-12 cursor-pointer rounded-lg border border-white/10 bg-transparent"
-                  />
-                  <input
-                    aria-label="Primary colour hex"
-                    value={form.primaryColor}
-                    onChange={(event) => update("primaryColor", event.target.value)}
-                    maxLength={7}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="brand-accent" className="mb-1.5 block text-sm text-zinc-300">
-                  Accent colour
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="brand-accent"
-                    type="color"
-                    value={form.accentColor}
-                    onChange={(event) => update("accentColor", event.target.value)}
-                    className="h-10 w-12 cursor-pointer rounded-lg border border-white/10 bg-transparent"
-                  />
-                  <input
-                    aria-label="Accent colour hex"
-                    value={form.accentColor}
-                    onChange={(event) => update("accentColor", event.target.value)}
-                    maxLength={7}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="brand-footer" className="mb-1.5 block text-sm text-zinc-300">
-                  Chat footer note <span className="text-zinc-500">(optional)</span>
-                </label>
-                <input
-                  id="brand-footer"
-                  value={form.chatFooterNote}
-                  onChange={(event) => update("chatFooterNote", event.target.value)}
-                  placeholder="Replies are AI-generated. For urgent help email help@acme.com."
-                  maxLength={200}
-                  className={inputClass}
-                />
-              </div>
-            </div>
+              </section>
+            </>
+          ) : null}
 
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
-              <div>
-                <p className="text-sm text-zinc-200">Hide Amigo branding</p>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  Removes “Powered by Amigo AI” from your public chat footer.
+          {tab === "domain" ? (
+            <section className="brand-card p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <Globe className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="text-lg font-semibold text-white">Custom domain</h2>
+                  <p className="mt-1 text-sm text-zinc-400">
+                    Serve your published chat at your own address instead of an /a/ link.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <label htmlFor="brand-domain" className="mb-1.5 block text-sm text-zinc-300">
+                  Domain
+                </label>
+                <input
+                  id="brand-domain"
+                  value={plan.customDomain ? form.customDomain : ""}
+                  onChange={(event) => update("customDomain", event.target.value)}
+                  placeholder="chat.yourbrand.com"
+                  className={inputClass}
+                  disabled={!plan.customDomain}
+                />
+                <p className="mt-1.5 text-xs text-zinc-500">
+                  Save first, then add the DNS records below and verify.
                 </p>
-                {!plan.whiteLabel ? (
-                  <p className="mt-1 text-xs text-violet-300">
-                    White-label branding isn&apos;t included in your plan.{" "}
+                {!plan.customDomain ? (
+                  <p className="mt-2 text-xs text-violet-300">
+                    Custom domains aren&apos;t included in your plan.{" "}
                     <Link href="/dashboard/plan" className="underline hover:text-violet-200">
                       Upgrade to unlock
                     </Link>
                   </p>
                 ) : null}
               </div>
-              <Toggle
-                checked={plan.whiteLabel && form.hideBranding}
-                onChange={(value) => update("hideBranding", value)}
-                label="Hide Amigo branding"
-                disabled={!plan.whiteLabel}
-              />
-            </div>
-          </section>
 
-          <section className="brand-card p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
-                <Paintbrush className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-lg font-semibold text-white">Chat design</h2>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Shape how the assistant looks and feels. Everything here applies to your
-                  published chats and the embedded widget.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <p className="flex items-center gap-1.5 text-sm text-zinc-300">
-                <Wand2 className="h-3.5 w-3.5 text-violet-300" aria-hidden="true" /> Design presets
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                One click sets the colours, bubbles, backdrop and font. Fine-tune below.
-              </p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {CHAT_DESIGN_PRESETS.map((preset) => {
-                  const active =
-                    preset.primaryColor.toLowerCase() === form.primaryColor.toLowerCase() &&
-                    preset.accentColor.toLowerCase() === form.accentColor.toLowerCase() &&
-                    preset.design.bubbleStyle === form.chatDesign.bubbleStyle &&
-                    preset.design.surface === form.chatDesign.surface &&
-                    preset.design.font === form.chatDesign.font;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => applyPreset(preset)}
-                      aria-pressed={active}
-                      className={`rounded-xl border p-2.5 text-left transition ${
-                        active
-                          ? "border-violet-400/60 bg-violet-500/10"
-                          : "border-white/10 bg-black/20 hover:border-white/25"
-                      }`}
-                    >
-                      <span
-                        className="flex h-8 w-full items-center justify-center overflow-hidden rounded-lg border border-white/10"
-                        style={{
-                          backgroundImage: `linear-gradient(120deg, ${preset.primaryColor}, ${preset.accentColor})`,
-                        }}
-                        aria-hidden="true"
-                      >
-                        {active ? <Check className="h-4 w-4 text-white" /> : null}
+              {plan.customDomain && form.customDomain && form.domainToken ? (
+                <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-black/20 p-4 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {form.domainVerifiedAt ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                        <ShieldCheck className="h-3.5 w-3.5" /> Verified
                       </span>
-                      <span className="mt-2 block text-xs font-semibold text-white">
-                        {preset.name}
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">
+                        <CircleAlert className="h-3.5 w-3.5" /> Pending verification
                       </span>
-                      <span className="mt-0.5 block text-[11px] leading-snug text-zinc-500">
-                        {preset.description}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                    )}
+                    <span className="text-xs text-zinc-500">{form.customDomain}</span>
+                  </div>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Segmented
-                label="Bubble shape"
-                value={form.chatDesign.bubbleStyle}
-                onChange={(value) => updateDesign({ bubbleStyle: value })}
-                options={[
-                  { value: "rounded", label: "Rounded" },
-                  { value: "soft", label: "Soft" },
-                  { value: "pill", label: "Pill" },
-                  { value: "square", label: "Square" },
-                ]}
-              />
-              <Segmented
-                label="Message backdrop"
-                value={form.chatDesign.surface}
-                onChange={(value) => updateDesign({ surface: value })}
-                options={[
-                  { value: "plain", label: "Plain" },
-                  { value: "glow", label: "Glow" },
-                  { value: "grid", label: "Grid" },
-                ]}
-              />
-              <div className="sm:col-span-2">
-                <Segmented
-                  label="Chat font"
-                  value={form.chatDesign.font}
-                  onChange={(value) => updateDesign({ font: value })}
-                  options={[
-                    { value: "sans", label: "Sans" },
-                    { value: "serif", label: "Serif" },
-                    { value: "rounded", label: "Rounded" },
-                    { value: "mono", label: "Mono" },
-                  ]}
-                />
-              </div>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
-              <div>
-                <p className="text-sm text-zinc-200">Show avatars</p>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  Display the assistant and visitor icons beside each message.
-                </p>
-              </div>
-              <Toggle
-                checked={form.chatDesign.showAvatar}
-                onChange={(value) => updateDesign({ showAvatar: value })}
-                label="Show avatars"
-              />
-            </div>
-
-            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm text-zinc-200">AI disclaimer</p>
-                  <p className="mt-0.5 text-xs text-zinc-500">
-                    Shown under the message box. Keeping it sets expectations and covers you when
-                    the model gets something wrong.
-                  </p>
-                </div>
-                <Toggle
-                  checked={form.chatDesign.showDisclaimer}
-                  onChange={(value) => updateDesign({ showDisclaimer: value })}
-                  label="Show AI disclaimer"
-                />
-              </div>
-              <label htmlFor="brand-disclaimer" className="mb-1.5 mt-3 block text-xs text-zinc-400">
-                Disclaimer text
-              </label>
-              <textarea
-                id="brand-disclaimer"
-                value={form.chatDesign.disclaimerText}
-                onChange={(event) => updateDesign({ disclaimerText: event.target.value })}
-                maxLength={CHAT_DISCLAIMER_MAX}
-                rows={2}
-                disabled={!form.chatDesign.showDisclaimer}
-                className={`${inputClass} resize-none disabled:opacity-50`}
-              />
-              <div className="mt-1.5 flex items-center justify-between gap-2">
-                <p className="text-xs text-zinc-500">
-                  {form.chatDesign.disclaimerText.length}/{CHAT_DISCLAIMER_MAX}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => updateDesign({ disclaimerText: DEFAULT_DISCLAIMER_TEXT })}
-                  className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
-                >
-                  <Sparkles className="h-3 w-3" aria-hidden="true" /> Use default text
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <section className="brand-card p-6">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
-                <Globe className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className="text-lg font-semibold text-white">Custom domain</h2>
-                <p className="mt-1 text-sm text-zinc-400">
-                  Serve your published chat at your own address instead of an /a/ link.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <label htmlFor="brand-domain" className="mb-1.5 block text-sm text-zinc-300">
-                Domain
-              </label>
-              <input
-                id="brand-domain"
-                value={plan.customDomain ? form.customDomain : ""}
-                onChange={(event) => update("customDomain", event.target.value)}
-                placeholder="chat.yourbrand.com"
-                className={inputClass}
-                disabled={!plan.customDomain}
-              />
-              <p className="mt-1.5 text-xs text-zinc-500">
-                Save first, then add the DNS records below and verify.
-              </p>
-              {!plan.customDomain ? (
-                <p className="mt-2 text-xs text-violet-300">
-                  Custom domains aren&apos;t included in your plan.{" "}
-                  <Link href="/dashboard/plan" className="underline hover:text-violet-200">
-                    Upgrade to unlock
-                  </Link>
-                </p>
-              ) : null}
-            </div>
-
-            {plan.customDomain && form.customDomain && form.domainToken ? (
-              <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-black/20 p-4 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  {form.domainVerifiedAt ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
-                      <ShieldCheck className="h-3.5 w-3.5" /> Verified
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-300">
-                      <CircleAlert className="h-3.5 w-3.5" /> Pending verification
-                    </span>
-                  )}
-                  <span className="text-xs text-zinc-500">{form.customDomain}</span>
-                </div>
-
-                <ol className="list-decimal space-y-2 pl-5 text-xs text-zinc-400">
-                  <li>
-                    Point <code className="text-violet-200">{form.customDomain}</code> with a{" "}
-                    <span className="text-white">CNAME</span> record to the host serving this app.
-                  </li>
-                  <li>
-                    Add a <span className="text-white">TXT</span> record:
-                    <div className="mt-1.5 space-y-1.5">
-                      <p className="break-all text-zinc-300">
-                        Name:{" "}
-                        <code className="rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
-                          {form.domainToken.startsWith("botflow-verify=")
-                            ? `_botflow-verify.${form.customDomain}`
-                            : `_amigo-verify.${form.customDomain}`}
-                        </code>
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <code className="break-all rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
-                          {form.domainToken}
-                        </code>
-                        <button
-                          type="button"
-                          onClick={() => void copyToken()}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[11px] text-white transition hover:bg-white/5"
-                        >
-                          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                          {copied ? "Copied" : "Copy"}
-                        </button>
+                  <ol className="list-decimal space-y-2 pl-5 text-xs text-zinc-400">
+                    <li>
+                      Point <code className="text-violet-200">{form.customDomain}</code> with a{" "}
+                      <span className="text-white">CNAME</span> record to the host serving this app.
+                    </li>
+                    <li>
+                      Add a <span className="text-white">TXT</span> record:
+                      <div className="mt-1.5 space-y-1.5">
+                        <p className="break-all text-zinc-300">
+                          Name:{" "}
+                          <code className="rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
+                            {form.domainToken.startsWith("botflow-verify=")
+                              ? `_botflow-verify.${form.customDomain}`
+                              : `_amigo-verify.${form.customDomain}`}
+                          </code>
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <code className="break-all rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
+                            {form.domainToken}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => void copyToken()}
+                            className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[11px] text-white transition hover:bg-white/5"
+                          >
+                            {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                            {copied ? "Copied" : "Copy"}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </li>
-                  <li>Wait for DNS to propagate, then verify.</li>
-                </ol>
+                    </li>
+                    <li>Wait for DNS to propagate, then verify.</li>
+                  </ol>
 
-                <button
-                  type="button"
-                  onClick={() => void verifyDomain()}
-                  disabled={verifying || Boolean(form.domainVerifiedAt) || !plan.customDomain}
-                  className="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-50"
-                >
-                  {verifying ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <RotateCw className="h-3.5 w-3.5" />
-                  )}
-                  {form.domainVerifiedAt ? "Verified" : "Verify domain"}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => void verifyDomain()}
+                    disabled={verifying || Boolean(form.domainVerifiedAt) || !plan.customDomain}
+                    className="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-50"
+                  >
+                    {verifying ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <RotateCw className="h-3.5 w-3.5" />
+                    )}
+                    {form.domainVerifiedAt ? "Verified" : "Verify domain"}
+                  </button>
 
-                {verifyNote ? (
-                  <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
-                    {verifyNote}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-          </section>
+                  {verifyNote ? (
+                    <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+                      {verifyNote}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
+          ) : null}
         </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           <div className="brand-card p-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-              Live preview
-            </p>
-            <div
-              className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0812]"
-              style={
-                {
-                  "--brand-from": form.primaryColor,
-                  "--brand-to": form.accentColor,
-                  fontFamily: previewFont,
-                } as React.CSSProperties
-              }
-            >
-              <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
-                {form.logoPreviewUrl ? (
-                  <Image
-                    src={form.logoPreviewUrl}
-                    alt=""
-                    width={32}
-                    height={32}
-                    className="h-8 w-8 rounded-lg border border-white/10 bg-white/[0.06] object-contain p-0.5"
-                    unoptimized
-                  />
-                ) : (
-                  <span
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
-                    style={{
-                      backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
-                    }}
-                  >
-                    {initial}
-                  </span>
-                )}
-                <span className="truncate text-sm font-semibold text-white">{brandLabel}</span>
-              </div>
-              <div className="space-y-3 p-4" style={previewSurface}>
-                <div className="flex items-start gap-2">
-                  {form.chatDesign.showAvatar ? (
-                    <span
-                      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg"
-                      style={{
-                        backgroundColor: "color-mix(in srgb, " + form.primaryColor + " 16%, transparent)",
-                        color: form.primaryColor,
-                      }}
-                    >
-                      <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                  ) : null}
-                  <div
-                    className="max-w-[85%] border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-xs text-zinc-100"
-                    style={previewAssistantRadius}
-                  >
-                    Hi! How can I help you today?
-                  </div>
-                </div>
-                <div className="flex items-start justify-end gap-2">
-                  <div
-                    className="max-w-[85%] px-3.5 py-2.5 text-xs text-white"
-                    style={{
-                      ...previewUserRadius,
-                      backgroundImage: `linear-gradient(120deg, ${form.primaryColor}, ${form.accentColor})`,
-                    }}
-                  >
-                    I&apos;d like to book a call.
-                  </div>
-                  {form.chatDesign.showAvatar ? (
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
-                      <span className="text-[10px] font-semibold">You</span>
-                    </span>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-                  <span className="flex-1 truncate text-xs text-zinc-600">Type your message…</span>
-                  <span
-                    className="flex h-6 w-6 items-center justify-center rounded-lg text-white"
-                    style={{
-                      backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
-                    }}
-                  >
-                    <Send className="h-3 w-3" />
-                  </span>
-                </div>
-                {form.chatDesign.showDisclaimer && form.chatDesign.disclaimerText.trim() ? (
-                  <p className="text-[10px] leading-snug text-zinc-500">
-                    {form.chatDesign.disclaimerText}
-                  </p>
-                ) : null}
-              </div>
-              <div className="border-t border-white/10 px-4 py-2.5 text-center text-[11px] text-zinc-600">
-                {form.chatFooterNote ? (
-                  <p className="mb-1 text-zinc-500">{form.chatFooterNote}</p>
-                ) : null}
-                {form.hideBranding ? (
-                  <p>{brandLabel}</p>
-                ) : (
-                  <p>
-                    Powered by <span className="text-zinc-400">Amigo AI</span>
-                  </p>
-                )}
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Live preview
+              </p>
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Updates instantly
+              </span>
             </div>
+            <div className="mt-4">
+              <ChatBrandPreview
+                brandName={form.brandName}
+                logoUrl={logoPreview}
+                primaryColor={form.primaryColor}
+                accentColor={form.accentColor}
+                chatFooterNote={form.chatFooterNote}
+                hideBranding={plan.whiteLabel && form.hideBranding}
+                welcomeMessage={form.welcomeMessage}
+                design={form.chatDesign}
+              />
+            </div>
+            <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
+              Previews the chat your visitors see. Save branding to publish these changes.
+            </p>
           </div>
 
           <div className="brand-card p-5">
@@ -915,7 +1162,9 @@ export function WorkspaceBrandingForm({
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <p className="text-xs text-zinc-500">Changes apply to every published chat in your workspace.</p>
+        <p className="text-xs text-zinc-500">
+          Changes apply to every published chat in your workspace.
+        </p>
         <button
           type="button"
           onClick={() => void save()}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import {
   Bot,
   CalendarClock,
@@ -18,6 +19,7 @@ import {
   chatSurfaceStyle,
   defaultChatDesign,
   fontStack,
+  sendButtonStyle,
 } from "@/lib/chat-design";
 
 type ChatTurn = { role: "user" | "assistant"; content: string };
@@ -49,21 +51,49 @@ const brandTint = {
   color: "var(--brand-from, #a78bfa)",
 } as const;
 
+
+function AssistantAvatar({ logoUrl }: { logoUrl: string }) {
+  return (
+    <span
+      className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+      style={brandTint}
+    >
+      {logoUrl ? (
+        <Image
+          src={logoUrl}
+          alt=""
+          width={28}
+          height={28}
+          className="h-full w-full object-contain p-0.5"
+          unoptimized
+        />
+      ) : (
+        <Bot className="h-4 w-4" />
+      )}
+    </span>
+  );
+}
+
 export function PublicAgentChat({
   projectId,
   agent,
   bookingEnabled = false,
   variant = "page",
   design = defaultChatDesign(),
+  logoUrl = "",
+  welcomeMessage = "",
 }: {
   projectId: number;
   agent: PublicAgent;
   bookingEnabled?: boolean;
   variant?: "page" | "embed";
   design?: ChatDesign;
+  logoUrl?: string;
+  welcomeMessage?: string;
 }) {
   const embedded = variant === "embed";
   const radius = bubbleRadius(design.bubbleStyle);
+  const sendStyle = sendButtonStyle(design);
   const assistantBubbleStyle: React.CSSProperties = {
     borderRadius: radius,
     borderTopLeftRadius: Math.min(radius, 6),
@@ -102,7 +132,10 @@ export function PublicAgentChat({
     return sessionIdRef.current;
   }
 
-  const greeting = agent.greeting.trim() || `Hi! I'm ${agent.name || "your assistant"}. How can I help?`;
+  const greeting =
+    welcomeMessage.trim() ||
+    agent.greeting.trim() ||
+    `Hi! I'm ${agent.name || "your assistant"}. How can I help?`;
   const starters = agent.conversationQuestions.map((q) => q.trim()).filter(Boolean).slice(0, 4);
 
   useEffect(() => {
@@ -212,8 +245,15 @@ export function PublicAgentChat({
 
   return (
     <div
-      className={embedded ? "flex h-full min-h-0 flex-col p-3" : "brand-card p-4 sm:p-6"}
-      style={{ fontFamily: fontStack(design.font) }}
+      className={
+        embedded ? "flex h-full min-h-0 flex-col p-3" : "brand-card p-4 sm:p-6"
+      }
+      style={{
+        fontFamily: fontStack(design.font),
+        backgroundColor: embedded ? "transparent" : design.panelBackground,
+        borderColor: embedded ? "transparent" : design.borderColor,
+        ...(embedded ? {} : { backgroundImage: "none" }),
+      }}
     >
       <div
         ref={scrollRef}
@@ -225,20 +265,24 @@ export function PublicAgentChat({
             ? "min-h-0 flex-1 space-y-3 overflow-y-auto rounded-xl border border-white/10 bg-black/20 p-3"
             : "max-h-[60vh] min-h-56 space-y-3 overflow-y-auto rounded-xl border border-white/10 bg-black/20 p-4"
         }
-        style={surfaceStyle}
+        style={{
+          backgroundColor: design.windowBackground,
+          borderColor: design.borderColor,
+          ...surfaceStyle,
+        }}
       >
         <div className="flex items-start gap-2.5">
           {design.showAvatar && (
-            <span
-              className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-              style={brandTint}
-            >
-              <Bot className="h-4 w-4" />
-            </span>
+            <AssistantAvatar logoUrl={logoUrl} />
           )}
           <div
-            className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100`}
-            style={assistantBubbleStyle}
+            className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words border px-3.5 py-2.5 text-sm leading-relaxed`}
+            style={{
+              ...assistantBubbleStyle,
+              backgroundColor: design.botBubbleBackground,
+              borderColor: design.borderColor,
+              color: design.textColor,
+            }}
           >
             {greeting}
           </div>
@@ -262,16 +306,16 @@ export function PublicAgentChat({
           ) : (
             <div key={index} className="flex items-start gap-2.5">
               {design.showAvatar && (
-                <span
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-                  style={brandTint}
-                >
-                  <Bot className="h-4 w-4" />
-                </span>
+                <AssistantAvatar logoUrl={logoUrl} />
               )}
               <div
-                className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100`}
-                style={assistantBubbleStyle}
+                className={`${design.showAvatar ? "max-w-[85%]" : "max-w-[92%]"} whitespace-pre-wrap break-words border px-3.5 py-2.5 text-sm leading-relaxed`}
+                style={{
+                  ...assistantBubbleStyle,
+                  backgroundColor: design.botBubbleBackground,
+                  borderColor: design.borderColor,
+                  color: design.textColor,
+                }}
               >
                 {message.content}
               </div>
@@ -282,16 +326,17 @@ export function PublicAgentChat({
         {sending && (
           <div className="flex items-start gap-2.5">
             {design.showAvatar && (
-              <span
-                className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
-                style={brandTint}
-              >
-                <Bot className="h-4 w-4" />
-              </span>
+              <AssistantAvatar logoUrl={logoUrl} />
             )}
             <div
-              className="flex items-center gap-2 border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-400"
-              style={assistantBubbleStyle}
+              className="flex items-center gap-2 border px-3.5 py-2.5 text-sm"
+              style={{
+                ...assistantBubbleStyle,
+                backgroundColor: design.botBubbleBackground,
+                borderColor: design.borderColor,
+                color: design.textColor,
+                opacity: 0.7,
+              }}
             >
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Typing…
             </div>
@@ -346,7 +391,10 @@ export function PublicAgentChat({
       ) : null}
 
       {!leadSent && !leadOpen && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+        <div
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3"
+          style={{ borderColor: design.borderColor }}
+        >
           <p className="text-xs text-zinc-400">Want a person to follow up with you?</p>
           <button
             type="button"
@@ -361,7 +409,8 @@ export function PublicAgentChat({
       {leadOpen && (
         <form
           onSubmit={submitLead}
-          className="mt-4 space-y-4 rounded-xl border border-white/10 bg-white/[0.02] p-4"
+          className="mt-4 space-y-4 rounded-xl border p-4"
+          style={{ borderColor: design.borderColor }}
           noValidate
         >
           <div className="flex items-start justify-between gap-3">
@@ -503,13 +552,18 @@ export function PublicAgentChat({
             maxLength={2000}
             autoComplete="off"
             disabled={sending}
-            className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-xl border px-3.5 py-2.5 text-sm outline-none transition placeholder:text-current placeholder:opacity-50 focus:ring-2 focus:ring-violet-500/15 disabled:opacity-60"
+            style={{
+              backgroundColor: design.inputBackground,
+              borderColor: design.borderColor,
+              color: design.inputText,
+            }}
           />
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-            style={brandGradient}
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium disabled:opacity-50"
+            style={sendStyle}
           >
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span className="hidden sm:inline">{sending ? "Sending…" : "Send"}</span>
@@ -521,7 +575,8 @@ export function PublicAgentChat({
               disabled={sending}
               aria-label="Start a new chat"
               title="Start a new chat"
-              className="rounded-xl border border-white/10 p-2.5 text-zinc-400 transition hover:border-violet-500/40 hover:text-white disabled:opacity-50"
+              className="rounded-xl border p-2.5 text-zinc-400 transition hover:border-violet-500/40 hover:text-white disabled:opacity-50"
+              style={{ borderColor: design.borderColor }}
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -529,7 +584,9 @@ export function PublicAgentChat({
         </form>
       )}
       {design.showDisclaimer && design.disclaimerText.trim() ? (
-        <p className="mt-2 text-xs text-zinc-500">{design.disclaimerText}</p>
+        <p className="mt-2 text-xs" style={{ color: design.textColor, opacity: 0.6 }}>
+          {design.disclaimerText}
+        </p>
       ) : null}
       </div>
     </div>

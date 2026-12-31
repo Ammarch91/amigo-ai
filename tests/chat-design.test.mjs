@@ -1,17 +1,21 @@
 import { test, expect } from "bun:test";
 import {
   CHAT_BUBBLE_STYLES,
+  CHAT_BUTTON_STYLES,
   CHAT_DESIGN_PRESETS,
   CHAT_FONTS,
   CHAT_SURFACES,
   DEFAULT_CHAT_DESIGN,
   DEFAULT_DISCLAIMER_TEXT,
+  DEFAULT_WELCOME_MESSAGE,
   bubbleRadius,
   defaultChatDesign,
   findChatDesignPreset,
   fontStack,
   normalizeChatDesign,
   normalizeDisclaimer,
+  normalizeWelcomeMessage,
+  sendButtonStyle,
 } from "../src/lib/chat-design.ts";
 
 test("default chat design is dark, rounded and keeps the disclaimer", () => {
@@ -60,6 +64,18 @@ test("normalizeChatDesign keeps valid choices", () => {
     showAvatar: false,
     showDisclaimer: false,
     disclaimerText: "  Answers can be   wrong.  ",
+    panelBackground: "#112233",
+    windowBackground: "#223344",
+    headerBackground: "#334455",
+    headerText: "#FFFFFF",
+    textColor: "#ddeeff",
+    botBubbleBackground: "#445566",
+    inputBackground: "#556677",
+    inputText: "#eef2ff",
+    sendButtonStyle: "solid",
+    sendButtonBackground: "#ff0000",
+    sendButtonText: "#000000",
+    borderColor: "#667788",
   });
   expect(design).toEqual({
     bubbleStyle: "pill",
@@ -68,7 +84,66 @@ test("normalizeChatDesign keeps valid choices", () => {
     showAvatar: false,
     showDisclaimer: false,
     disclaimerText: "Answers can be wrong.",
+    panelBackground: "#112233",
+    windowBackground: "#223344",
+    headerBackground: "#334455",
+    headerText: "#ffffff",
+    textColor: "#ddeeff",
+    botBubbleBackground: "#445566",
+    inputBackground: "#556677",
+    inputText: "#eef2ff",
+    sendButtonStyle: "solid",
+    sendButtonBackground: "#ff0000",
+    sendButtonText: "#000000",
+    borderColor: "#667788",
   });
+});
+
+test("normalizeChatDesign rejects unsafe colour values", () => {
+  const design = normalizeChatDesign({
+    panelBackground: "red",
+    windowBackground: "javascript:alert(1)",
+    headerBackground: "#12345",
+    headerText: "#GGGGGG",
+    textColor: " #ABCDEF ",
+    borderColor: 42,
+    sendButtonStyle: "rainbow",
+  });
+  expect(design.panelBackground).toBe(DEFAULT_CHAT_DESIGN.panelBackground);
+  expect(design.windowBackground).toBe(DEFAULT_CHAT_DESIGN.windowBackground);
+  expect(design.headerBackground).toBe(DEFAULT_CHAT_DESIGN.headerBackground);
+  expect(design.headerText).toBe(DEFAULT_CHAT_DESIGN.headerText);
+  expect(design.textColor).toBe("#abcdef");
+  expect(design.borderColor).toBe(DEFAULT_CHAT_DESIGN.borderColor);
+  expect(design.sendButtonStyle).toBe("gradient");
+});
+
+test("normalizeWelcomeMessage trims, collapses whitespace and caps length", () => {
+  expect(normalizeWelcomeMessage("  Welcome!\n\nHow can I help?  ")).toBe(
+    "Welcome! How can I help?",
+  );
+  expect(normalizeWelcomeMessage(null)).toBe("");
+  expect(normalizeWelcomeMessage("x".repeat(400)).length).toBe(300);
+  expect(DEFAULT_WELCOME_MESSAGE).toBe("Welcome! How can I help you today?");
+});
+
+test("sendButtonStyle uses the brand gradient unless a solid colour is set", () => {
+  const gradient = sendButtonStyle({
+    ...DEFAULT_CHAT_DESIGN,
+    sendButtonStyle: "gradient",
+    sendButtonText: "#111111",
+  });
+  expect(String(gradient.backgroundImage)).toContain("linear-gradient");
+  expect(gradient.color).toBe("#111111");
+
+  const solid = sendButtonStyle({
+    ...DEFAULT_CHAT_DESIGN,
+    sendButtonStyle: "solid",
+    sendButtonBackground: "#00ff00",
+    sendButtonText: "#000000",
+  });
+  expect(solid.backgroundColor).toBe("#00ff00");
+  expect(solid.backgroundImage).toBeUndefined();
 });
 
 test("normalizeDisclaimer collapses whitespace and caps the length", () => {
@@ -92,6 +167,7 @@ test("fontStack returns a non-empty stack for every font", () => {
     expect(fontStack(font).length).toBeGreaterThan(5);
   }
   expect(fontStack("mono")).toContain("monospace");
+  expect(CHAT_BUTTON_STYLES).toEqual(["gradient", "solid"]);
 });
 
 test("presets are unique, use valid colours and valid options", () => {
@@ -103,6 +179,10 @@ test("presets are unique, use valid colours and valid options", () => {
     expect(CHAT_BUBBLE_STYLES).toContain(preset.design.bubbleStyle);
     expect(CHAT_SURFACES).toContain(preset.design.surface);
     expect(CHAT_FONTS).toContain(preset.design.font);
+    expect(preset.design.panelBackground).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(preset.design.windowBackground).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(preset.design.headerBackground).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(preset.design.borderColor).toMatch(/^#[0-9a-f]{6}$/i);
   }
 });
 

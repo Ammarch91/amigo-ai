@@ -1,0 +1,1 @@
+ALTER TABLE "workspace_settings" ADD COLUMN "welcome_message" text DEFAULT '' NOT NULL;
