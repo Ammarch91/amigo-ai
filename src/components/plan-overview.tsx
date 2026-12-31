@@ -141,6 +141,7 @@ export function PlanOverview({
     setPendingPlanId(plan.id);
     setError(null);
     setNotice(null);
+    const resuming = current.status === "cancelled";
     try {
       const res = await fetch("/api/account/plan", {
         method: "PATCH",
@@ -174,9 +175,11 @@ export function PlanOverview({
         grandfather: false,
       }));
       setNotice(
-        `You're now on ${data.planName}. Your new limits apply right away, and Stripe will prorate the difference on your next invoice.`,
+        resuming
+          ? `Your ${data.planName} plan is active again and will renew on your next billing date.`
+          : `You're now on ${data.planName}. Your new limits apply right away, and Stripe will prorate the difference on your next invoice.`,
       );
-      toast.success(`Switched to ${data.planName}`);
+      toast.success(resuming ? `Resumed ${data.planName}` : `Switched to ${data.planName}`);
       setConfirmPlan(null);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not change your plan.";

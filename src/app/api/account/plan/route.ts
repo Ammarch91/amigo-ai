@@ -48,6 +48,7 @@ export async function PATCH(req: Request) {
     }
 
     const sub = plan.subscription;
+    const resuming = plan.status === "cancelled";
     const sameActivePlan =
       sub.packageId === target.id &&
       plan.hasAccess &&
@@ -83,6 +84,9 @@ export async function PATCH(req: Request) {
           },
         ],
         proration_behavior: "create_prorations",
+        // A scheduled cancellation must be undone here, otherwise Stripe would
+        // still end the plan at period end even though the customer resumed it.
+        cancel_at_period_end: false,
         metadata: {
           ...stripeSub.metadata,
           packageId: String(target.id),
@@ -123,6 +127,7 @@ export async function PATCH(req: Request) {
           toPlan: target.name,
           interval,
           amountCents,
+          resumed: resuming,
         },
       }),
       db.insert(notifications).values([
@@ -130,16 +135,22 @@ export async function PATCH(req: Request) {
           userId: user.id,
           audience: "customer",
           type: "subscription_plan_changed",
-          title: `Plan changed to ${target.name}`,
-          body: `Your plan is now ${priceLabel}. Any difference is prorated to your saved card on your next invoice.`,
+          title: resuming ? "Plan resumed" : `Plan changed to ${target.name}`,
+          body: resuming
+            ? `Your ${target.name} plan (${priceLabel}) will renew automatically again.`
+            : `Your plan is now ${priceLabel}. Any difference is prorated to your saved card on your next invoice.`,
           link: "/dashboard/plan",
         },
         {
           audience: "admin",
           userId: null,
           type: "subscription_plan_changed",
-          title: `Plan changed: ${user.email}`,
-          body: `${user.email} moved from ${plan.planName} to ${target.name} (${priceLabel}).`,
+          title: resuming
+            ? `Plan resumed: ${user.email}`
+            : `Plan changed: ${user.email}`,
+          body: resuming
+            ? `${user.email} resumed ${target.name}.`
+            : `${user.email} moved from ${plan.planName} to ${target.name} (${priceLabel}).`,
           link: `/admin/customers/${user.id}`,
         },
       ]),
