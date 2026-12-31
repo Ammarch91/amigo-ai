@@ -113,6 +113,13 @@
       "when": 1798664194197,
       "tag": "0015_lead_rescue_growth_bullet",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798718347065,
+      "tag": "0016_clammy_rawhide_kid",
+      "breakpoints": true
     }
   ]
 }

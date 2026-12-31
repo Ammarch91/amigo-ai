@@ -20,6 +20,8 @@ import { getAgentByProject, serializeAgent } from "@/lib/agents";
 import { formatDate } from "@/lib/format";
 import { getProjectAnalytics } from "@/lib/conversations";
 import { AnalyticsBars } from "@/components/analytics-bars";
+import { WidgetSettings } from "@/components/widget-settings";
+import { siteBaseUrl } from "@/lib/app-url";
 
 export const metadata = { title: "Assistant details" };
 
@@ -129,6 +131,16 @@ export default async function DashboardProjectPage({
           </div>
         </div>
       </div>
+
+      {agent ? (
+        <div className="mt-5">
+          <WidgetSettings
+            projectId={project.id}
+            apiBase={`/api/account/projects/${project.id}/widget`}
+            origin={siteBaseUrl()}
+          />
+        </div>
+      ) : null}
 
       <section className="mt-9">
         <SectionHeader

@@ -355,6 +355,8 @@ export const agents = pgTable(
       .notNull()
       .default([]),
     status: text("status").notNull().default("draft"),
+    widgetEnabled: boolean("widget_enabled").notNull().default(true),
+    widgetDomains: text("widget_domains").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
