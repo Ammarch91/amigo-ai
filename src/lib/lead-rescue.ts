@@ -11,6 +11,7 @@ import {
   leadSuppressions,
   leads,
   projects,
+  user,
 } from "./schema";
 import {
   getProjectOwnerId,
@@ -23,6 +24,7 @@ import { sendEmail } from "./email";
 import { aiConfigured, chatCompletion } from "./ai";
 import { getAccessToken, getConnection, sendGmail } from "./google";
 import { appUrl } from "./app-url";
+import { renderLeadRescueEmail } from "./email-html";
 
 export type RescueStep = { hours: number; subject: string; body: string };
 export type CampaignRow = typeof leadRescueCampaigns.$inferSelect;
@@ -873,6 +875,7 @@ async function deliverEmail(input: {
   to: string;
   subject: string;
   body: string;
+  html?: string;
 }): Promise<DeliveryResult> {
   const plan = await getProjectOwnerPlan(input.projectId);
   if (plan && hasPlanFeature(plan, "gmailSheets")) {
@@ -886,6 +889,7 @@ async function deliverEmail(input: {
             to: input.to,
             subject: input.subject,
             body: input.body,
+            html: input.html,
           });
           return { delivered: true, provider: "gmail", detail: "Sent with Gmail." };
         }
@@ -895,11 +899,33 @@ async function deliverEmail(input: {
     }
   }
 
-  const result = await sendEmail({ to: input.to, subject: input.subject, body: input.body });
+  const result = await sendEmail({
+    to: input.to,
+    subject: input.subject,
+    body: input.body,
+    html: input.html,
+  });
   if (result.provider === "resend" && result.delivered) {
     return { delivered: true, provider: "resend", detail: result.detail };
   }
   return { delivered: false, provider: "console", detail: result.detail };
+}
+
+async function ownerReplyAddress(ownerId: string, leadEmail: string) {
+  const rows = await db
+    .select({ email: user.email })
+    .from(user)
+    .where(eq(user.id, ownerId))
+    .limit(1);
+  const accountEmail = rows[0]?.email?.trim() ?? "";
+  if (accountEmail && accountEmail.toLowerCase() !== leadEmail.toLowerCase()) {
+    return accountEmail;
+  }
+  const connection = await getConnection(ownerId);
+  if (connection?.email && connection.email.toLowerCase() !== leadEmail.toLowerCase()) {
+    return connection.email;
+  }
+  return "";
 }
 
 function addUnsubscribeFooter(body: string, business: string, enrollmentId: number) {
@@ -1175,12 +1201,24 @@ async function processEnrollment(
   }
 
   try {
+    const business = found.agent?.businessName || found.projectTitle || "our team";
+    const rendered = renderLeadRescueEmail({
+      subject: message.subject,
+      body: draft.body,
+      businessName: business,
+      agentName: found.agent?.name || "",
+      unsubscribeUrl: unsubscribeUrl(enrollment.id),
+      replyTo: await ownerReplyAddress(ownerId, lead.email),
+      reason: `You received this email because you contacted ${business}.`,
+    });
+
     const delivery = await deliverEmail({
       projectId: enrollment.projectId,
       ownerId,
       to: lead.email,
       subject: message.subject,
       body: message.body,
+      html: rendered.html,
     });
 
     if (delivery.delivered) {

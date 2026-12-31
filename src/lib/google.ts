@@ -552,20 +552,71 @@ export async function createCalendarEvent(input: {
   return json.id ?? "";
 }
 
+function headerSafe(value: string) {
+  return value.replace(/[\r\n]+/g, " ").trim();
+}
+
+function encodeSubject(value: string) {
+  const safe = headerSafe(value);
+  if (/^[\x20-\x7e]*$/.test(safe)) return safe;
+  return `=?UTF-8?B?${Buffer.from(safe, "utf8").toString("base64")}?=`;
+}
+
+function base64Lines(value: string) {
+  const encoded = Buffer.from(value, "utf8").toString("base64");
+  const lines: string[] = [];
+  for (let index = 0; index < encoded.length; index += 76) {
+    lines.push(encoded.slice(index, index + 76));
+  }
+  return lines.join("\r\n");
+}
+
+export function buildGmailRaw(input: {
+  to: string;
+  subject: string;
+  body: string;
+  html?: string;
+  boundary?: string;
+}) {
+  const headers = [
+    `To: ${headerSafe(input.to)}`,
+    `Subject: ${encodeSubject(input.subject)}`,
+    "MIME-Version: 1.0",
+  ];
+
+  if (!input.html) {
+    return [...headers, 'Content-Type: text/plain; charset="UTF-8"', "", input.body].join("\r\n");
+  }
+
+  const boundary =
+    input.boundary ?? `amigo_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  return [
+    ...headers,
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
+    'Content-Type: text/plain; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64Lines(input.body),
+    `--${boundary}`,
+    'Content-Type: text/html; charset="UTF-8"',
+    "Content-Transfer-Encoding: base64",
+    "",
+    base64Lines(input.html),
+    `--${boundary}--`,
+    "",
+  ].join("\r\n");
+}
+
 export async function sendGmail(input: {
   accessToken: string;
   to: string;
   subject: string;
   body: string;
+  html?: string;
 }) {
-  const message = [
-    `To: ${input.to}`,
-    `Subject: ${input.subject}`,
-    "MIME-Version: 1.0",
-    'Content-Type: text/plain; charset="UTF-8"',
-    "",
-    input.body,
-  ].join("\r\n");
+  const message = buildGmailRaw(input);
   const raw = Buffer.from(message, "utf8").toString("base64url");
   const res = await fetch(`${GMAIL_ENDPOINT}/users/me/messages/send`, {
     method: "POST",

@@ -102,3 +102,82 @@ test("campaignFromRow applies safe defaults for a missing campaign", () => {
   expect(config.maxEmails).toBe(3);
   expect(config.steps.map((step) => step.hours)).toEqual([24, 72, 168]);
 });
+
+import { renderLeadRescueEmail } from "../src/lib/email-html.ts";
+
+test("rescue email renders branded HTML and escapes user copy", () => {
+  const { html, text } = renderLeadRescueEmail({
+    subject: "Quick question about <script>",
+    body: 'Hi Sam,\n\nInterested in "premium" <b>plans</b>?\n\nBest,\nSarah',
+    businessName: "Acme & Co",
+    agentName: "Sarah",
+    unsubscribeUrl: "https://example.com/api/lead-rescue/unsubscribe?token=abc",
+    replyTo: "owner@example.com",
+  });
+
+  expect(html).toContain("https://example.com/api/lead-rescue/unsubscribe?token=abc");
+  expect(html).toContain("mailto:owner@example.com");
+  expect(html).toContain("Acme &amp; Co");
+  expect(html).not.toContain("<script>");
+  expect(html).not.toContain("<b>plans</b>");
+  expect(html).toContain("Warm regards");
+  expect(text).toContain("unsubscribe");
+});
+
+test("rescue email linkifies plain URLs in the body", () => {
+  const { html } = renderLeadRescueEmail({
+    subject: "Details",
+    body: "See https://example.com/pricing for pricing.",
+    businessName: "Acme",
+    agentName: "Sam",
+    unsubscribeUrl: "https://example.com/unsub",
+  });
+  expect(html).toContain('<a href="https://example.com/pricing"');
+  expect(html).not.toContain("mailto:");
+});
+
+import { buildGmailRaw } from "../src/lib/google.ts";
+
+function mimeParts(raw) {
+  const boundary = raw.match(/boundary="([^"]+)"/)[1];
+  return raw.split(`--${boundary}`).slice(1, -1);
+}
+
+function decodePart(part) {
+  const [, encoded] = part.split("\r\n\r\n");
+  return Buffer.from(encoded.replace(/[\r\n]/g, ""), "base64").toString("utf8");
+}
+
+test("gmail raw message becomes a multipart alternative with both parts", () => {
+  const raw = buildGmailRaw({
+    to: "lead@example.com",
+    subject: "Booking follow-up",
+    body: "Hello there",
+    html: "<p>Hello there</p>",
+    boundary: "b1",
+  });
+
+  expect(raw).toContain('Content-Type: multipart/alternative; boundary="b1"');
+  expect(raw.endsWith("--b1--\r\n")).toBe(true);
+  expect(raw.split("\r\n").every((line) => line.length < 1000)).toBe(true);
+
+  const [textPart, htmlPart] = mimeParts(raw);
+  expect(textPart).toContain('Content-Type: text/plain; charset="UTF-8"');
+  expect(decodePart(textPart)).toBe("Hello there");
+  expect(htmlPart).toContain('Content-Type: text/html; charset="UTF-8"');
+  expect(decodePart(htmlPart)).toBe("<p>Hello there</p>");
+});
+
+test("gmail raw message encodes non-ascii subjects and blocks header injection", () => {
+  const raw = buildGmailRaw({
+    to: "lead@example.com\r\nBcc: evil@example.com",
+    subject: "Café ☕",
+    body: "Hi",
+  });
+
+  expect(raw).not.toMatch(/\r\nBcc:/i);
+  const headerLines = raw.split("\r\n").filter((line) => /^[A-Za-z-]+:/.test(line));
+  expect(headerLines.filter((line) => /^Bcc:/i.test(line))).toHaveLength(0);
+  expect(headerLines.filter((line) => /^To:/i.test(line))).toHaveLength(1);
+  expect(raw).toMatch(/Subject: =\?UTF-8\?B\?/);
+});
