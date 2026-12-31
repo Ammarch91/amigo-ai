@@ -996,6 +996,8 @@ export function requestOrigin(req: Request) {
 }
 
 export function googleRedirectUri(req: Request) {
+  const override = process.env.GOOGLE_REDIRECT_URI?.trim();
+  if (override) return override;
   return `${requestOrigin(req)}/api/google/callback`;
 }
 
