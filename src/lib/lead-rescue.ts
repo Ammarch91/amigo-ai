@@ -1284,13 +1284,14 @@ async function processEnrollment(
   try {
     const business = found.agent?.businessName || found.projectTitle || "our team";
     const inboundReply = replyToAddress(enrollment.id);
+    const replyTarget = inboundReply || (await ownerReplyAddress(ownerId, lead.email));
     const rendered = renderLeadRescueEmail({
       subject: message.subject,
       body: draft.body,
       businessName: business,
       agentName: found.agent?.name || "",
       unsubscribeUrl: unsubscribeUrl(enrollment.id),
-      replyTo: inboundReply || (await ownerReplyAddress(ownerId, lead.email)),
+      replyTo: replyTarget,
       reason: `You received this email because you contacted ${business}.`,
     });
 
@@ -1301,7 +1302,7 @@ async function processEnrollment(
       subject: message.subject,
       body: message.body,
       html: rendered.html,
-      replyTo: inboundReply || undefined,
+      replyTo: replyTarget || undefined,
     });
 
     if (delivery.delivered) {
