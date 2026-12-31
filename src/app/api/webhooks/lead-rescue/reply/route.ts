@@ -12,13 +12,15 @@ export const dynamic = "force-dynamic";
  * Gmail filter or mail provider webhook) to this endpoint to stop follow-ups.
  * Customers can also mark a lead as contacted/qualified in the dashboard.
  */
-function authorized(req: Request) {
+type AuthResult = "ok" | "unconfigured" | "unauthorized";
+
+function checkAuth(req: Request): AuthResult {
   const secret =
     process.env.LEAD_RESCUE_WEBHOOK_SECRET?.trim() || process.env.CRON_SECRET?.trim() || "";
-  if (!secret) return false;
+  if (!secret) return "unconfigured";
   const header = req.headers.get("authorization") ?? "";
   const key = req.headers.get("x-rescue-secret") ?? "";
-  return header === `Bearer ${secret}` || key === secret;
+  return header === `Bearer ${secret}` || key === secret ? "ok" : "unauthorized";
 }
 
 const schema = z.object({
@@ -27,8 +29,15 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  if (!authorized(req)) {
-    return fail("Reply webhooks are not configured for this workspace.", 503);
+  const auth = checkAuth(req);
+  if (auth === "unconfigured") {
+    return fail(
+      "Reply webhooks are not configured for this workspace. Set LEAD_RESCUE_WEBHOOK_SECRET.",
+      503,
+    );
+  }
+  if (auth === "unauthorized") {
+    return fail("Not authorized.", 401);
   }
   try {
     const parsed = schema.safeParse(await req.json());
