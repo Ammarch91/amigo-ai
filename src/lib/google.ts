@@ -576,12 +576,14 @@ export function buildGmailRaw(input: {
   subject: string;
   body: string;
   html?: string;
+  replyTo?: string;
   boundary?: string;
 }) {
   const headers = [
     `To: ${headerSafe(input.to)}`,
     `Subject: ${encodeSubject(input.subject)}`,
     "MIME-Version: 1.0",
+    ...(input.replyTo ? [`Reply-To: ${headerSafe(input.replyTo)}`] : []),
   ];
 
   if (!input.html) {
@@ -615,6 +617,7 @@ export async function sendGmail(input: {
   subject: string;
   body: string;
   html?: string;
+  replyTo?: string;
 }) {
   const message = buildGmailRaw(input);
   const raw = Buffer.from(message, "utf8").toString("base64url");

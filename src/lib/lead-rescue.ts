@@ -227,6 +227,84 @@ export function unsubscribeUrl(enrollmentId: number) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Inbound replies (Reply-To addressing)                               */
+/* ------------------------------------------------------------------ */
+
+function signReplyEnrollment(enrollmentId: number) {
+  return createHmac("sha256", rescueSecret())
+    .update(`lead-rescue-reply:${enrollmentId}`)
+    .digest("base64url");
+}
+
+export function replyToken(enrollmentId: number) {
+  return `${enrollmentId}.${signReplyEnrollment(enrollmentId)}`;
+}
+
+export function parseReplyToken(token: string): number | null {
+  const cleaned = token.trim().replace(/^reply\+/i, "").replace(/[),.;>]+$/, "");
+  const [idPart, signature] = cleaned.split(".");
+  const id = Number(idPart);
+  if (!Number.isInteger(id) || id <= 0 || !signature) return null;
+  const expected = Buffer.from(signReplyEnrollment(id));
+  const provided = Buffer.from(signature);
+  if (provided.length !== expected.length) return null;
+  if (!timingSafeEqual(provided, expected)) return null;
+  return id;
+}
+
+export function inboundReplyDomain() {
+  return (process.env.LEAD_RESCUE_INBOUND_DOMAIN ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/^@/, "")
+    .replace(/^https?:\/\//, "")
+    .replace(/\/+$/, "");
+}
+
+/**
+ * Reply-To address for a given enrollment, or "" when inbound replies are not
+ * configured (the email then simply replies to the sender).
+ */
+export function replyToAddress(enrollmentId: number) {
+  const domain = inboundReplyDomain();
+  if (!domain) return "";
+  return `reply+${replyToken(enrollmentId)}@${domain}`;
+}
+
+export function stopEnrollmentForReply(enrollmentId: number): Promise<{ stopped: number }> {
+  return (async () => {
+    const rows = await db
+      .select({
+        id: leadRescueEnrollments.id,
+        projectId: leadRescueEnrollments.projectId,
+        leadId: leadRescueEnrollments.leadId,
+        status: leadRescueEnrollments.status,
+        stopReason: leadRescueEnrollments.stopReason,
+      })
+      .from(leadRescueEnrollments)
+      .where(eq(leadRescueEnrollments.id, enrollmentId))
+      .limit(1);
+    const enrollment = rows[0];
+    if (!enrollment) return { stopped: 0 };
+    if (enrollment.status !== "active" && enrollment.status !== "paused") {
+      return { stopped: 0 };
+    }
+    await db
+      .update(leadRescueEnrollments)
+      .set({ status: "stopped", stopReason: "replied", updatedAt: new Date() })
+      .where(eq(leadRescueEnrollments.id, enrollment.id));
+    await recordEvent({
+      projectId: enrollment.projectId,
+      leadId: enrollment.leadId,
+      enrollmentId: enrollment.id,
+      type: "stopped",
+      detail: "Lead replied to a follow-up email.",
+    });
+    return { stopped: 1 };
+  })();
+}
+
+/* ------------------------------------------------------------------ */
 /* DB helpers                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -876,6 +954,7 @@ async function deliverEmail(input: {
   subject: string;
   body: string;
   html?: string;
+  replyTo?: string;
 }): Promise<DeliveryResult> {
   const plan = await getProjectOwnerPlan(input.projectId);
   if (plan && hasPlanFeature(plan, "gmailSheets")) {
@@ -890,6 +969,7 @@ async function deliverEmail(input: {
             subject: input.subject,
             body: input.body,
             html: input.html,
+            replyTo: input.replyTo,
           });
           return { delivered: true, provider: "gmail", detail: "Sent with Gmail." };
         }
@@ -904,6 +984,7 @@ async function deliverEmail(input: {
     subject: input.subject,
     body: input.body,
     html: input.html,
+    replyTo: input.replyTo,
   });
   if (result.provider === "resend" && result.delivered) {
     return { delivered: true, provider: "resend", detail: result.detail };
@@ -1202,13 +1283,14 @@ async function processEnrollment(
 
   try {
     const business = found.agent?.businessName || found.projectTitle || "our team";
+    const inboundReply = replyToAddress(enrollment.id);
     const rendered = renderLeadRescueEmail({
       subject: message.subject,
       body: draft.body,
       businessName: business,
       agentName: found.agent?.name || "",
       unsubscribeUrl: unsubscribeUrl(enrollment.id),
-      replyTo: await ownerReplyAddress(ownerId, lead.email),
+      replyTo: inboundReply || (await ownerReplyAddress(ownerId, lead.email)),
       reason: `You received this email because you contacted ${business}.`,
     });
 
@@ -1219,6 +1301,7 @@ async function processEnrollment(
       subject: message.subject,
       body: message.body,
       html: rendered.html,
+      replyTo: inboundReply || undefined,
     });
 
     if (delivery.delivered) {

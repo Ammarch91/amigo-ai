@@ -5,6 +5,7 @@ type EmailInput = {
   subject: string;
   body: string;
   html?: string;
+  replyTo?: string;
 };
 
 type EmailResult = { delivered: boolean; provider: string; detail: string };
@@ -55,6 +56,7 @@ export async function sendEmail(input: EmailInput): Promise<EmailResult> {
       subject: input.subject,
       text: input.body,
       ...(input.html ? { html: input.html } : {}),
+      ...(input.replyTo ? { reply_to: [input.replyTo] } : {}),
     }),
   });
 

@@ -181,3 +181,32 @@ test("gmail raw message encodes non-ascii subjects and blocks header injection",
   expect(headerLines.filter((line) => /^To:/i.test(line))).toHaveLength(1);
   expect(raw).toMatch(/Subject: =\?UTF-8\?B\?/);
 });
+
+import { replyToken, parseReplyToken } from "../src/lib/lead-rescue.ts";
+import { replyTokenFromValues, emailFromValue } from "../src/lib/reply-inbound.ts";
+
+test("reply tokens round-trip and reject tampering", () => {
+  const token = replyToken(42);
+  expect(parseReplyToken(token)).toBe(42);
+  expect(parseReplyToken(token.replace(/^42\./, "43."))).toBeNull();
+  expect(parseReplyToken(`reply+${token}`)).toBe(42);
+  expect(parseReplyToken("not-a-token")).toBeNull();
+});
+
+test("reply tokens are not interchangeable with unsubscribe tokens", () => {
+  const unsubscribe = unsubscribeToken(7);
+  expect(parseReplyToken(unsubscribe)).toBeNull();
+});
+
+test("reply recipient extraction finds the signed token in provider payloads", () => {
+  expect(replyTokenFromValues(["reply+" + replyToken(9) + "@in.example.com"])).toBe(9);
+  expect(replyTokenFromValues(["Support <reply+" + replyToken(11) + "@in.example.com>"])).toBe(11);
+  expect(replyTokenFromValues(["someone@example.com"])).toBeNull();
+  expect(replyTokenFromValues(["reply+999.bogus@in.example.com"])).toBeNull();
+});
+
+test("sender email extraction handles display names and display formats", () => {
+  expect(emailFromValue("Jane Lead <jane@example.com>")).toBe("jane@example.com");
+  expect(emailFromValue("jane@example.com")).toBe("jane@example.com");
+  expect(emailFromValue("not an email")).toBe("");
+});
