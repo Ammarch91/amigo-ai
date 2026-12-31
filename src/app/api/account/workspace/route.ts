@@ -126,7 +126,9 @@ export async function PATCH(req: Request) {
       .update(workspaceSettings)
       .set({
         ...(input.brandName !== undefined ? { brandName: input.brandName } : {}),
-        ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl } : {}),
+        ...(input.logoUrl !== undefined
+          ? { logoUrl: input.logoUrl, logoAssetId: input.logoUrl ? null : current.logoAssetId }
+          : {}),
         ...(input.primaryColor !== undefined
           ? { primaryColor: input.primaryColor || DEFAULT_PRIMARY_COLOR }
           : {}),

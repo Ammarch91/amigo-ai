@@ -109,13 +109,16 @@ export default async function EmbedPage({
       <div className="flex h-full min-h-0 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/[0.07] bg-[#05040a]/60 px-3 backdrop-blur-xl">
           {branding.logoUrl ? (
-            <Image
-              src={branding.logoUrl}
-              alt=""
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-lg object-cover"
-            />
+            <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.06]">
+              <Image
+                src={branding.logoUrl}
+                alt=""
+                width={32}
+                height={32}
+                className="h-full w-full object-contain p-0.5"
+                unoptimized
+              />
+            </span>
           ) : branding.brandName.trim() ? (
             <span
               className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"

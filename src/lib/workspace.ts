@@ -4,6 +4,7 @@ import { and, eq, isNotNull, ne } from "drizzle-orm";
 import { db } from "./db";
 import { agents, projects, workspaceSettings } from "./schema";
 import { getUserPlan, hasPlanFeature } from "./plans";
+import { logoAssetPath } from "./assets";
 
 export const DEFAULT_PRIMARY_COLOR = "#7c3aed";
 export const DEFAULT_ACCENT_COLOR = "#d946ef";
@@ -24,6 +25,8 @@ export type WorkspaceData = WorkspaceBranding & {
   customDomain: string;
   domainToken: string;
   domainVerifiedAt: string | null;
+  logoAssetId: number | null;
+  logoPreviewUrl: string;
 };
 
 export function defaultBranding(): WorkspaceBranding {
@@ -44,6 +47,8 @@ export function defaultWorkspaceData(): WorkspaceData {
     customDomain: "",
     domainToken: "",
     domainVerifiedAt: null,
+    logoAssetId: null,
+    logoPreviewUrl: "",
   };
 }
 
@@ -60,6 +65,8 @@ export function serializeWorkspace(row: WorkspaceRow | null): WorkspaceData {
     customDomain: row.customDomain,
     domainToken: row.domainToken,
     domainVerifiedAt: row.domainVerifiedAt ? row.domainVerifiedAt.toISOString() : null,
+    logoAssetId: row.logoAssetId ?? null,
+    logoPreviewUrl: row.logoAssetId ? logoAssetPath(row.userId, row.logoAssetId) : row.logoUrl,
   };
 }
 
@@ -67,7 +74,7 @@ export function brandingFromRow(row: WorkspaceRow | null): WorkspaceBranding {
   const data = serializeWorkspace(row);
   return {
     brandName: data.brandName,
-    logoUrl: data.logoUrl,
+    logoUrl: data.logoPreviewUrl,
     primaryColor: data.primaryColor,
     accentColor: data.accentColor,
     supportEmail: data.supportEmail,

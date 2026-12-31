@@ -610,6 +610,21 @@ export const bookings = pgTable(
   ],
 );
 
+export const workspaceAssets = pgTable(
+  "workspace_assets",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    kind: text("kind").notNull().default("logo"),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull().default(0),
+    dataBase64: text("data_base64").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("workspace_assets_user_kind_idx").on(t.userId, t.kind)],
+);
+
 export const workspaceSettings = pgTable(
   "workspace_settings",
   {
@@ -617,6 +632,9 @@ export const workspaceSettings = pgTable(
     userId: text("user_id").notNull(),
     brandName: text("brand_name").notNull().default(""),
     logoUrl: text("logo_url").notNull().default(""),
+    logoAssetId: integer("logo_asset_id").references(() => workspaceAssets.id, {
+      onDelete: "set null",
+    }),
     primaryColor: text("primary_color").notNull().default("#7c3aed"),
     accentColor: text("accent_color").notNull().default("#d946ef"),
     supportEmail: text("support_email").notNull().default(""),

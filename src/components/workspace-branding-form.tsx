@@ -15,6 +15,8 @@ import {
   Save,
   Send,
   ShieldCheck,
+  Trash2,
+  Upload,
 } from "lucide-react";
 
 type Workspace = {
@@ -28,6 +30,8 @@ type Workspace = {
   customDomain: string;
   domainToken: string;
   domainVerifiedAt: string | null;
+  logoAssetId: number | null;
+  logoPreviewUrl: string;
 };
 
 type ProjectLink = { id: number; title: string; ready: boolean };
@@ -81,12 +85,67 @@ export function WorkspaceBrandingForm({
   const [verifying, setVerifying] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
 
   const brandLabel = form.brandName.trim() || "Your brand";
   const initial = brandLabel.slice(0, 1).toUpperCase();
 
   function update<K extends keyof Workspace>(key: K, value: Workspace[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function uploadLogo(file: File) {
+    setLogoError(null);
+    setUploading(true);
+    try {
+      const prepared = await prepareLogo(file);
+      if (prepared.size > 1024 * 1024) {
+        throw new Error("That image is still too large after resizing. Try a simpler logo.");
+      }
+      const body = new FormData();
+      body.append("file", prepared);
+      const res = await fetch("/api/account/workspace/logo", { method: "POST", body });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) throw new Error(json?.error ?? "Could not upload that logo.");
+      setForm((prev) => ({
+        ...prev,
+        logoAssetId: json.data.assetId,
+        logoPreviewUrl: json.data.url,
+        logoUrl: "",
+      }));
+      toast.success("Logo uploaded");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Could not upload that logo.";
+      setLogoError(message);
+      toast.error(message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removeLogo() {
+    setLogoError(null);
+    setUploading(true);
+    try {
+      const res = await fetch("/api/account/workspace/logo", { method: "DELETE" });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) throw new Error(json?.error ?? "Could not remove the logo.");
+      setForm((prev) => ({ ...prev, logoAssetId: null, logoPreviewUrl: "", logoUrl: "" }));
+      toast.success("Logo removed");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Could not remove the logo.";
+      setLogoError(message);
+      toast.error(message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function handleLogoFile(file: File | null | undefined) {
+    if (!file) return;
+    void uploadLogo(file);
   }
 
   async function copyToken() {
@@ -195,8 +254,99 @@ export function WorkspaceBrandingForm({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="brand-logo" className="mb-1.5 block text-sm text-zinc-300">
-                  Logo URL <span className="text-zinc-500">(optional)</span>
+                <p className="mb-1.5 block text-sm text-zinc-300">Logo</p>
+                <div
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setDragOver(true);
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setDragOver(false);
+                    handleLogoFile(event.dataTransfer.files?.[0]);
+                  }}
+                  className={`flex items-center gap-4 rounded-xl border border-dashed p-4 transition ${
+                    dragOver
+                      ? "border-violet-400/60 bg-violet-500/10"
+                      : "border-white/15 bg-black/20"
+                  }`}
+                >
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.06]">
+                    {form.logoPreviewUrl ? (
+                      <Image
+                        src={form.logoPreviewUrl}
+                        alt="Current logo"
+                        width={64}
+                        height={64}
+                        className="h-16 w-16 object-contain p-1.5"
+                        unoptimized
+                      />
+                    ) : (
+                      <span
+                        className="flex h-full w-full items-center justify-center text-lg font-semibold text-white"
+                        style={{
+                          backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
+                        }}
+                      >
+                        {initial}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label
+                        htmlFor="logo-file"
+                        className={`brand-btn-secondary cursor-pointer px-3 py-1.5 text-xs ${
+                          uploading ? "pointer-events-none opacity-60" : ""
+                        }`}
+                      >
+                        {uploading ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        {uploading
+                          ? "Uploading…"
+                          : form.logoPreviewUrl
+                            ? "Replace logo"
+                            : "Upload logo"}
+                      </label>
+                      <input
+                        id="logo-file"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        disabled={uploading}
+                        onChange={(event) => {
+                          handleLogoFile(event.target.files?.[0]);
+                          event.target.value = "";
+                        }}
+                      />
+                      {form.logoPreviewUrl ? (
+                        <button
+                          type="button"
+                          onClick={() => void removeLogo()}
+                          disabled={uploading}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-red-500/40 hover:text-red-200 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Remove
+                        </button>
+                      ) : null}
+                    </div>
+                    <p className="mt-1.5 text-xs text-zinc-500">
+                      PNG, JPG or WebP up to 1 MB. Square works best — larger images are resized to
+                      512px. Drag and drop works too.
+                    </p>
+                    {logoError ? (
+                      <p className="mt-1 text-xs text-red-300" role="alert">
+                        {logoError}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+                <label htmlFor="brand-logo" className="mb-1.5 mt-3 block text-xs text-zinc-400">
+                  Or use an image URL
                 </label>
                 <input
                   id="brand-logo"
@@ -405,13 +555,14 @@ export function WorkspaceBrandingForm({
             </p>
             <div className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0812]">
               <div className="flex items-center gap-2.5 border-b border-white/10 px-4 py-3">
-                {form.logoUrl ? (
+                {form.logoPreviewUrl ? (
                   <Image
-                    src={form.logoUrl}
+                    src={form.logoPreviewUrl}
                     alt=""
                     width={32}
                     height={32}
-                    className="h-8 w-8 rounded-lg object-cover"
+                    className="h-8 w-8 rounded-lg border border-white/10 bg-white/[0.06] object-contain p-0.5"
+                    unoptimized
                   />
                 ) : (
                   <span
@@ -510,4 +661,39 @@ export function WorkspaceBrandingForm({
       </div>
     </div>
   );
+}
+
+const MAX_LOGO_SOURCE_BYTES = 8 * 1024 * 1024;
+
+/** Re-encodes big uploads to a 512px WebP before they leave the browser. */
+async function prepareLogo(file: File): Promise<File> {
+  if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
+    throw new Error("Upload a PNG, JPG or WebP image. SVG is not accepted.");
+  }
+  if (file.size > MAX_LOGO_SOURCE_BYTES) {
+    throw new Error("That image is too large. Use a file under 8 MB.");
+  }
+  if (file.size <= 350 * 1024) return file;
+
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (!bitmap) return file;
+  try {
+    const max = 512;
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((result) => resolve(result), "image/webp", 0.9);
+    });
+    if (!blob) return file;
+    return new File([blob], "logo.webp", { type: "image/webp" });
+  } finally {
+    bitmap.close?.();
+  }
 }

@@ -76,13 +76,16 @@ export default async function PublicAgentPage({
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             {branding.logoUrl ? (
-              <Image
-                src={branding.logoUrl}
-                alt=""
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-lg object-cover"
-              />
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white/[0.06]">
+                <Image
+                  src={branding.logoUrl}
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-full w-full object-contain p-0.5"
+                  unoptimized
+                />
+              </span>
             ) : branding.brandName.trim() ? (
               <span
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
