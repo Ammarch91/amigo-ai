@@ -12,6 +12,12 @@ export type ChatFont = (typeof CHAT_FONTS)[number];
 export const CHAT_BUTTON_STYLES = ["gradient", "solid"] as const;
 export type ChatButtonStyle = (typeof CHAT_BUTTON_STYLES)[number];
 
+export const CHAT_LAUNCHER_SIDES = ["left", "right"] as const;
+export type ChatLauncherSide = (typeof CHAT_LAUNCHER_SIDES)[number];
+
+export const CHAT_LAUNCHER_VERTICALS = ["top", "bottom"] as const;
+export type ChatLauncherVertical = (typeof CHAT_LAUNCHER_VERTICALS)[number];
+
 export type ChatDesign = {
   bubbleStyle: ChatBubbleStyle;
   surface: ChatSurface;
@@ -25,6 +31,10 @@ export type ChatDesign = {
   showTeaser: boolean;
   /** Text for the launcher greeting. Blank reuses the welcome message. */
   teaserText: string;
+  /** Horizontal side of the floating launcher on the page. */
+  launcherSide: ChatLauncherSide;
+  /** Vertical side of the floating launcher on the page. */
+  launcherVertical: ChatLauncherVertical;
   panelBackground: string;
   windowBackground: string;
   headerBackground: string;
@@ -58,6 +68,8 @@ export const DEFAULT_CHAT_DESIGN: ChatDesign = {
   showLauncherLogo: true,
   showTeaser: true,
   teaserText: "",
+  launcherSide: "right",
+  launcherVertical: "bottom",
   panelBackground: "#0b0913",
   windowBackground: "#08060e",
   headerBackground: "#0b0913",
@@ -355,6 +367,12 @@ export function normalizeChatDesign(input: unknown): ChatDesign {
       typeof source.teaserText === "string"
         ? normalizeTeaserText(source.teaserText)
         : d.teaserText,
+    launcherSide: pickEnum(source.launcherSide, CHAT_LAUNCHER_SIDES, d.launcherSide),
+    launcherVertical: pickEnum(
+      source.launcherVertical,
+      CHAT_LAUNCHER_VERTICALS,
+      d.launcherVertical,
+    ),
     panelBackground: pickColor(source.panelBackground, d.panelBackground),
     windowBackground: pickColor(source.windowBackground, d.windowBackground),
     headerBackground: pickColor(source.headerBackground, d.headerBackground),

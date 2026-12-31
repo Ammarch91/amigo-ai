@@ -32,6 +32,39 @@ export function ChatBrandPreview({
   const welcome = welcomeMessage.trim() || "Welcome! How can I help you today?";
   const teaser = resolveTeaserText(design, welcomeMessage);
   const showLauncherLogo = design.showLauncherLogo && Boolean(logoUrl);
+  const teaserBubble = teaser ? (
+    <div
+      className="line-clamp-3 max-w-[170px] rounded-2xl border px-3 py-2 text-[11px] leading-snug shadow-lg"
+      style={{
+        backgroundColor: design.panelBackground,
+        borderColor: design.borderColor,
+        color: design.textColor,
+        fontFamily: fontStack(design.font),
+      }}
+    >
+      {teaser}
+    </div>
+  ) : null;
+  const launcher = (
+    <span
+      className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-white shadow-lg"
+      style={{ backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+      aria-hidden="true"
+    >
+      {showLauncherLogo ? (
+        <Image
+          src={logoUrl}
+          alt=""
+          width={30}
+          height={30}
+          className="h-[30px] w-[30px] rounded-full bg-white object-contain p-0.5"
+          unoptimized
+        />
+      ) : (
+        <MessageCircle className="h-5 w-5" />
+      )}
+    </span>
+  );
   const sendStyle =
     design.sendButtonStyle === "solid"
       ? { backgroundColor: design.sendButtonBackground, color: design.sendButtonText }
@@ -174,41 +207,28 @@ export function ChatBrandPreview({
       </div>
       </div>
 
-      <div className="flex items-end justify-end gap-2 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-3">
-        {teaser ? (
-          <div
-            className="min-w-0 flex-1 rounded-2xl border px-3 py-2 text-[11px] leading-snug shadow-lg"
-            style={{
-              backgroundColor: design.panelBackground,
-              borderColor: design.borderColor,
-              color: design.textColor,
-              fontFamily: fontStack(design.font),
-            }}
-          >
-            {teaser}
-          </div>
-        ) : null}
-        <span
-          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-white shadow-lg"
-          style={{ backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
-          aria-hidden="true"
+      <div className="relative h-28 overflow-hidden rounded-2xl border border-dashed border-white/10 bg-white/[0.02]">
+        <div
+          className={`absolute flex max-w-[90%] items-end gap-2 ${
+            design.launcherSide === "left" ? "left-3" : "right-3"
+          } ${design.launcherVertical === "top" ? "top-3" : "bottom-3"}`}
         >
-          {showLauncherLogo ? (
-            <Image
-              src={logoUrl}
-              alt=""
-              width={30}
-              height={30}
-              className="h-[30px] w-[30px] rounded-full bg-white object-contain p-0.5"
-              unoptimized
-            />
+          {design.launcherSide === "left" ? (
+            <>
+              {launcher}
+              {teaserBubble}
+            </>
           ) : (
-            <MessageCircle className="h-5 w-5" />
+            <>
+              {teaserBubble}
+              {launcher}
+            </>
           )}
-        </span>
+        </div>
       </div>
       <p className="text-center text-[10px] text-zinc-600">
-        Floating bubble on your website{design.showLauncherLogo && !logoUrl ? " — upload a logo to show it here" : ""}
+        Floating bubble · {design.launcherVertical} {design.launcherSide} of your website
+        {design.showLauncherLogo && !logoUrl ? " — upload a logo to show it here" : ""}
       </p>
     </div>
   );

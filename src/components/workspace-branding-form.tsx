@@ -12,6 +12,7 @@ import {
   Loader2,
   MessageCircle,
   MessageSquareText,
+  Move,
   Paintbrush,
   Palette,
   RotateCw,
@@ -897,6 +898,46 @@ export function WorkspaceBrandingForm({
                     label="Show avatars"
                   />
                 </div>
+              </section>
+
+              <section className="brand-card p-6">
+                <div className="flex items-start gap-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                    <Move className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-white">Position</h2>
+                    <p className="mt-1 text-sm text-zinc-400">
+                      Where the floating chat bubble sits on your website.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <Segmented
+                    label="Horizontal"
+                    value={form.chatDesign.launcherSide}
+                    onChange={(value) => updateDesign({ launcherSide: value })}
+                    options={[
+                      { value: "left", label: "Left" },
+                      { value: "right", label: "Right" },
+                    ]}
+                  />
+                  <Segmented
+                    label="Vertical"
+                    value={form.chatDesign.launcherVertical}
+                    onChange={(value) => updateDesign({ launcherVertical: value })}
+                    options={[
+                      { value: "top", label: "Top" },
+                      { value: "bottom", label: "Bottom" },
+                    ]}
+                  />
+                </div>
+                <p className="mt-3 text-xs text-zinc-500">
+                  Currently placed {form.chatDesign.launcherVertical} {form.chatDesign.launcherSide}.
+                  You can still override this per site with <code className="text-violet-200">data-position</code>{" "}
+                  and <code className="text-violet-200">data-vertical</code> on the embed script.
+                </p>
               </section>
 
               <section className="brand-card p-6">

@@ -71,6 +71,8 @@ export const WIDGET_DOMAIN_LIMIT = 20;
 export type WidgetConfig = {
   projectId: number;
   label: string;
+  side: "left" | "right";
+  vertical: "top" | "bottom";
   brandName: string;
   logoUrl: string;
   primaryColor: string;
@@ -97,6 +99,8 @@ export function buildWidgetConfig(input: {
   return {
     projectId: input.projectId,
     label: brandName ? `Chat with ${brandName}` : "Chat with us",
+    side: input.design.launcherSide,
+    vertical: input.design.launcherVertical,
     brandName,
     logoUrl,
     primaryColor: input.primaryColor,

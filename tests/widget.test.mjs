@@ -71,6 +71,8 @@ test("buildWidgetConfig carries branding, logo and greeting to the launcher", ()
   });
   expect(config.projectId).toBe(10);
   expect(config.label).toBe("Chat with Acme");
+  expect(config.side).toBe("right");
+  expect(config.vertical).toBe("bottom");
   expect(config.logoUrl).toBe("https://cdn.test/logo.png");
   expect(config.teaser).toBe("Welcome! How can I help you today?");
   expect(config.fontFamily).toContain("sans-serif");
@@ -102,4 +104,18 @@ test("buildWidgetConfig hides the logo and greeting when turned off", () => {
   });
   expect(config.logoUrl).toBe("");
   expect(config.teaser).toBe("");
+});
+
+test("buildWidgetConfig carries the launcher corner", () => {
+  const config = buildWidgetConfig({
+    projectId: 3,
+    brandName: "Acme",
+    logoUrl: "",
+    primaryColor: "#7c3aed",
+    accentColor: "#d946ef",
+    welcomeMessage: "",
+    design: { ...DEFAULT_CHAT_DESIGN, launcherSide: "left", launcherVertical: "top" },
+  });
+  expect(config.side).toBe("left");
+  expect(config.vertical).toBe("top");
 });

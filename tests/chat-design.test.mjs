@@ -4,6 +4,8 @@ import {
   CHAT_BUTTON_STYLES,
   CHAT_DESIGN_PRESETS,
   CHAT_FONTS,
+  CHAT_LAUNCHER_SIDES,
+  CHAT_LAUNCHER_VERTICALS,
   CHAT_SURFACES,
   DEFAULT_CHAT_DESIGN,
   DEFAULT_DISCLAIMER_TEXT,
@@ -89,6 +91,8 @@ test("normalizeChatDesign keeps valid choices", () => {
     showLauncherLogo: true,
     showTeaser: true,
     teaserText: "",
+    launcherSide: "right",
+    launcherVertical: "bottom",
     panelBackground: "#112233",
     windowBackground: "#223344",
     headerBackground: "#334455",
@@ -138,6 +142,18 @@ test("normalizeChatDesign keeps launcher and bubble greeting settings", () => {
   expect(normalizeChatDesign({ showTeaser: null }).showTeaser).toBe(true);
   expect(normalizeChatDesign({ teaserText: 42 }).teaserText).toBe("");
   expect(normalizeChatDesign({ teaserText: "x".repeat(400) }).teaserText.length).toBe(160);
+});
+
+test("normalizeChatDesign keeps launcher position and ignores unknown corners", () => {
+  const design = normalizeChatDesign({ launcherSide: "left", launcherVertical: "top" });
+  expect(design.launcherSide).toBe("left");
+  expect(design.launcherVertical).toBe("top");
+
+  const fallback = normalizeChatDesign({ launcherSide: "centre", launcherVertical: "middle" });
+  expect(fallback.launcherSide).toBe("right");
+  expect(fallback.launcherVertical).toBe("bottom");
+  expect(CHAT_LAUNCHER_SIDES).toEqual(["left", "right"]);
+  expect(CHAT_LAUNCHER_VERTICALS).toEqual(["top", "bottom"]);
 });
 
 test("normalizeTeaserText trims, collapses whitespace and caps length", () => {
