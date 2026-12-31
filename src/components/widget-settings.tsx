@@ -66,6 +66,28 @@ export function WidgetSettings({
     };
   }, [apiBase]);
 
+  useEffect(() => {
+    function refreshPosition() {
+      if (document.visibilityState === "hidden") return;
+      fetch(apiBase, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((body) => {
+          if (!body?.ok) return;
+          const data = body.data as WidgetConfig;
+          setConfig((prev) => (prev ? { ...prev, position: data.position } : prev));
+        })
+        .catch(() => {
+          /* keep the last known snippet if the refresh fails */
+        });
+    }
+    window.addEventListener("focus", refreshPosition);
+    document.addEventListener("visibilitychange", refreshPosition);
+    return () => {
+      window.removeEventListener("focus", refreshPosition);
+      document.removeEventListener("visibilitychange", refreshPosition);
+    };
+  }, [apiBase]);
+
   const snippet = origin
     ? widgetSnippet(origin, projectId, config?.position)
     : "";

@@ -34,6 +34,7 @@ import {
   DEFAULT_WELCOME_MESSAGE,
 } from "@/lib/chat-design";
 import { ChatBrandPreview } from "@/components/chat-brand-preview";
+import { widgetSnippet } from "@/lib/widget";
 
 type Workspace = {
   brandName: string;
@@ -209,10 +210,14 @@ export function WorkspaceBrandingForm({
   initialWorkspace,
   projects,
   plan,
+  embedOrigin,
+  embedProjectId,
 }: {
   initialWorkspace: Workspace;
   projects: ProjectLink[];
   plan: { hasAccess: boolean; planName: string; whiteLabel: boolean; customDomain: boolean };
+  embedOrigin: string;
+  embedProjectId: number | null;
 }) {
   const [form, setForm] = useState(initialWorkspace);
   const [tab, setTab] = useState<TabId>("general");
@@ -220,9 +225,30 @@ export function WorkspaceBrandingForm({
   const [verifying, setVerifying] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [snippetCopied, setSnippetCopied] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
+
+  const snippetProject = projects.find((project) => project.id === embedProjectId) ?? null;
+  const snippet = embedProjectId
+    ? widgetSnippet(embedOrigin, embedProjectId, {
+        side: form.chatDesign.launcherSide,
+        vertical: form.chatDesign.launcherVertical,
+      })
+    : "";
+
+  async function copySnippet() {
+    if (!snippet) return;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setSnippetCopied(true);
+      window.setTimeout(() => setSnippetCopied(false), 2000);
+      toast.success("Snippet copied — paste it before </body>.");
+    } catch {
+      toast.error("Could not copy. Select the snippet and copy it manually.");
+    }
+  }
 
   const brandLabel = form.brandName.trim() || "Your brand";
   const logoPreview = form.logoUrl.trim() || form.logoPreviewUrl;
@@ -935,10 +961,46 @@ export function WorkspaceBrandingForm({
                 </div>
                 <p className="mt-3 text-xs text-zinc-500">
                   Currently placed {form.chatDesign.launcherVertical} {form.chatDesign.launcherSide}.
-                  The embed snippet on each project page uses this position. You can still override
-                  it per site with <code className="text-violet-200">data-position</code> and{" "}
+                  You can still override it per site with{" "}
+                  <code className="text-violet-200">data-position</code> and{" "}
                   <code className="text-violet-200">data-vertical</code> on the embed script.
                 </p>
+
+                {snippet ? (
+                  <div className="mt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                         Embed snippet{snippetProject ? ` · ${snippetProject.title}` : ""}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => void copySnippet()}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+                      >
+                        {snippetCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Copied
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" /> Copy
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre className="brand-scroll mt-2 overflow-x-auto rounded-xl border border-white/10 bg-black/40 p-3 text-[11px] leading-relaxed text-zinc-300">
+                      <code>{snippet}</code>
+                    </pre>
+                    <p className="mt-1.5 text-[11px] text-zinc-500">
+                      Updates as you change the corner — save to apply it everywhere. Paste it just
+                      before <code className="text-zinc-400">&lt;/body&gt;</code>.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-xs text-zinc-500">
+                    Create an assistant to get its embed snippet.
+                  </p>
+                )}
               </section>
 
               <section className="brand-card p-6">

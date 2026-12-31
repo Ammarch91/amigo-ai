@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui-blocks";
 import { WorkspaceBrandingForm } from "@/components/workspace-branding-form";
 import { getOrCreateWorkspace, serializeWorkspace } from "@/lib/workspace";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import { siteBaseUrl } from "@/lib/app-url";
 
 export const metadata = { title: "Workspace branding" };
 
@@ -95,6 +96,8 @@ export default async function DashboardWorkspacePage() {
           whiteLabel: plan.hasAccess && plan.features.whiteLabel,
           customDomain: plan.hasAccess && plan.features.customDomain,
         }}
+        embedOrigin={siteBaseUrl()}
+        embedProjectId={rows[0]?.id ?? null}
       />
     </div>
   );
