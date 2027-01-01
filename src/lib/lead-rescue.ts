@@ -26,6 +26,7 @@ import { getAccessToken, getConnection, sendGmail } from "./google";
 import { appUrl } from "./app-url";
 import { isStaging } from "./environment";
 import { renderLeadRescueEmail } from "./email-html";
+import { notify } from "./notifications";
 
 export type RescueStep = { hours: number; subject: string; body: string };
 export type CampaignRow = typeof leadRescueCampaigns.$inferSelect;
@@ -323,6 +324,25 @@ export function stopEnrollmentForReply(enrollmentId: number): Promise<{ stopped:
       type: "stopped",
       detail: "Lead replied to a follow-up email.",
     });
+
+    const ownerId = await getProjectOwnerId(enrollment.projectId);
+    if (ownerId) {
+      const leadRows = await db
+        .select({ name: leads.name })
+        .from(leads)
+        .where(eq(leads.id, enrollment.leadId))
+        .limit(1);
+      const leadName = leadRows[0]?.name?.trim() || "A lead";
+      await notify({
+        audience: "customer",
+        userId: ownerId,
+        type: "rescue_replied",
+        title: `${leadName} replied to your rescue email`,
+        body: "We stopped the follow-up sequence so you can take over the conversation.",
+        link: "/dashboard/leads",
+      });
+    }
+
     return { stopped: 1 };
   })();
 }

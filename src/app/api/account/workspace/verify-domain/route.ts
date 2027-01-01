@@ -5,6 +5,7 @@ import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { getOrCreateWorkspace, serializeWorkspace, verifyDomainToken, domainVerifyHost } from "@/lib/workspace";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import { notifyOnce } from "@/lib/notifications";
 
 export async function POST() {
   const auth = await requireCustomerSession();
@@ -26,6 +27,16 @@ export async function POST() {
     const verified = await verifyDomainToken(workspace.customDomain, workspace.domainToken);
     if (!verified) {
       const recordName = domainVerifyHost(workspace.customDomain, workspace.domainToken);
+      // One reminder per half day; repeated clicks should not flood the bell.
+      await notifyOnce({
+        audience: "customer",
+        userId: auth.session.user.id,
+        type: "domain_failed",
+        title: "Domain verification still pending",
+        body: `We couldn't find the TXT record for ${workspace.customDomain} yet. DNS changes can take a while to propagate.`,
+        link: "/dashboard/workspace",
+        withinMinutes: 720,
+      });
       return fail(
         `We couldn't find the TXT record yet. Add ${workspace.domainToken} at ${recordName}, wait for DNS to propagate, then try again.`,
         422,
@@ -46,6 +57,16 @@ export async function POST() {
       entityType: "workspace",
       entityId: workspace.id,
       metadata: { domain: workspace.customDomain },
+    });
+
+    await notifyOnce({
+      audience: "customer",
+      userId: auth.session.user.id,
+      type: "domain_verified",
+      title: "Custom domain verified",
+      body: `${workspace.customDomain} is now live and serving your Amigo assistant.`,
+      link: "/dashboard/workspace",
+      withinMinutes: 1440,
     });
 
     return ok({ verified: true, workspace: serializeWorkspace(updated!) });

@@ -5,6 +5,7 @@ import { pricingPackages } from "@/lib/schema";
 import { fail, guardRateLimit, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { getUserPlan, planPriceForInterval } from "@/lib/plans";
 import { ensureStripeCustomer, syncStripeSubscription } from "@/lib/billing";
+import { notify } from "@/lib/notifications";
 import {
   ensurePlanProductId,
   getStripe,
@@ -97,6 +98,15 @@ export async function POST(req: Request) {
     });
 
     const synced = await syncStripeSubscription(subscription.id);
+
+    await notify({
+      audience: "customer",
+      userId: user.id,
+      type: "subscription_started",
+      title: `Your ${plan.name} plan is active`,
+      body: `You're on the ${plan.name} plan, billed ${billingInterval === "year" ? "yearly" : "monthly"}. Your ${STRIPE_TRIAL_DAYS}-day trial has started.`,
+      link: "/dashboard/plan",
+    });
 
     return ok({
       subscriptionId: subscription.id,

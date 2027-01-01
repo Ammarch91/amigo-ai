@@ -2,8 +2,9 @@ import { desc, eq } from "drizzle-orm";
 import { Bell } from "lucide-react";
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/schema";
-import { PageHeader, EmptyState } from "@/components/ui-blocks";
+import { PageHeader, EmptyState, SectionHeader } from "@/components/ui-blocks";
 import { NotificationsList } from "@/components/admin/notifications-list";
+import { AnnouncementForm } from "@/components/admin/announcement-form";
 
 export const metadata = { title: "Notifications — Admin" };
 
@@ -23,6 +24,14 @@ export default async function AdminNotificationsPage() {
         icon={<Bell className="h-5 w-5" aria-hidden="true" />}
         description="New orders, payments and support activity that need your attention."
       />
+      <section className="mb-6 brand-card p-5">
+        <SectionHeader
+          title="Send an announcement"
+          description="Appears in every customer's notification bell. Use an in-app link such as /dashboard/plan."
+        />
+        <AnnouncementForm />
+      </section>
+
       {rows.length === 0 ? (
         <EmptyState
           icon={<Bell className="h-5 w-5" aria-hidden="true" />}
