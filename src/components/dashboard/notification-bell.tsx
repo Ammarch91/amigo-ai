@@ -132,7 +132,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
       {open ? (
         <div
           ref={panelRef}
-          className={`brand-card absolute ${alignClass} top-full z-50 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden p-0`}
+          className={`brand-popover absolute ${alignClass} top-full z-[60] mt-2 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden p-0`}
         >
           <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
             <p className="text-sm font-semibold text-white">Notifications</p>

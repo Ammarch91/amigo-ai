@@ -56,7 +56,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px]">
-        <aside className="hidden w-[268px] shrink-0 lg:block">
+        <aside className="relative z-50 hidden w-[268px] shrink-0 lg:block">
           <div className="app-sidebar sticky top-0 flex h-screen flex-col border-r border-white/[0.07] px-4 py-5 backdrop-blur-xl">
             <div className="flex items-center justify-between gap-2 px-2">
               {brand}
