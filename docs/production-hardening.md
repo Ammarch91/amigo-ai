@@ -84,15 +84,24 @@ cron and adds `noindex` headers. Never set it on production.
 
 ## 7. Stripe test vs live keys
 
-Test cards (e.g. `4242 4242 4242 4242`) are **only accepted on staging**.
-
 | Environment | Key | Behaviour |
 |---|---|---|
-| Staging (`APP_ENV=staging`) | `sk_test_…` | ✅ test cards work, a "Test mode" banner is shown |
+| Staging (`APP_ENV=staging`) | `sk_test_…` | ✅ test cards work, "Test mode" banner |
 | Staging | `sk_live_…` | 🚫 blocked (`stripeLiveKeyBlocked`) |
 | Production | `sk_live_…` | ✅ real cards only |
-| Production | `sk_test_…` | 🚫 blocked (`stripeTestKeyBlocked`) — checkout and card updates refused |
+| Production | `sk_test_…` | ⚠️ test mode allowed by default; blocked only when `STRIPE_REQUIRE_LIVE=1` |
+
+**Until your Stripe account is activated and live keys exist**, production runs
+in test mode (clearly labelled). Do not set `STRIPE_REQUIRE_LIVE` yet. Once you
+have live keys:
+
+1. Set live keys in production and redeploy.
+2. Set `STRIPE_REQUIRE_LIVE=1` so a test key can never slip into production.
+3. Point the live webhook endpoint at `/api/stripe/webhook` and update
+   `STRIPE_WEBHOOK_SECRET`.
+
+Getting live keys: Stripe Dashboard → complete **Activate account** (business
+details, bank account, tax) → toggle **Test mode off** → Developers → API keys.
 
 Set `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` to **test** keys
-in the staging Vercel project, and **live** keys in production. The guards make
-a mix-up fail safe instead of charging (or fake-charging) a customer.
+in the staging Vercel project, and **live** keys in production once available.

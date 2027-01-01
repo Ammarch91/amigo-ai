@@ -34,9 +34,9 @@ export default async function PaymentMethodPage() {
           <p className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              <strong>Test mode.</strong> Use a Stripe test card like{" "}
-              <span className="font-mono">4242 4242 4242 4242</span>. Test cards are accepted on
-              staging only.
+              <strong>Test mode.</strong> No real money moves. Use a Stripe test card like{" "}
+              <span className="font-mono">4242 4242 4242 4242</span>. Live keys are required to
+              accept real payments.
             </span>
           </p>
         ) : null}

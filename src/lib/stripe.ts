@@ -19,12 +19,16 @@ export function stripeLiveKeyBlocked() {
 }
 
 /**
- * Test cards are for staging only. In production a test key is refused so a
- * real customer can never "pay" with a test card (4242…) and get a plan.
+ * Test cards are for staging only — but only when you are ready to accept real
+ * payments. Set STRIPE_REQUIRE_LIVE=1 in production to refuse a test key. Until
+ * Stripe is activated (live keys issued), leave it unset so production can keep
+ * running in clearly-labelled test mode without breaking checkout.
  */
 export function stripeTestKeyBlocked() {
   const key = process.env.STRIPE_SECRET_KEY ?? "";
-  return appEnv() === "production" && /^(sk|rk)_test_/.test(key);
+  const enforce =
+    process.env.STRIPE_REQUIRE_LIVE === "1" || process.env.STRIPE_REQUIRE_LIVE === "true";
+  return appEnv() === "production" && enforce && /^(sk|rk)_test_/.test(key);
 }
 
 export type StripeMode = "live" | "test" | "none";
