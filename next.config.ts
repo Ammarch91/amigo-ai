@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isStaging = (process.env.APP_ENV ?? "").trim().toLowerCase() === "staging";
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents:false,
@@ -29,6 +31,15 @@ const nextConfig: NextConfig = {
       { source: "/order", destination: "/pricing", permanent: true },
       { source: "/order/:orderNumber", destination: "/dashboard", permanent: true },
       { source: "/request-quote", destination: "/pricing", permanent: true },
+    ];
+  },
+  async headers() {
+    if (!isStaging) return [];
+    return [
+      {
+        source: "/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
     ];
   },
   turbopack: {

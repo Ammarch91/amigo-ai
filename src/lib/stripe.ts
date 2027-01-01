@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { isStaging } from "./environment";
 
 let stripeClient: Stripe | null = null;
 
@@ -6,6 +7,15 @@ export const STRIPE_TRIAL_DAYS = 14;
 
 export function stripeConfigured() {
   return Boolean(process.env.STRIPE_SECRET_KEY);
+}
+
+/**
+ * Guards against a staging deployment accidentally charging real cards with a
+ * live key copied from production. Test-mode keys stay allowed.
+ */
+export function stripeLiveKeyBlocked() {
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  return isStaging() && /^(sk|rk)_live_/.test(key);
 }
 
 export function getStripe() {

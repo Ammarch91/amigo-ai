@@ -11,6 +11,7 @@ import {
 } from "./schema";
 import { decryptSecret, encryptSecret } from "./crypto";
 import { appUrl } from "./app-url";
+import { isStaging } from "./environment";
 import { getProjectOwnerPlan, hasPlanFeature } from "./plans";
 
 export const GOOGLE_SCOPES = [
@@ -619,6 +620,10 @@ export async function sendGmail(input: {
   html?: string;
   replyTo?: string;
 }) {
+  if (isStaging()) {
+    console.info(`[gmail:staging-suppressed] to=${input.to} subject=${input.subject}`);
+    throw new Error("Staging environment: Gmail delivery is disabled.");
+  }
   const message = buildGmailRaw(input);
   const raw = Buffer.from(message, "utf8").toString("base64url");
   const res = await fetch(`${GMAIL_ENDPOINT}/users/me/messages/send`, {

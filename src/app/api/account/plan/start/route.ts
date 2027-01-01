@@ -10,6 +10,7 @@ import {
   getStripe,
   STRIPE_TRIAL_DAYS,
   stripeConfigured,
+  stripeLiveKeyBlocked,
 } from "@/lib/stripe";
 
 const schema = z.object({
@@ -25,6 +26,9 @@ export async function POST(req: Request) {
 
   if (!stripeConfigured()) {
     return fail("Payments are not configured yet. Please try again later.", 503);
+  }
+  if (stripeLiveKeyBlocked()) {
+    return fail("Live payments are disabled in staging. Use Stripe test keys.", 503);
   }
 
   const limited = await guardRateLimit(req, `start-plan:${user.id}`, 10, 60_000);

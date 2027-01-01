@@ -1,0 +1,41 @@
+import { afterEach, test, expect } from "bun:test";
+import { appEnv, isStaging } from "../src/lib/environment.ts";
+import { stripeLiveKeyBlocked } from "../src/lib/stripe.ts";
+
+const ENV_KEYS = ["APP_ENV", "STRIPE_SECRET_KEY"];
+const saved = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
+
+afterEach(() => {
+  for (const key of ENV_KEYS) {
+    if (saved[key] === undefined) delete process.env[key];
+    else process.env[key] = saved[key];
+  }
+});
+
+test("appEnv honours APP_ENV and defaults production builds to production", () => {
+  delete process.env.APP_ENV;
+  expect(appEnv()).toBe(process.env.NODE_ENV === "production" ? "production" : "development");
+
+  process.env.APP_ENV = "staging";
+  expect(appEnv()).toBe("staging");
+  expect(isStaging()).toBe(true);
+
+  process.env.APP_ENV = "STAGING";
+  expect(isStaging()).toBe(true);
+
+  process.env.APP_ENV = "nonsense";
+  expect(isStaging()).toBe(false);
+});
+
+test("live Stripe keys are refused in staging but allowed in production", () => {
+  process.env.APP_ENV = "staging";
+  process.env.STRIPE_SECRET_KEY = "sk_live_123";
+  expect(stripeLiveKeyBlocked()).toBe(true);
+
+  process.env.STRIPE_SECRET_KEY = "sk_test_123";
+  expect(stripeLiveKeyBlocked()).toBe(false);
+
+  process.env.STRIPE_SECRET_KEY = "sk_live_123";
+  process.env.APP_ENV = "production";
+  expect(stripeLiveKeyBlocked()).toBe(false);
+});

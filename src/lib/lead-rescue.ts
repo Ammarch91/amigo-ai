@@ -24,6 +24,7 @@ import { sendEmail } from "./email";
 import { aiConfigured, chatCompletion } from "./ai";
 import { getAccessToken, getConnection, sendGmail } from "./google";
 import { appUrl } from "./app-url";
+import { isStaging } from "./environment";
 import { renderLeadRescueEmail } from "./email-html";
 
 export type RescueStep = { hours: number; subject: string; body: string };
@@ -978,6 +979,16 @@ async function deliverEmail(input: {
   html?: string;
   replyTo?: string;
 }): Promise<DeliveryResult> {
+  if (isStaging()) {
+    console.info(
+      `[lead-rescue:staging-suppressed] to=${input.to} subject=${input.subject}`,
+    );
+    return {
+      delivered: false,
+      provider: "console",
+      detail: "Staging environment: outbound email is suppressed.",
+    };
+  }
   const plan = await getProjectOwnerPlan(input.projectId);
   if (plan && hasPlanFeature(plan, "gmailSheets")) {
     const connection = await getConnection(input.ownerId);

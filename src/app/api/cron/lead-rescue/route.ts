@@ -1,5 +1,6 @@
 import { fail, ok } from "@/lib/api";
 import { processDueRescues } from "@/lib/lead-rescue";
+import { isStaging } from "@/lib/environment";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -17,6 +18,10 @@ function authorized(req: Request) {
 }
 
 async function run(req: Request) {
+  if (isStaging()) {
+    // Staging runs on a copy of production data; never email real leads from it.
+    return fail("Lead Rescue scheduler is disabled in staging.", 403);
+  }
   if (!authorized(req)) return fail("Not authorized.", 401);
 
   const url = new URL(req.url);

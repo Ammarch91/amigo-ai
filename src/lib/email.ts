@@ -1,4 +1,5 @@
 import { getSettings } from "./settings";
+import { isStaging } from "./environment";
 
 type EmailInput = {
   to: string;
@@ -18,6 +19,17 @@ type EmailResult = { delivered: boolean; provider: string; detail: string };
  * To enable real delivery, set EMAIL_PROVIDER=resend and RESEND_API_KEY.
  */
 export async function sendEmail(input: EmailInput): Promise<EmailResult> {
+  if (isStaging()) {
+    console.info(
+      `[email:staging-suppressed] to=${input.to} subject=${input.subject}\n${input.body}`,
+    );
+    return {
+      delivered: false,
+      provider: "console",
+      detail: "Staging environment: outbound email is suppressed.",
+    };
+  }
+
   const settings = await getSettings();
   const envProvider = process.env.EMAIL_PROVIDER?.toLowerCase();
   const provider = (envProvider || settings.emailNotifications.provider).toLowerCase();
