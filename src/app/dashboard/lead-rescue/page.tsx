@@ -69,11 +69,11 @@ export default async function LeadRescuePage({
         {header}
         <div className="brand-panel relative overflow-hidden p-8 sm:p-10">
           <div
-            className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl"
+            className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-orange-500/20 blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-orange-400/10 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative max-w-2xl">
@@ -99,7 +99,7 @@ export default async function LeadRescuePage({
                 "Monthly recovered-lead reporting",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -323,12 +323,12 @@ export default async function LeadRescuePage({
       ) : null}
 
       {replyDetection.ready ? (
-        <p className="mb-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3 text-xs text-emerald-200/90">
+        <p className="mb-5 flex items-start gap-2.5 rounded-2xl border border-orange-500/20 bg-orange-500/[0.04] px-4 py-3 text-xs text-orange-200/90">
           <MailCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             Reply detection is on. When a lead replies to a follow-up, their sequence stops
             automatically and counts as recovered. Replies arrive at{" "}
-            <span className="text-emerald-100">reply+…@{replyDetection.inboundDomain}</span>.
+            <span className="text-orange-100">reply+…@{replyDetection.inboundDomain}</span>.
           </span>
         </p>
       ) : (
@@ -352,21 +352,21 @@ export default async function LeadRescuePage({
           value={active.toLocaleString()}
           hint="Leads currently being followed up"
           icon={<Zap className="h-4 w-4" aria-hidden="true" />}
-          tone="mint"
+          tone="orange"
         />
         <StatCard
           label="Emails sent"
           value={sent30.toLocaleString()}
           hint="Delivered in the last 30 days"
           icon={<MailCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="teal"
+          tone="amber"
         />
         <StatCard
           label="Recovered leads"
           value={recovered.toLocaleString()}
           hint="Booked, replied or converted"
           icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="emerald"
+          tone="green"
         />
         <StatCard
           label="Completed sequences"
@@ -421,7 +421,7 @@ export default async function LeadRescuePage({
           </span>
           <span>
             {campaign.enabled ? (
-              <span className="text-emerald-300">Autopilot on</span>
+              <span className="text-orange-300">Autopilot on</span>
             ) : (
               <span className="text-zinc-400">Autopilot off</span>
             )}

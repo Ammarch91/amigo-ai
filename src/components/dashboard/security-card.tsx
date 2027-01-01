@@ -252,13 +252,13 @@ export function SecurityCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-medium text-white">
-              <MailCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+              <MailCheck className="h-4 w-4 text-orange-300" aria-hidden="true" />
               Email address
             </p>
             <p className="mt-1 truncate text-sm text-zinc-400">{email}</p>
             <p className="mt-1 text-xs">
               {emailVerified ? (
-                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-orange-300">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Verified
                 </span>
@@ -290,12 +290,12 @@ export function SecurityCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-medium text-white">
-              <Smartphone className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+              <Smartphone className="h-4 w-4 text-orange-300" aria-hidden="true" />
               Two-factor authentication
             </p>
             <p className="mt-1 text-xs">
               {twoFactorEnabled ? (
-                <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 text-orange-300">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   On — a code is required at every sign-in
                 </span>
@@ -416,7 +416,7 @@ export function SecurityCard({
                     <button
                       type="button"
                       onClick={() => copy(backupCodes.join("\n"), "Backup codes")}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-orange-300 hover:text-orange-200"
                     >
                       <Copy className="h-3 w-3" aria-hidden="true" />
                       Copy all codes
@@ -488,7 +488,7 @@ export function SecurityCard({
             <button
               type="button"
               onClick={() => copy(backupCodes.join("\n"), "Backup codes")}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs text-orange-300 hover:text-orange-200"
             >
               <Copy className="h-3 w-3" aria-hidden="true" />
               Copy all codes

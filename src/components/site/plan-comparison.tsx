@@ -86,7 +86,7 @@ function CellValue({ cell }: { cell: Cell }) {
   return (
     <span className="inline-flex flex-col gap-1">
       <span className="inline-flex items-center gap-1.5 text-sm text-zinc-200">
-        <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+        <Check className="h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
         {cell.text ?? <span className="sr-only">Included</span>}
       </span>
       {cell.hint ? <span className="text-xs text-zinc-500">{cell.hint}</span> : null}
@@ -129,7 +129,7 @@ export function PlanComparison({ plans }: { plans: PublicPricingPlan[] }) {
                   <span className="inline-flex items-center gap-1.5">
                     {plan.name}
                     {plan.isFeatured ? (
-                      <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-200">
+                      <span className="rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-200">
                         Popular
                       </span>
                     ) : null}

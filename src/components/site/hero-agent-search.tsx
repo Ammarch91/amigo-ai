@@ -117,9 +117,9 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
   return (
     <div className="mx-auto mt-10 w-full max-w-4xl" ref={containerRef}>
       <div className="relative">
-        <div className="brand-card border-emerald-500/25 p-2 shadow-[0_30px_90px_-45px_rgba(16,185,129,0.85)]">
+        <div className="brand-card border-orange-500/25 p-2 shadow-[0_30px_90px_-45px_rgba(249,115,22,0.85)]">
           <div className="flex items-center gap-2">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
               <Search className="h-5 w-5" aria-hidden="true" />
             </span>
             <label htmlFor="hero-agent-search" className="sr-only">
@@ -147,7 +147,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
                 else inputRef.current?.focus();
               }}
               disabled={!query.trim()}
-              className="brand-glow hidden shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40 sm:inline-flex"
+              className="brand-glow hidden shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40 sm:inline-flex"
             >
               Find it <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -168,13 +168,13 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
                         onMouseEnter={() => setActiveIndex(index)}
                         onClick={() => choose(template)}
                         className={`flex w-full items-start gap-3 px-4 py-3 text-left transition ${
-                          isActive ? "bg-emerald-500/15" : "hover:bg-white/5"
+                          isActive ? "bg-orange-500/15" : "hover:bg-white/5"
                         }`}
                       >
                         <span
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                             isActive
-                              ? "bg-emerald-500/25 text-emerald-200"
+                              ? "bg-orange-500/25 text-orange-200"
                               : "bg-white/5 text-zinc-400"
                           }`}
                         >
@@ -212,7 +212,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
                 </p>
                 <Link
                   href="/auth/sign-up"
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-orange-300 hover:text-orange-200"
                 >
                   Create a custom assistant <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
@@ -234,7 +234,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
               setOpen(true);
               inputRef.current?.focus();
             }}
-            className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-emerald-500/40 hover:text-white"
+            className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-orange-500/40 hover:text-white"
           >
             {suggestion}
           </button>

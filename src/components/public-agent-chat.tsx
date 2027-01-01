@@ -32,11 +32,11 @@ type PublicAgent = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none disabled:opacity-60";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-orange-500/60 focus:outline-none disabled:opacity-60";
 
 const brandGradient = {
   backgroundImage:
-    "linear-gradient(120deg, var(--brand-from, #059669), var(--brand-to, #14b8a6))",
+    "linear-gradient(120deg, var(--brand-from, #ea580c), var(--brand-to, #fb923c))",
 } as const;
 
 function newSessionId() {
@@ -47,8 +47,8 @@ function newSessionId() {
 }
 
 const brandTint = {
-  backgroundColor: "color-mix(in srgb, var(--brand-from, #059669) 16%, transparent)",
-  color: "var(--brand-from, #34d399)",
+  backgroundColor: "color-mix(in srgb, var(--brand-from, #ea580c) 16%, transparent)",
+  color: "var(--brand-from, #fb923c)",
 } as const;
 
 
@@ -382,7 +382,7 @@ export function PublicAgentChat({
               key={question}
               type="button"
               onClick={() => void sendMessage(question)}
-              className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200 transition hover:bg-emerald-500/20"
+              className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 text-xs text-orange-200 transition hover:bg-orange-500/20"
             >
               {question}
             </button>
@@ -391,7 +391,7 @@ export function PublicAgentChat({
       )}
 
       {leadSent && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <div className="mt-4 flex items-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-200">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> Thanks! Your details were sent — the team
           will follow up.
         </div>
@@ -410,7 +410,7 @@ export function PublicAgentChat({
           <button
             type="button"
             onClick={() => setLeadOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-medium text-orange-200 transition hover:bg-orange-500/20"
           >
             <UserPlus className="h-3.5 w-3.5" /> Share your details
           </button>
@@ -563,7 +563,7 @@ export function PublicAgentChat({
             maxLength={2000}
             autoComplete="off"
             disabled={sending}
-            className="min-w-0 flex-1 rounded-xl border px-3.5 py-2.5 text-sm outline-none transition placeholder:text-current placeholder:opacity-50 focus:ring-2 focus:ring-emerald-500/15 disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-xl border px-3.5 py-2.5 text-sm outline-none transition placeholder:text-current placeholder:opacity-50 focus:ring-2 focus:ring-orange-500/15 disabled:opacity-60"
             style={{
               backgroundColor: design.inputBackground,
               borderColor: design.borderColor,
@@ -586,7 +586,7 @@ export function PublicAgentChat({
               disabled={sending}
               aria-label="Start a new chat"
               title="Start a new chat"
-              className="rounded-xl border p-2.5 text-zinc-400 transition hover:border-emerald-500/40 hover:text-white disabled:opacity-50"
+              className="rounded-xl border p-2.5 text-zinc-400 transition hover:border-orange-500/40 hover:text-white disabled:opacity-50"
               style={{ borderColor: design.borderColor }}
             >
               <RotateCcw className="h-4 w-4" />
@@ -707,7 +707,7 @@ function BookingPanel({
   if (confirmed) {
     return (
       <div
-        className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+        className="mt-4 flex items-start gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-200"
         aria-live="polite"
       >
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
@@ -731,7 +731,7 @@ function BookingPanel({
         <button
           type="button"
           onClick={() => void openBooking()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/20"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-medium text-orange-200 transition hover:bg-orange-500/20"
         >
           <CalendarClock className="h-3.5 w-3.5" /> Book a call
         </button>
@@ -743,7 +743,7 @@ function BookingPanel({
     <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" />
           <div>
             <h2 className="text-sm font-semibold text-white">Book a call</h2>
             <p className="mt-0.5 text-xs text-zinc-500">
@@ -792,8 +792,8 @@ function BookingPanel({
                 }}
                 className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-1.5 text-xs transition ${
                   day === dateKey
-                    ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-100"
-                    : "border-white/10 text-zinc-400 hover:border-emerald-500/30 hover:text-white"
+                    ? "border-orange-500/60 bg-orange-500/15 text-orange-100"
+                    : "border-white/10 text-zinc-400 hover:border-orange-500/30 hover:text-white"
                 }`}
               >
                 {formatDay(dateKey)}
@@ -810,8 +810,8 @@ function BookingPanel({
                 aria-pressed={selected === slot.start}
                 className={`min-h-[40px] rounded-lg border px-2 py-1.5 text-xs transition ${
                   selected === slot.start
-                    ? "border-emerald-500 bg-emerald-500/20 text-white"
-                    : "border-white/10 text-zinc-300 hover:border-emerald-500/40 hover:bg-white/5"
+                    ? "border-orange-500 bg-orange-500/20 text-white"
+                    : "border-white/10 text-zinc-300 hover:border-orange-500/40 hover:bg-white/5"
                 }`}
               >
                 {formatTime(slot.start)}

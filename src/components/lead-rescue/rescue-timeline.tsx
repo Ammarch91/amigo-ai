@@ -23,7 +23,7 @@ type TimelineEvent = {
 };
 
 const messageStatusStyles: Record<string, string> = {
-  sent: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  sent: "border-orange-500/30 bg-orange-500/10 text-orange-300",
   simulated: "border-amber-500/30 bg-amber-500/10 text-amber-300",
   failed: "border-red-500/30 bg-red-500/10 text-red-300",
   pending: "border-sky-500/30 bg-sky-500/10 text-sky-300",

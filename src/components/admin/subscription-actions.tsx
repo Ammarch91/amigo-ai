@@ -96,7 +96,7 @@ export function SubscriptionActions({
               {pending === "end_trial" && <Loader2 className="h-3 w-3 animate-spin" />}
               {pending === "end_trial" ? "Ending…" : "End trial now"}
             </button>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 pl-2 transition focus-within:border-emerald-500/50">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 pl-2 transition focus-within:border-orange-500/50">
               <input
                 type="number"
                 min={1}
@@ -110,7 +110,7 @@ export function SubscriptionActions({
                 type="button"
                 disabled={pending !== null}
                 onClick={() => act({ action: "extend_trial", days }, "extend_trial")}
-                className="inline-flex items-center gap-1.5 rounded-r-lg px-2.5 py-1.5 text-xs text-emerald-300 transition hover:bg-emerald-500/10 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-r-lg px-2.5 py-1.5 text-xs text-orange-300 transition hover:bg-orange-500/10 disabled:opacity-40"
               >
                 {pending === "extend_trial" && <Loader2 className="h-3 w-3 animate-spin" />}
                 {pending === "extend_trial" ? "Extending…" : "Extend trial"}

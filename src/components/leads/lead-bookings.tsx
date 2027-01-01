@@ -22,7 +22,7 @@ export function LeadBookings({
   return (
     <div className="brand-card p-6">
       <div className="flex items-center gap-2">
-        <CalendarClock className="h-4 w-4 text-emerald-300" />
+        <CalendarClock className="h-4 w-4 text-orange-300" />
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Bookings</h2>
       </div>
       <ul className="mt-4 space-y-3">
@@ -37,7 +37,7 @@ export function LeadBookings({
             <span
               className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                 booking.status === "confirmed"
-                  ? "bg-emerald-500/15 text-emerald-300"
+                  ? "bg-orange-500/15 text-orange-300"
                   : booking.status === "cancelled"
                     ? "bg-red-500/15 text-red-300"
                     : "bg-white/10 text-zinc-400"
@@ -51,7 +51,7 @@ export function LeadBookings({
       {manageHref ? (
         <p className="mt-3 text-xs text-zinc-500">
           Reschedule or cancel from{" "}
-          <Link href={manageHref} className="text-emerald-300 hover:text-emerald-200">
+          <Link href={manageHref} className="text-orange-300 hover:text-orange-200">
             project integrations
           </Link>
           .

@@ -91,7 +91,7 @@ export default async function DashboardProjectPage({
 
       <div className="brand-card relative overflow-hidden p-6">
         <div
-          className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-emerald-500/15 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-orange-500/15 blur-3xl"
           aria-hidden="true"
         />
         <div className="relative flex items-start gap-3.5">
@@ -149,7 +149,7 @@ export default async function DashboardProjectPage({
           action={
             <Link
               href={`/dashboard/conversations?project=${project.id}`}
-              className="inline-flex items-center gap-1.5 text-xs text-emerald-300 transition hover:text-emerald-200"
+              className="inline-flex items-center gap-1.5 text-xs text-orange-300 transition hover:text-orange-200"
             >
               View conversations <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -167,21 +167,21 @@ export default async function DashboardProjectPage({
             label="Leads captured"
             value={String(analytics.leads)}
             icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
-            tone="emerald"
+            tone="green"
           />
           <StatCard
             label="Conversion"
             value={`${analytics.conversionRate}%`}
             hint={`${analytics.converted} of ${analytics.conversations} chats`}
             icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            tone="mint"
+            tone="orange"
           />
           <StatCard
             label="Bookings"
             value={String(analytics.bookings)}
             hint="Confirmed calls"
             icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-            tone="teal"
+            tone="amber"
           />
         </div>
         <div className="mt-4">

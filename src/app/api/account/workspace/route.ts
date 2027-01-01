@@ -108,10 +108,10 @@ export async function PATCH(req: Request) {
     const input = parsed.data;
 
     if (input.primaryColor !== undefined && !isValidHexColor(input.primaryColor)) {
-      return fail("Primary colour must be a hex value like #059669.", 422);
+      return fail("Primary colour must be a hex value like #ea580c.", 422);
     }
     if (input.accentColor !== undefined && !isValidHexColor(input.accentColor)) {
-      return fail("Accent colour must be a hex value like #14b8a6.", 422);
+      return fail("Accent colour must be a hex value like #fb923c.", 422);
     }
 
     const plan = await getUserPlan(auth.session.user.id);

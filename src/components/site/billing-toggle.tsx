@@ -25,9 +25,9 @@ export function BillingToggle({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(cycle)}
-            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 ${
+            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 ${
               active
-                ? "bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-[0_10px_28px_-14px_rgba(16,185,129,0.95)]"
+                ? "bg-gradient-to-r from-orange-700 to-orange-800 text-white shadow-[0_10px_28px_-14px_rgba(249,115,22,0.95)]"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -35,7 +35,7 @@ export function BillingToggle({
             {cycle === "yearly" && maxSavings > 0 && (
               <span
                 className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                  active ? "bg-white/20 text-white" : "bg-emerald-500/15 text-emerald-300"
+                  active ? "bg-white/20 text-white" : "bg-orange-500/15 text-orange-300"
                 }`}
               >
                 Save {maxSavings}%

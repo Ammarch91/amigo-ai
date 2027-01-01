@@ -55,7 +55,7 @@ export default async function MyProjectsPage() {
         action={<NewProjectForm hasAccess={plan.hasAccess} />}
       />
 
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/20 bg-gradient-to-r from-emerald-500/[0.12] via-white/[0.03] to-teal-500/[0.07] p-5">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-gradient-to-r from-orange-500/[0.12] via-white/[0.03] to-orange-400/[0.07] p-5">
         <div className="flex min-w-0 items-start gap-3">
           <span className="brand-icon-chip">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -80,14 +80,14 @@ export default async function MyProjectsPage() {
                     ? Math.min(100, Math.round((assistantCount / assistantLimit) * 100))
                     : 100
                 }
-                className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-emerald-500 [&>[data-slot=progress-indicator]]:to-teal-500"
+                className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
               />
             ) : null}
           </div>
         </div>
         <Link
           href="/dashboard/plan"
-          className="shrink-0 text-xs font-medium text-emerald-300 transition hover:text-emerald-200"
+          className="shrink-0 text-xs font-medium text-orange-300 transition hover:text-orange-200"
         >
           {!plan.hasAccess
             ? "See plans"
@@ -111,7 +111,7 @@ export default async function MyProjectsPage() {
             return (
               <article
                 key={project.id}
-                className="brand-card group p-6 transition duration-300 hover:border-emerald-500/30"
+                className="brand-card group p-6 transition duration-300 hover:border-orange-500/30"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-3.5">
@@ -151,7 +151,7 @@ export default async function MyProjectsPage() {
                     ) : null}
                     <Link
                       href={`/dashboard/projects/${project.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:border-emerald-400/60 hover:bg-emerald-500/20"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-orange-500/40 bg-orange-500/10 px-3.5 py-1.5 text-xs font-medium text-orange-200 transition hover:border-orange-400/60 hover:bg-orange-500/20"
                     >
                       {agent ? "Open assistant" : "Configure assistant"}
                     </Link>

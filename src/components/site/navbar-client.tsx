@@ -21,7 +21,7 @@ function isActive(pathname: string, href: string) {
 function linkClass(active: boolean): string {
   return `rounded-full px-4 py-2 text-sm transition ${
     active
-      ? "bg-gradient-to-r from-emerald-700 to-teal-700 font-semibold text-white shadow-[0_10px_26px_-14px_rgba(16,185,129,0.95)]"
+      ? "bg-gradient-to-r from-orange-700 to-orange-800 font-semibold text-white shadow-[0_10px_26px_-14px_rgba(249,115,22,0.95)]"
       : "text-zinc-400 hover:bg-white/5 hover:text-white"
   }`;
 }
@@ -37,13 +37,13 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-50 px-3 pb-2 pt-3 sm:px-4 sm:pb-3 sm:pt-4">
       <div className="mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] flex-col gap-2">
-        <div className="flex h-14 items-center gap-2 rounded-full border border-white/10 bg-[#111a28]/80 px-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_44px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:gap-3 sm:px-3">
+        <div className="flex h-14 items-center gap-2 rounded-full border border-white/10 bg-[#1a1a1a]/80 px-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_44px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl sm:gap-3 sm:px-3">
           <Link
             href="/"
             aria-label="Amigo AI home"
             className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5 text-white"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-700 to-teal-700 shadow-[0_8px_20px_-10px_rgba(16,185,129,0.95)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-orange-800 shadow-[0_8px_20px_-10px_rgba(249,115,22,0.95)]">
               <Hexagon className="h-4 w-4 text-white" strokeWidth={2} aria-hidden="true" />
             </span>
             <span className="text-[17px] font-bold tracking-tight">
@@ -77,7 +77,7 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
             </Link>
             <Link
               href={cta.href}
-              className="rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_26px_-12px_rgba(16,185,129,0.95)] transition hover:opacity-90"
+              className="rounded-full bg-gradient-to-r from-orange-700 to-orange-800 px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_26px_-12px_rgba(249,115,22,0.95)] transition hover:opacity-90"
             >
               {cta.label}
             </Link>
@@ -97,7 +97,7 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
         {open ? (
           <div
             id="site-mobile-menu"
-            className="w-full rounded-3xl border border-white/10 bg-[#111a28]/95 p-2 shadow-2xl backdrop-blur-xl lg:hidden"
+            className="w-full rounded-3xl border border-white/10 bg-[#1a1a1a]/95 p-2 shadow-2xl backdrop-blur-xl lg:hidden"
           >
             <nav className="flex flex-col" aria-label="Mobile">
               {links.map((link) => (
@@ -114,7 +114,7 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
               <Link
                 href={signedIn ? "/dashboard" : "/auth/sign-in"}
                 onClick={() => setOpen(false)}
-                className="mt-1 rounded-full px-4 py-2 text-sm text-emerald-300 transition hover:bg-white/5 hover:text-emerald-200"
+                className="mt-1 rounded-full px-4 py-2 text-sm text-orange-300 transition hover:bg-white/5 hover:text-orange-200"
               >
                 Client Portal
               </Link>

@@ -71,7 +71,7 @@ export default async function AdminBookingsPage() {
                         {booking.leadId ? (
                           <Link
                             href={`/admin/leads/${booking.leadId}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.02] px-2.5 py-1.5 text-xs text-white transition hover:border-emerald-500/40 hover:bg-white/5"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.02] px-2.5 py-1.5 text-xs text-white transition hover:border-orange-500/40 hover:bg-white/5"
                           >
                             View lead
                           </Link>

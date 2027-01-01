@@ -196,7 +196,7 @@ export function AgentTestChat({
     <section className="brand-card p-5 sm:p-6" aria-labelledby="agent-test-heading">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
             <MessageSquare className="h-5 w-5" />
           </span>
           <div>
@@ -269,9 +269,9 @@ export function AgentTestChat({
       ) : (
         <>
           {agent.status === "ready" && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-500/20 bg-orange-500/[0.06] px-4 py-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-emerald-200">Public chat is live</p>
+                <p className="text-xs font-medium text-orange-200">Public chat is live</p>
                 <a
                   href={`/a/${projectId}`}
                   target="_blank"
@@ -309,7 +309,7 @@ export function AgentTestChat({
                 type="button"
                 onClick={() => void markReady()}
                 disabled={markingReady}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/25 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500/15 px-3 py-1.5 text-xs font-medium text-orange-200 transition hover:bg-orange-500/25 disabled:opacity-50"
               >
                 {markingReady ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -335,7 +335,7 @@ export function AgentTestChat({
             className="mt-4 max-h-[420px] space-y-3 overflow-y-auto rounded-xl border border-white/10 bg-black/20 p-4"
           >
             <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
                 <Bot className="h-4 w-4" />
               </span>
               <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">
@@ -346,7 +346,7 @@ export function AgentTestChat({
             {messages.map((message, index) =>
               message.role === "user" ? (
                 <div key={index} className="flex items-start justify-end gap-2.5">
-                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-gradient-to-r from-emerald-700 to-teal-700 px-3.5 py-2.5 text-sm leading-relaxed text-white">
+                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-gradient-to-r from-orange-700 to-orange-800 px-3.5 py-2.5 text-sm leading-relaxed text-white">
                     {message.content}
                   </div>
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
@@ -355,7 +355,7 @@ export function AgentTestChat({
                 </div>
               ) : (
                 <div key={index} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
                     <Bot className="h-4 w-4" />
                   </span>
                   <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">
@@ -367,7 +367,7 @@ export function AgentTestChat({
 
             {sending && (
               <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
                   <Bot className="h-4 w-4" />
                 </span>
                 <div className="flex items-center gap-2 rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm text-zinc-400">
@@ -396,7 +396,7 @@ export function AgentTestChat({
                     type="button"
                     onClick={() => void sendMessage(question)}
                     disabled={sending}
-                    className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200 transition hover:bg-emerald-500/20 disabled:opacity-50"
+                    className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 text-xs text-orange-200 transition hover:bg-orange-500/20 disabled:opacity-50"
                   >
                     {question}
                   </button>
@@ -423,12 +423,12 @@ export function AgentTestChat({
               maxLength={4000}
               autoComplete="off"
               disabled={sending}
-              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none disabled:opacity-60"
+              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-orange-500/60 focus:outline-none disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               <span className="hidden sm:inline">{sending ? "Sending…" : "Send"}</span>

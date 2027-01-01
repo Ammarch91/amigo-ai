@@ -45,7 +45,7 @@ type GoogleStatus = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-500 disabled:opacity-60";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500 disabled:opacity-60";
 
 const DURATIONS = [15, 30, 45, 60];
 const HOURS = Array.from({ length: 25 }, (_, index) => index);
@@ -70,7 +70,7 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition disabled:opacity-50 ${
-        checked ? "border-emerald-400/60 bg-emerald-500/70" : "border-white/15 bg-white/10"
+        checked ? "border-orange-400/60 bg-orange-500/70" : "border-white/15 bg-white/10"
       }`}
     >
       <span
@@ -292,7 +292,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
     <section className="space-y-5">
       <div className="brand-card p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
             <PlugZap className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -315,7 +315,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
               <li>
                 Add this authorized redirect URI:
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <code className="max-w-full break-all rounded-lg bg-black/40 px-3 py-2 text-xs text-emerald-200">
+                  <code className="max-w-full break-all rounded-lg bg-black/40 px-3 py-2 text-xs text-orange-200">
                     {status.redirectUri}
                   </code>
                   <button
@@ -329,8 +329,8 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
                 </div>
               </li>
               <li>
-                Set <code className="text-emerald-200">GOOGLE_CLIENT_ID</code> and{" "}
-                <code className="text-emerald-200">GOOGLE_CLIENT_SECRET</code> in the app
+                Set <code className="text-orange-200">GOOGLE_CLIENT_ID</code> and{" "}
+                <code className="text-orange-200">GOOGLE_CLIENT_SECRET</code> in the app
                 environment, then reload this page.
               </li>
             </ol>
@@ -346,7 +346,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
             </div>
             <a
               href={`/api/google/connect?projectId=${projectId}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
             >
               <ExternalLink className="h-4 w-4" /> Connect Google account
             </a>
@@ -356,7 +356,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
                 exact URI under Authorized redirect URIs for your OAuth client:
               </p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <code className="max-w-full break-all rounded-lg bg-black/40 px-3 py-2 text-xs text-emerald-200">
+                <code className="max-w-full break-all rounded-lg bg-black/40 px-3 py-2 text-xs text-orange-200">
                   {status.redirectUri}
                 </code>
                 <button
@@ -380,7 +380,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
                 <span
                   className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                     status.connection.scopeReady
-                      ? "bg-emerald-500/15 text-emerald-300"
+                      ? "bg-orange-500/15 text-orange-300"
                       : "bg-amber-500/15 text-amber-300"
                   }`}
                 >
@@ -395,7 +395,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
               {!status.connection.scopeReady && (
                 <a
                   href={`/api/google/connect?projectId=${projectId}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-200 transition hover:bg-emerald-500/20"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs text-orange-200 transition hover:bg-orange-500/20"
                 >
                   <ExternalLink className="h-3.5 w-3.5" /> Reconnect
                 </a>
@@ -422,7 +422,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
         <div className="brand-card p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                 <CalendarClock className="h-4.5 w-4.5" />
               </span>
               <div>
@@ -440,9 +440,9 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
             />
           </div>
           {!canBook ? (
-            <p className="mt-3 text-xs text-emerald-300">
+            <p className="mt-3 text-xs text-orange-300">
               Calendar booking isn&apos;t included in your plan.{" "}
-              <Link href="/dashboard/plan" className="underline hover:text-emerald-200">
+              <Link href="/dashboard/plan" className="underline hover:text-orange-200">
                 Upgrade to unlock
               </Link>
             </p>
@@ -544,7 +544,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
         <div className="brand-card p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                 <Mail className="h-4.5 w-4.5" />
               </span>
               <div>
@@ -562,9 +562,9 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
             />
           </div>
           {!canGmail ? (
-            <p className="mt-3 text-xs text-emerald-300">
+            <p className="mt-3 text-xs text-orange-300">
               Gmail and Google Sheets notifications aren&apos;t included in your plan.{" "}
-              <Link href="/dashboard/plan" className="underline hover:text-emerald-200">
+              <Link href="/dashboard/plan" className="underline hover:text-orange-200">
                 Upgrade to unlock
               </Link>
             </p>
@@ -630,7 +630,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
           Save Google settings

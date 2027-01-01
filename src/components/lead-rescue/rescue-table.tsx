@@ -42,7 +42,7 @@ const stopReasonLabels: Record<string, string> = {
 function StatusPill({ status, stopReason }: { status: string; stopReason: string }) {
   if (status === "active") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-0.5 text-xs font-medium text-orange-300">
         <MailCheck className="h-3 w-3" aria-hidden="true" /> Active
       </span>
     );
@@ -89,13 +89,13 @@ export function RescueTable({ rows }: { rows: RescueRow[] }) {
               <tr key={row.id} className="transition hover:bg-white/[0.025]">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-semibold text-emerald-200">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-semibold text-orange-200">
                       {row.leadName.trim().slice(0, 1).toUpperCase() || "?"}
                     </span>
                     <div className="min-w-0">
                       <Link
                         href={`/dashboard/leads/${row.leadId}`}
-                        className="font-medium text-white transition hover:text-emerald-200"
+                        className="font-medium text-white transition hover:text-orange-200"
                       >
                         {row.leadName}
                       </Link>

@@ -13,7 +13,7 @@ export function AnalyticsBars({
   return (
     <div className="brand-card relative overflow-hidden p-5">
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-emerald-700/[0.07] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-orange-700/[0.07] to-transparent"
         aria-hidden="true"
       />
       <div className="relative flex flex-wrap items-center justify-between gap-2">
@@ -23,7 +23,7 @@ export function AnalyticsBars({
           </p>
           <p className="mt-1 text-xs text-zinc-500">Daily chat volume</p>
         </div>
-        <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-200">
+        <span className="rounded-full border border-orange-500/20 bg-orange-500/10 px-2.5 py-1 text-[11px] font-medium text-orange-200">
           {total} in {daily.length} days
         </span>
       </div>
@@ -39,7 +39,7 @@ export function AnalyticsBars({
               <div
                 className={`w-full rounded-t-md transition group-hover:opacity-90 ${
                   point.count > 0
-                    ? "bg-gradient-to-t from-emerald-700 to-teal-400 shadow-[0_0_16px_-4px_rgba(52,211,153,0.6)]"
+                    ? "bg-gradient-to-t from-orange-700 to-orange-300 shadow-[0_0_16px_-4px_rgba(253,186,116,0.6)]"
                     : "bg-white/[0.06]"
                 }`}
                 style={{ height: `${point.count > 0 ? Math.max(8, height) : 5}%` }}

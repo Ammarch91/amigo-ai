@@ -133,7 +133,7 @@ export function DashboardNav({
                 key={item.href}
                 href="/dashboard/plan"
                 title="Upgrade your plan to unlock this feature"
-                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/10 px-3.5 py-2 text-xs font-medium text-zinc-500 transition hover:border-emerald-500/30 hover:text-zinc-300"
+                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/10 px-3.5 py-2 text-xs font-medium text-zinc-500 transition hover:border-orange-500/30 hover:text-zinc-300"
               >
                 <Icon className="h-3.5 w-3.5" />
                 {item.label}
@@ -149,11 +149,11 @@ export function DashboardNav({
               aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                 active
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-white"
-                  : "border-white/10 text-zinc-400 hover:border-emerald-500/30 hover:text-white"
+                  ? "border-orange-500/40 bg-orange-500/15 text-white"
+                  : "border-white/10 text-zinc-400 hover:border-orange-500/30 hover:text-white"
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 ${active ? "text-emerald-300" : ""}`} />
+              <Icon className={`h-3.5 w-3.5 ${active ? "text-orange-300" : ""}`} />
               {item.label}
             </Link>
           );
@@ -192,24 +192,24 @@ export function DashboardNav({
                   aria-current={active ? "page" : undefined}
                   className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
                     active
-                      ? "border-emerald-500/30 bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-teal-500/[0.08] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                      ? "border-orange-500/30 bg-gradient-to-r from-orange-500/20 via-orange-500/10 to-orange-400/[0.08] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                       : "border-transparent text-zinc-400 hover:border-white/10 hover:bg-white/[0.04] hover:text-zinc-100"
                   }`}
                 >
                   {active ? (
                     <span
-                      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-emerald-400 to-teal-400"
+                      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-orange-400 to-orange-300"
                       aria-hidden="true"
                     />
                   ) : null}
                   <Icon
                     className={`h-4 w-4 shrink-0 transition ${
-                      active ? "text-emerald-200" : "group-hover:text-emerald-300"
+                      active ? "text-orange-200" : "group-hover:text-orange-300"
                     }`}
                   />
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {item.badge ? (
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-200">
+                    <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-orange-200">
                       {item.badge}
                     </span>
                   ) : null}

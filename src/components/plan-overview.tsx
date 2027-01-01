@@ -248,8 +248,8 @@ export function PlanOverview({
           onClick={() => void subscribe(plan)}
           className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:opacity-60 ${
             featured
-              ? "brand-glow bg-gradient-to-r from-emerald-700 to-teal-700 text-white hover:opacity-90"
-              : "border border-white/15 text-white hover:border-emerald-500/40 hover:bg-white/5"
+              ? "brand-glow bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
+              : "border border-white/15 text-white hover:border-orange-500/40 hover:bg-white/5"
           }`}
         >
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
@@ -263,7 +263,7 @@ export function PlanOverview({
         <button
           type="button"
           disabled
-          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-300"
+          className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm font-medium text-orange-300"
         >
           <Check className="h-4 w-4" aria-hidden="true" /> Current plan
         </button>
@@ -282,8 +282,8 @@ export function PlanOverview({
         }}
         className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:opacity-60 ${
           plan.isFeatured && !downgrade
-            ? "brand-glow bg-gradient-to-r from-emerald-700 to-teal-700 text-white hover:opacity-90"
-            : "border border-white/15 text-white hover:border-emerald-500/40 hover:bg-white/5"
+            ? "brand-glow bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
+            : "border border-white/15 text-white hover:border-orange-500/40 hover:bg-white/5"
         }`}
       >
         {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
@@ -322,7 +322,7 @@ export function PlanOverview({
       {notice ? (
         <p
           role="status"
-          className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200"
+          className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 text-sm text-orange-200"
         >
           {notice}
         </p>
@@ -446,7 +446,7 @@ export function PlanOverview({
               {usage.webhooks} configured across your projects.
             </p>
             {!current.hasAccess || current.limits.maxWebhooks === 0 ? (
-              <Link href="#plans" className="mt-3 inline-block text-xs text-emerald-300 hover:text-emerald-200">
+              <Link href="#plans" className="mt-3 inline-block text-xs text-orange-300 hover:text-orange-200">
                 See plans
               </Link>
             ) : null}
@@ -459,7 +459,7 @@ export function PlanOverview({
               usage.leadRescue.used >= usage.leadRescue.limit ? (
                 <Link
                   href="#plans"
-                  className="inline-flex items-center gap-1 text-xs text-emerald-300 hover:text-emerald-200"
+                  className="inline-flex items-center gap-1 text-xs text-orange-300 hover:text-orange-200"
                 >
                   Upgrade
                 </Link>
@@ -485,7 +485,7 @@ export function PlanOverview({
                           )
                         : 100
                     }
-                    className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-emerald-500 [&>[data-slot=progress-indicator]]:to-teal-500"
+                    className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
                   />
                 ) : null}
                 <p className="mt-2 text-xs text-zinc-500">
@@ -501,7 +501,7 @@ export function PlanOverview({
                 </p>
                 <Link
                   href="#plans"
-                  className="mt-3 inline-block text-xs text-emerald-300 hover:text-emerald-200"
+                  className="mt-3 inline-block text-xs text-orange-300 hover:text-orange-200"
                 >
                   Compare plans
                 </Link>
@@ -545,12 +545,12 @@ export function PlanOverview({
                 key={plan.id}
                 className={`brand-card relative flex flex-col p-6 ${
                   plan.isFeatured
-                    ? "border-emerald-500/60 shadow-[0_0_60px_-25px_rgba(16,185,129,0.7)]"
+                    ? "border-orange-500/60 shadow-[0_0_60px_-25px_rgba(249,115,22,0.7)]"
                     : ""
                 }`}
               >
                 {plan.isFeatured && !isCurrent ? (
-                  <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
+                  <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-700 to-orange-800 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Recommended
                   </span>
                 ) : null}
@@ -568,7 +568,7 @@ export function PlanOverview({
                   <ul className="mt-5 flex-1 space-y-2.5 text-sm text-zinc-300">
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
                         <span>{feature}</span>
                       </li>
                     ))}
@@ -613,7 +613,7 @@ export function PlanOverview({
                       </td>
                       <td className="px-4 py-3.5 text-zinc-200">
                         {row.href ? (
-                          <Link href={row.href} className="hover:text-emerald-200">
+                          <Link href={row.href} className="hover:text-orange-200">
                             {row.product}
                           </Link>
                         ) : (
@@ -640,7 +640,7 @@ export function PlanOverview({
 
       {confirmPlan ? (
         <AlertDialog open={Boolean(confirmPlan)} onOpenChange={(open) => !open && setConfirmPlan(null)}>
-          <AlertDialogContent className="border-white/10 bg-[#111a28] text-white">
+          <AlertDialogContent className="border-white/10 bg-[#1a1a1a] text-white">
             <AlertDialogHeader>
               <AlertDialogTitle>Downgrade to {confirmPlan.name}?</AlertDialogTitle>
               <AlertDialogDescription className="text-zinc-400">
@@ -663,7 +663,7 @@ export function PlanOverview({
                 Keep current plan
               </AlertDialogCancel>
               <AlertDialogAction
-                className="rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-white hover:opacity-90"
+                className="rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
                 disabled={pendingPlanId !== null}
                 onClick={(event) => {
                   event.preventDefault();
@@ -681,7 +681,7 @@ export function PlanOverview({
       ) : null}
 
       <AlertDialog open={cancelOpen} onOpenChange={(open) => !open && setCancelOpen(false)}>
-        <AlertDialogContent className="border-white/10 bg-[#111a28] text-white">
+        <AlertDialogContent className="border-white/10 bg-[#1a1a1a] text-white">
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel your plan?</AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">
@@ -734,7 +734,7 @@ function UsageCard({
         <p className="text-sm font-medium text-white">{label}</p>
         <p className="mt-2 text-sm text-zinc-400">No active plan</p>
         <p className="mt-1 text-xs text-zinc-500">{description}</p>
-        <Link href="#plans" className="mt-3 inline-block text-xs text-emerald-300 hover:text-emerald-200">
+        <Link href="#plans" className="mt-3 inline-block text-xs text-orange-300 hover:text-orange-200">
           See plans
         </Link>
       </div>
@@ -760,11 +760,11 @@ function UsageCard({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium text-white">{label}</p>
         {atLimit ? (
-          <Link href="#plans" className="inline-flex items-center gap-1 text-xs text-emerald-300 hover:text-emerald-200">
+          <Link href="#plans" className="inline-flex items-center gap-1 text-xs text-orange-300 hover:text-orange-200">
             Upgrade
           </Link>
         ) : near ? (
-          <Link href="#plans" className="inline-flex items-center gap-1 text-xs text-emerald-300 hover:text-emerald-200">
+          <Link href="#plans" className="inline-flex items-center gap-1 text-xs text-orange-300 hover:text-orange-200">
             Need more?
           </Link>
         ) : null}
@@ -777,7 +777,7 @@ function UsageCard({
       </p>
       <Progress
         value={percent}
-        className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-emerald-500 [&>[data-slot=progress-indicator]]:to-teal-500"
+        className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
       />
       <p className="mt-2 text-xs text-zinc-500">{description}</p>
     </div>

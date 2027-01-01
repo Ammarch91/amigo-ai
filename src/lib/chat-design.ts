@@ -70,18 +70,18 @@ export const DEFAULT_CHAT_DESIGN: ChatDesign = {
   teaserText: "",
   launcherSide: "right",
   launcherVertical: "bottom",
-  panelBackground: "#111a28",
-  windowBackground: "#060d16",
-  headerBackground: "#111a28",
+  panelBackground: "#1a1a1a",
+  windowBackground: "#0d0d0d",
+  headerBackground: "#1a1a1a",
   headerText: "#ffffff",
-  textColor: "#e6eef2",
-  botBubbleBackground: "#1a2433",
-  inputBackground: "#182333",
-  inputText: "#dbe5ea",
+  textColor: "#f2f2f2",
+  botBubbleBackground: "#262626",
+  inputBackground: "#232323",
+  inputText: "#e5e5e5",
   sendButtonStyle: "gradient",
-  sendButtonBackground: "#047857",
+  sendButtonBackground: "#c2410c",
   sendButtonText: "#ffffff",
-  borderColor: "#243044",
+  borderColor: "#333333",
 };
 
 export function defaultChatDesign(): ChatDesign {
@@ -116,7 +116,7 @@ export function chatSurfaceStyle(surface: ChatSurface): CSSProperties {
     case "glow":
       return {
         backgroundImage:
-          "radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--brand-from, #059669) 30%, transparent), transparent 60%), radial-gradient(110% 85% at 95% 5%, color-mix(in srgb, var(--brand-to, #14b8a6) 24%, transparent), transparent 55%)",
+          "radial-gradient(120% 90% at 10% 0%, color-mix(in srgb, var(--brand-from, #ea580c) 30%, transparent), transparent 60%), radial-gradient(110% 85% at 95% 5%, color-mix(in srgb, var(--brand-to, #fb923c) 24%, transparent), transparent 55%)",
       };
     case "grid":
       return {
@@ -139,7 +139,7 @@ export function sendButtonStyle(design: ChatDesign): CSSProperties {
   }
   return {
     backgroundImage:
-      "linear-gradient(120deg, var(--brand-from, #059669), var(--brand-to, #14b8a6))",
+      "linear-gradient(120deg, var(--brand-from, #ea580c), var(--brand-to, #fb923c))",
     color: design.sendButtonText,
   };
 }
@@ -170,23 +170,23 @@ export type ChatDesignPreset = {
 export const CHAT_DESIGN_PRESETS: ChatDesignPreset[] = [
   {
     id: "midnight",
-    name: "Mint",
-    description: "Fresh mint and teal on deep navy. The Amigo default.",
-    primaryColor: "#047857",
-    accentColor: "#14b8a6",
+    name: "Ember",
+    description: "Charcoal surfaces with a warm orange accent. The Amigo default.",
+    primaryColor: "#c2410c",
+    accentColor: "#fb923c",
     design: {
       bubbleStyle: "rounded",
       surface: "plain",
       font: "sans",
-      panelBackground: "#111a28",
-      windowBackground: "#060d16",
-      headerBackground: "#111a28",
+      panelBackground: "#1a1a1a",
+      windowBackground: "#0d0d0d",
+      headerBackground: "#1a1a1a",
       headerText: "#ffffff",
-      textColor: "#e6eef2",
-      botBubbleBackground: "#1a2433",
-      inputBackground: "#182333",
-      inputText: "#dbe5ea",
-      borderColor: "#243044",
+      textColor: "#f2f2f2",
+      botBubbleBackground: "#262626",
+      inputBackground: "#232323",
+      inputText: "#e5e5e5",
+      borderColor: "#333333",
     },
   },
   {

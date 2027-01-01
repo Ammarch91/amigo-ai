@@ -121,21 +121,21 @@ export default async function DashboardLeadDetailPage({
             <dl className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
                 <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
-                  <Mail className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Email
+                  <Mail className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" /> Email
                 </dt>
                 <dd className="mt-1.5 break-all text-sm text-zinc-200">
-                  <a href={`mailto:${lead.email}`} className="text-emerald-300 hover:text-emerald-200">
+                  <a href={`mailto:${lead.email}`} className="text-orange-300 hover:text-orange-200">
                     {lead.email}
                   </a>
                 </dd>
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
                 <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
-                  <Phone className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Phone
+                  <Phone className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" /> Phone
                 </dt>
                 <dd className="mt-1.5 text-sm text-zinc-200">
                   {lead.phone ? (
-                    <a href={`tel:${lead.phone}`} className="text-emerald-300 hover:text-emerald-200">
+                    <a href={`tel:${lead.phone}`} className="text-orange-300 hover:text-orange-200">
                       {lead.phone}
                     </a>
                   ) : (
@@ -145,13 +145,13 @@ export default async function DashboardLeadDetailPage({
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
                 <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
-                  <CalendarClock className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Received
+                  <CalendarClock className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" /> Received
                 </dt>
                 <dd className="mt-1.5 text-sm text-zinc-200">{formatDateTime(lead.createdAt)}</dd>
               </div>
               <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
                 <dt className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
-                  <MessageSquare className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Source
+                  <MessageSquare className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" /> Source
                 </dt>
                 <dd className="mt-1.5 text-sm capitalize text-zinc-200">{lead.source}</dd>
               </div>
@@ -234,7 +234,7 @@ export default async function DashboardLeadDetailPage({
                 <dd className="mt-0.5">
                   <Link
                     href={`/dashboard/projects/${row.projectId}`}
-                    className="text-emerald-300 hover:text-emerald-200"
+                    className="text-orange-300 hover:text-orange-200"
                   >
                     {row.projectTitle}
                   </Link>

@@ -49,9 +49,9 @@ export default async function AdminUsersPage() {
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Admins" value={String(admins.length)} hint="Accounts with admin role" icon={<Users className="h-4 w-4" />} />
-        <StatCard label="Active" value={String(active)} hint="Can currently sign in" tone="emerald" icon={<ShieldCheck className="h-4 w-4" />} />
+        <StatCard label="Active" value={String(active)} hint="Can currently sign in" tone="green" icon={<ShieldCheck className="h-4 w-4" />} />
         <StatCard label="Suspended" value={String(suspended)} hint="Blocked from signing in" tone="amber" icon={<ShieldAlert className="h-4 w-4" />} />
-        <StatCard label="2FA enabled" value={String(withTwoFactor)} hint="Two-factor protected" tone="teal" icon={<KeyRound className="h-4 w-4" />} />
+        <StatCard label="2FA enabled" value={String(withTwoFactor)} hint="Two-factor protected" tone="amber" icon={<KeyRound className="h-4 w-4" />} />
       </div>
 
       <AdminsManager admins={admins} currentUserId={session?.user.id ?? ""} />

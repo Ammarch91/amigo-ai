@@ -88,7 +88,7 @@ export default async function AdminTicketsPage({
               {rows.map(({ ticket, customerName, customerEmail }) => (
                 <tr key={ticket.id} className="transition hover:bg-white/[0.025]">
                   <td className="px-5 py-4">
-                    <Link href={`/admin/tickets/${ticket.id}`} className="font-medium text-white transition hover:text-emerald-200">
+                    <Link href={`/admin/tickets/${ticket.id}`} className="font-medium text-white transition hover:text-orange-200">
                       {ticket.ticketNumber}
                     </Link>
                     <p className="mt-0.5 max-w-xs truncate text-xs text-zinc-500">{ticket.subject}</p>

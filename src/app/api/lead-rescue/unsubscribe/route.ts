@@ -16,7 +16,7 @@ function page(input: { title: string; message: string; token?: string; confirm?:
     input.confirm && input.token
       ? `<form method="post" style="margin-top:20px;">
           <input type="hidden" name="token" value="${escapeHtml(input.token)}" />
-          <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:12px;background:linear-gradient(90deg,#10b981,#14b8a6);color:#fff;font-size:14px;font-weight:600;padding:12px 18px;cursor:pointer;">
+          <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:12px;background:linear-gradient(90deg,#f97316,#fb923c);color:#fff;font-size:14px;font-weight:600;padding:12px 18px;cursor:pointer;">
             Unsubscribe me
           </button>
         </form>`
@@ -31,9 +31,9 @@ function page(input: { title: string; message: string; token?: string; confirm?:
     <meta name="robots" content="noindex" />
     <title>${escapeHtml(input.title)}</title>
   </head>
-  <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a101b;color:#e4e4e7;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px;">
-    <div style="max-width:440px;width:100%;border:1px solid rgba(255,255,255,0.08);border-radius:20px;background:#111a28;padding:32px;text-align:center;">
-      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#34d399;">Lead Rescue</p>
+  <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#121212;color:#e4e4e7;font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px;">
+    <div style="max-width:440px;width:100%;border:1px solid rgba(255,255,255,0.08);border-radius:20px;background:#1a1a1a;padding:32px;text-align:center;">
+      <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#fb923c;">Lead Rescue</p>
       <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;color:#fff;">${escapeHtml(input.title)}</h1>
       <p style="margin:0;font-size:14px;line-height:1.6;color:#a1a1aa;">${escapeHtml(input.message)}</p>
       ${form}

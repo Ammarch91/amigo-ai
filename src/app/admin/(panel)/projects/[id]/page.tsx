@@ -77,7 +77,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
           label="Conversations"
           value={String(Number(stats?.conversations ?? 0))}
           icon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
-          tone="mint"
+          tone="orange"
         />
         <StatCard
           label="Leads captured"
@@ -89,7 +89,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
           label="Confirmed bookings"
           value={String(Number(stats?.bookings ?? 0))}
           icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="emerald"
+          tone="green"
         />
         <StatCard
           label="Last updated"
@@ -147,7 +147,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
                         href={agent.websiteUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-emerald-300 hover:text-emerald-200"
+                        className="text-orange-300 hover:text-orange-200"
                       >
                         {agent.websiteUrl}
                       </a>
@@ -185,7 +185,7 @@ export default async function AdminProjectDetailPage({ params }: { params: Promi
                   <dd>
                     <Link
                       href={`/admin/customers/${project.customerId}`}
-                      className="text-emerald-300 hover:text-emerald-200"
+                      className="text-orange-300 hover:text-orange-200"
                     >
                       View customer
                     </Link>

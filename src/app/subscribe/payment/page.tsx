@@ -61,14 +61,14 @@ export default async function SubscribePaymentPage({
     <div className="brand-shell relative min-h-screen overflow-hidden px-4 py-10 sm:py-14">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_55%,transparent)]" />
-        <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-emerald-700/15 blur-[130px]" />
-        <div className="absolute bottom-[-22%] right-[-8%] h-[380px] w-[440px] rounded-full bg-teal-700/10 blur-[130px]" />
+        <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-orange-700/15 blur-[130px]" />
+        <div className="absolute bottom-[-22%] right-[-8%] h-[380px] w-[440px] rounded-full bg-orange-800/10 blur-[130px]" />
       </div>
 
       <div className="relative mx-auto w-full max-w-3xl">
         <div className="flex justify-center">
           <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 shadow-lg shadow-emerald-900/40">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 shadow-lg shadow-orange-900/40">
               <Bot className="h-6 w-6 text-white" aria-hidden="true" />
             </span>
             <span className="text-xl font-semibold tracking-tight text-white">
@@ -78,7 +78,7 @@ export default async function SubscribePaymentPage({
         </div>
 
         <div className="brand-panel mt-8 p-6 sm:p-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-200">
+          <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3.5 py-1 text-xs font-medium text-orange-200">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Step 2 of 2
           </span>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -116,7 +116,7 @@ export default async function SubscribePaymentPage({
                 href={switchHref(plan.slug, value)}
                 className={`rounded-lg px-4 py-1.5 transition ${
                   interval === value
-                    ? "bg-gradient-to-r from-emerald-700 to-teal-700 font-medium text-white"
+                    ? "bg-gradient-to-r from-orange-700 to-orange-800 font-medium text-white"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -126,7 +126,7 @@ export default async function SubscribePaymentPage({
           </div>
 
           {/* Selected plan summary */}
-          <div className="relative mt-4 overflow-hidden rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5">
+          <div className="relative mt-4 overflow-hidden rounded-2xl border border-orange-500/30 bg-orange-500/[0.04] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-lg font-semibold text-white">{plan.name}</p>
@@ -148,7 +148,7 @@ export default async function SubscribePaymentPage({
             </div>
 
             {template ? (
-              <p className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] px-3.5 py-2.5 text-sm text-emerald-100">
+              <p className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/[0.06] px-3.5 py-2.5 text-sm text-orange-100">
                 <span className="text-zinc-400">Your assistant:</span>{" "}
                 <span className="font-medium text-white">{template.name}</span>{" "}
                 <span className="text-xs text-zinc-400">
@@ -161,7 +161,7 @@ export default async function SubscribePaymentPage({
               <ul className="mt-4 grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
                 {features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -190,7 +190,7 @@ export default async function SubscribePaymentPage({
                     key={p.id}
                     className={`flex flex-col rounded-2xl border p-4 ${
                       isSelected
-                        ? "border-emerald-500/50 bg-emerald-500/[0.06]"
+                        ? "border-orange-500/50 bg-orange-500/[0.06]"
                         : "border-white/10 bg-white/[0.02]"
                     }`}
                   >
@@ -200,13 +200,13 @@ export default async function SubscribePaymentPage({
                       <span className="text-xs font-normal text-zinc-500">/{interval}</span>
                     </p>
                     {isSelected ? (
-                      <span className="mt-3 inline-flex items-center justify-center rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-200">
+                      <span className="mt-3 inline-flex items-center justify-center rounded-lg border border-orange-500/40 px-3 py-1.5 text-xs font-medium text-orange-200">
                         Selected
                       </span>
                     ) : (
                       <Link
                         href={switchHref(p.slug, interval)}
-                        className="mt-3 inline-flex items-center justify-center rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:border-emerald-500/40 hover:bg-white/5"
+                        className="mt-3 inline-flex items-center justify-center rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:border-orange-500/40 hover:bg-white/5"
                       >
                         Switch to {p.name}
                       </Link>
@@ -236,7 +236,7 @@ export default async function SubscribePaymentPage({
           <div className="mt-6 flex justify-center">
             <Link
               href={templateId ? `/pricing?template=${encodeURIComponent(templateId)}` : "/pricing"}
-              className="text-sm text-emerald-300 transition hover:text-emerald-200"
+              className="text-sm text-orange-300 transition hover:text-orange-200"
             >
               Back to pricing
             </Link>

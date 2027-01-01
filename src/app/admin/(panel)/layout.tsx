@@ -22,7 +22,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none fixed -left-40 top-1/3 h-96 w-96 rounded-full bg-emerald-700/10 blur-3xl"
+        className="pointer-events-none fixed -left-40 top-1/3 h-96 w-96 rounded-full bg-orange-700/10 blur-3xl"
         aria-hidden="true"
       />
 

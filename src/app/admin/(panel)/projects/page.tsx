@@ -66,14 +66,14 @@ export default async function AdminProjectsPage({
           value={String(total)}
           hint="Created by customers"
           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-          tone="mint"
+          tone="orange"
         />
         <StatCard
           label="Published"
           value={String(published)}
           hint="Live on a public chat page"
           icon={<Radio className="h-4 w-4" aria-hidden="true" />}
-          tone="emerald"
+          tone="green"
         />
         <StatCard
           label="In setup"
@@ -87,7 +87,7 @@ export default async function AdminProjectsPage({
           value={String(Number(conversationRow[0]?.count ?? 0))}
           hint={`${Number(leadRow[0]?.count ?? 0)} leads captured`}
           icon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
-          tone="teal"
+          tone="amber"
         />
       </div>
 
@@ -128,7 +128,7 @@ export default async function AdminProjectsPage({
                       <td className="px-4 py-4">
                         <Link
                           href={`/admin/projects/${project.id}`}
-                          className="font-medium text-white transition hover:text-emerald-200"
+                          className="font-medium text-white transition hover:text-orange-200"
                         >
                           {project.title}
                         </Link>

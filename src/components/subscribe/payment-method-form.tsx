@@ -78,7 +78,7 @@ function Inner({
     <form onSubmit={onSubmit} className="space-y-4">
       <div>
         <label className="mb-1.5 block text-sm text-zinc-300">Card details</label>
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3.5 transition focus-within:border-emerald-500/70 focus-within:ring-2 focus-within:ring-emerald-500/15">
+        <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3.5 transition focus-within:border-orange-500/70 focus-within:ring-2 focus-within:ring-orange-500/15">
           <CardElement options={{ style: CARD_STYLE }} />
         </div>
       </div>
