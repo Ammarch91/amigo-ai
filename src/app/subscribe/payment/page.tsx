@@ -9,7 +9,7 @@ import { getSession } from "@/lib/session";
 import { getUserPlan, planPriceForInterval, resolveLimitsFromPackage } from "@/lib/plans";
 import { formatMoney } from "@/lib/format";
 import { normalizeInterval } from "@/lib/billing";
-import { stripeConfigured, STRIPE_TRIAL_DAYS } from "@/lib/stripe";
+import { stripeConfigured, stripeMode, STRIPE_TRIAL_DAYS } from "@/lib/stripe";
 import { getAgentTemplate } from "@/lib/agent-templates";
 import { PaymentMethodForm } from "@/components/subscribe/payment-method-form";
 
@@ -94,6 +94,17 @@ export default async function SubscribePaymentPage({
             <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
               <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               Payment was cancelled. Your card was not charged — you can try again below.
+            </p>
+          ) : null}
+
+          {stripeMode() === "test" ? (
+            <p className="mt-4 flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+              <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>
+                <strong>Test mode.</strong> No real money moves. Use a Stripe test card like{" "}
+                <span className="font-mono">4242 4242 4242 4242</span> with any future expiry and
+                any CVC. Live keys are required to accept real payments.
+              </span>
             </p>
           ) : null}
 

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { subscriptions } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { ensureStripeCustomer, syncStripeSubscription } from "@/lib/billing";
-import { getStripe, stripeConfigured, stripeLiveKeyBlocked } from "@/lib/stripe";
+import { getStripe, stripeConfigured, stripeLiveKeyBlocked, stripeTestKeyBlocked } from "@/lib/stripe";
 
 const schema = z.object({ paymentMethodId: z.string().min(3) });
 
@@ -18,6 +18,9 @@ export async function POST(req: Request) {
   }
   if (stripeLiveKeyBlocked()) {
     return fail("Live payments are disabled in staging. Use Stripe test keys.", 503);
+  }
+  if (stripeTestKeyBlocked()) {
+    return fail("Test payments are disabled in production. Use a live Stripe key.", 503);
   }
 
   try {

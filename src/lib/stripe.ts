@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { isStaging } from "./environment";
+import { appEnv, isStaging } from "./environment";
 
 let stripeClient: Stripe | null = null;
 
@@ -16,6 +16,28 @@ export function stripeConfigured() {
 export function stripeLiveKeyBlocked() {
   const key = process.env.STRIPE_SECRET_KEY ?? "";
   return isStaging() && /^(sk|rk)_live_/.test(key);
+}
+
+/**
+ * Test cards are for staging only — but only when you are ready to accept real
+ * payments. Set STRIPE_REQUIRE_LIVE=1 in production to refuse a test key. Until
+ * Stripe is activated (live keys issued), leave it unset so production can keep
+ * running in clearly-labelled test mode without breaking checkout.
+ */
+export function stripeTestKeyBlocked() {
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  const enforce =
+    process.env.STRIPE_REQUIRE_LIVE === "1" || process.env.STRIPE_REQUIRE_LIVE === "true";
+  return appEnv() === "production" && enforce && /^(sk|rk)_test_/.test(key);
+}
+
+export type StripeMode = "live" | "test" | "none";
+
+/** Which mode the configured key uses, for showing a test-mode badge in the UI. */
+export function stripeMode(): StripeMode {
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  if (!key) return "none";
+  return /^(sk|rk)_live_/.test(key) ? "live" : "test";
 }
 
 export function getStripe() {

@@ -1,8 +1,8 @@
-import { CreditCard } from "lucide-react";
+import { CreditCard, CircleAlert } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/ui-blocks";
 import { getSession } from "@/lib/session";
 import { getUserPlan } from "@/lib/plans";
-import { stripeConfigured } from "@/lib/stripe";
+import { stripeConfigured, stripeMode, stripeTestKeyBlocked } from "@/lib/stripe";
 import { UpdatePaymentMethodForm } from "@/components/dashboard/update-payment-method-form";
 
 export const metadata = { title: "Payment method" };
@@ -24,6 +24,23 @@ export default async function PaymentMethodPage() {
       />
 
       <div className="space-y-6">
+        {stripeTestKeyBlocked() ? (
+          <p className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            A Stripe <strong>test key</strong> is configured in production. Card updates are
+            disabled until a live key is set — test cards are for staging only.
+          </p>
+        ) : stripeMode() === "test" ? (
+          <p className="flex items-start gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-sm text-sky-200">
+            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              <strong>Test mode.</strong> No real money moves. Use a Stripe test card like{" "}
+              <span className="font-mono">4242 4242 4242 4242</span>. Live keys are required to
+              accept real payments.
+            </span>
+          </p>
+        ) : null}
+
         <div className="brand-card p-6">
           <SectionHeader title="Current card" />
           <div className="flex items-center gap-3">
