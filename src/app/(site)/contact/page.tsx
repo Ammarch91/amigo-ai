@@ -47,7 +47,7 @@ export default async function ContactPage() {
                   <ContactRow icon={Mail} label="Email">
                     <a
                       href={`mailto:${settings.email}`}
-                      className="text-violet-300 transition hover:text-violet-200"
+                      className="text-emerald-300 transition hover:text-emerald-200"
                     >
                       {settings.email}
                     </a>
@@ -69,7 +69,7 @@ export default async function ContactPage() {
                       href={settings.website.startsWith("http") ? settings.website : `https://${settings.website}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-violet-300 transition hover:text-violet-200"
+                      className="text-emerald-300 transition hover:text-emerald-200"
                     >
                       {settings.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                     </a>
@@ -86,7 +86,7 @@ export default async function ContactPage() {
               <div className="mt-7 border-t border-white/[0.07] pt-5">
                 <Link
                   href="/dashboard/support"
-                  className="inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
+                  className="inline-flex items-center gap-1.5 text-sm text-emerald-300 transition hover:text-emerald-200"
                 >
                   Open a support ticket <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -96,7 +96,7 @@ export default async function ContactPage() {
 
           <section className="lg:col-span-3">
             <div className="brand-panel p-6 sm:p-8">
-              <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-200">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Self-serve by default
               </span>
               <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
@@ -118,7 +118,7 @@ export default async function ContactPage() {
                     key={item.title}
                     className="flex gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5"
                   >
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-200">
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                     <span>

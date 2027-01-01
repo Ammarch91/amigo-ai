@@ -256,7 +256,7 @@ export function BookingManager({ projectId }: { projectId: number }) {
   return (
     <div className="brand-card p-6">
       <div className="flex items-center gap-2">
-        <CalendarClock className="h-4 w-4 text-violet-300" />
+        <CalendarClock className="h-4 w-4 text-emerald-300" />
         <h3 className="text-sm font-semibold text-white">Bookings</h3>
         <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-zinc-300">
           {upcoming.length} upcoming
@@ -340,7 +340,7 @@ export function BookingManager({ projectId }: { projectId: number }) {
                                 }}
                                 className={`min-h-[34px] shrink-0 rounded-lg border px-2.5 py-1 text-xs transition ${
                                   day === dateKey
-                                    ? "border-violet-500/60 bg-violet-500/15 text-violet-100"
+                                    ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-100"
                                     : "border-white/10 text-zinc-400 hover:text-white"
                                 }`}
                               >
@@ -357,8 +357,8 @@ export function BookingManager({ projectId }: { projectId: number }) {
                                 aria-pressed={selected === slot.start}
                                 className={`min-h-[34px] rounded-lg border px-2 py-1 text-xs transition ${
                                   selected === slot.start
-                                    ? "border-violet-500 bg-violet-500/20 text-white"
-                                    : "border-white/10 text-zinc-300 hover:border-violet-500/40"
+                                    ? "border-emerald-500 bg-emerald-500/20 text-white"
+                                    : "border-white/10 text-zinc-300 hover:border-emerald-500/40"
                                 }`}
                               >
                                 {formatTime(slot.start, availability?.timezone ?? "UTC")}
@@ -369,7 +369,7 @@ export function BookingManager({ projectId }: { projectId: number }) {
                             type="button"
                             onClick={() => void moveBooking(booking)}
                             disabled={!selected || moving}
-                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2 text-xs font-medium text-white disabled:opacity-50"
+                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-700 to-teal-700 px-3.5 py-2 text-xs font-medium text-white disabled:opacity-50"
                           >
                             {moving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                             {selected

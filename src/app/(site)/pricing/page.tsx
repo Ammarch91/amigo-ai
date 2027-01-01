@@ -40,7 +40,7 @@ export default async function PricingPage({
 
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         {selectedTemplate ? (
-          <div className="brand-card mb-10 flex flex-wrap items-center justify-between gap-4 border-violet-500/30 bg-violet-500/5 p-5">
+          <div className="brand-card mb-10 flex flex-wrap items-center justify-between gap-4 border-emerald-500/30 bg-emerald-500/5 p-5">
             <div className="flex min-w-0 items-center gap-3.5">
               <span className="brand-icon-chip">
                 <Bot className="h-5 w-5" aria-hidden="true" />
@@ -55,7 +55,7 @@ export default async function PricingPage({
                 </p>
               </div>
             </div>
-            <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-3 py-1 text-xs text-violet-200">
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200">
               {selectedTemplate.category}
             </span>
           </div>

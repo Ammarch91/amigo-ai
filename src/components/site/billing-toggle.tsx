@@ -25,9 +25,9 @@ export function BillingToggle({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(cycle)}
-            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/70 ${
+            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/70 ${
               active
-                ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow-[0_10px_28px_-14px_rgba(139,92,246,0.95)]"
+                ? "bg-gradient-to-r from-emerald-700 to-teal-700 text-white shadow-[0_10px_28px_-14px_rgba(16,185,129,0.95)]"
                 : "text-zinc-400 hover:text-white"
             }`}
           >

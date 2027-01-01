@@ -34,7 +34,7 @@ import { StatusBadge } from "@/components/ui-blocks";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500/60 focus:outline-none";
 
 function agentInputFrom(agent: AgentData | null, defaultBusinessName = ""): AgentInput {
   if (!agent) return { ...emptyAgentData(), businessName: defaultBusinessName };
@@ -258,7 +258,7 @@ export function AgentBuilder({
       <div className="brand-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
               <Bot className="h-5 w-5" />
             </span>
             <div>
@@ -278,7 +278,7 @@ export function AgentBuilder({
           <button
             type="submit"
             disabled={pending || scanning}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Save agent
@@ -290,13 +290,13 @@ export function AgentBuilder({
       <div className="brand-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-violet-300" />
+            <Sparkles className="h-4 w-4 text-emerald-300" />
             <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Start from a template</h3>
           </div>
           {projectId && !apiBase.startsWith("/api/admin") ? (
             <Link
               href={`/dashboard/templates?project=${projectId}`}
-              className="text-xs text-violet-300 transition hover:text-violet-200"
+              className="text-xs text-emerald-300 transition hover:text-emerald-200"
             >
               Browse all templates →
             </Link>
@@ -309,7 +309,7 @@ export function AgentBuilder({
               key={template.id}
               type="button"
               onClick={() => void applyTemplate(template)}
-              className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-left transition hover:border-violet-500/40 hover:bg-white/[0.04]"
+              className="rounded-xl border border-white/10 bg-white/[0.02] p-3.5 text-left transition hover:border-emerald-500/40 hover:bg-white/[0.04]"
             >
               <p className="text-sm font-medium text-white">{template.name}</p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-500">{template.description}</p>
@@ -419,7 +419,7 @@ export function AgentBuilder({
 
       <div className="brand-card space-y-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
             <BookOpen className="h-4 w-4" />
           </span>
           <div>
@@ -445,7 +445,7 @@ export function AgentBuilder({
               type="button"
               onClick={scanWebsite}
               disabled={scanning}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:bg-emerald-500/20 disabled:opacity-50"
             >
               {scanning ? <Loader2 className="h-4 w-4 animate-spin" /> : <ScanLine className="h-4 w-4" />}
               {scanning ? "Scanning..." : "Scan website"}
@@ -488,7 +488,7 @@ export function AgentBuilder({
       <div className="brand-card space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
               <Package className="h-4 w-4" />
             </span>
             <div>
@@ -576,7 +576,7 @@ export function AgentBuilder({
       <div className="brand-card space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
               <HelpCircle className="h-4 w-4" />
             </span>
             <div>
@@ -655,7 +655,7 @@ export function AgentBuilder({
       <div className="brand-card space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
               <ListChecks className="h-4 w-4" />
             </span>
             <div>
@@ -723,7 +723,7 @@ export function AgentBuilder({
         <button
           type="submit"
           disabled={pending || scanning}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save agent

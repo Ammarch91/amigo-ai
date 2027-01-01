@@ -66,12 +66,12 @@ export default async function MyInvoicesPage({
                   <tr key={invoice.id} className="transition hover:bg-white/[0.025]">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-200">
                           <FileText className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <Link
                           href={`/dashboard/invoices/${invoice.id}`}
-                          className="font-medium text-white transition hover:text-violet-200"
+                          className="font-medium text-white transition hover:text-emerald-200"
                         >
                           {invoice.invoiceNumber}
                         </Link>
@@ -88,7 +88,7 @@ export default async function MyInvoicesPage({
                     <td className="px-5 py-4 text-right">
                       <a
                         href={`/api/invoices/${invoice.id}/pdf`}
-                        className="inline-flex items-center gap-1.5 text-sm text-violet-300 hover:text-violet-200"
+                        className="inline-flex items-center gap-1.5 text-sm text-emerald-300 hover:text-emerald-200"
                         target="_blank"
                         rel="noreferrer"
                       >

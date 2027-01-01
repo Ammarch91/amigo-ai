@@ -49,7 +49,7 @@ type ListData = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-500";
 
 function formatWhen(value: string | null) {
   if (!value) return "No deliveries yet";
@@ -236,7 +236,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
     <div className="space-y-5">
       <section className="brand-card p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
             <Webhook className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -258,7 +258,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
         </div>
 
         {data && !data.featureEnabled ? (
-          <p className="mt-4 rounded-xl border border-violet-500/25 bg-violet-500/10 px-4 py-3 text-sm text-violet-200">
+          <p className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
             Outbound webhooks aren&apos;t included in your current plan.{" "}
             <Link href="/dashboard/plan" className="underline hover:text-white">
               Upgrade to unlock
@@ -302,7 +302,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
             <button
               type="submit"
               disabled={creating || atLimit || !webhooksEnabled}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Add webhook
@@ -320,9 +320,9 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
         ) : null}
 
         {newSecret ? (
-          <div className="mt-5 rounded-xl border border-violet-500/30 bg-violet-500/10 p-4">
+          <div className="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
             <div className="flex items-start gap-2">
-              <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+              <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-white">
                   Signing secret — copy it now
@@ -332,7 +332,7 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
                   with this secret.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <code className="max-w-full break-all rounded-lg bg-black/40 px-3 py-2 text-xs text-violet-200">
+                  <code className="max-w-full break-all rounded-lg bg-black/40 px-3 py-2 text-xs text-emerald-200">
                     {newSecret}
                   </code>
                   <button
@@ -354,12 +354,12 @@ export function IntegrationSettings({ apiBase }: { apiBase: string }) {
         <h2 className="text-sm font-semibold text-white">How to verify deliveries</h2>
         <ul className="mt-3 space-y-2 text-sm text-zinc-400">
           <li>
-            <code className="text-violet-200">X-Amigo-Event</code> is the event
-            name, currently <code className="text-violet-200">lead.created</code>{" "}
-            or <code className="text-violet-200">webhook.test</code>.
+            <code className="text-emerald-200">X-Amigo-Event</code> is the event
+            name, currently <code className="text-emerald-200">lead.created</code>{" "}
+            or <code className="text-emerald-200">webhook.test</code>.
           </li>
           <li>
-            <code className="text-violet-200">X-Amigo-Signature</code> is an
+            <code className="text-emerald-200">X-Amigo-Signature</code> is an
             HMAC SHA-256 of the raw request body using your signing secret.
           </li>
           <li>Deliveries time out after 7 seconds. Reply with a 2xx status to acknowledge.</li>

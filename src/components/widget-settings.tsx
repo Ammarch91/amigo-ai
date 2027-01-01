@@ -19,7 +19,7 @@ type WidgetConfig = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500 disabled:opacity-60";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-500 disabled:opacity-60";
 
 export function WidgetSettings({
   projectId,
@@ -187,7 +187,7 @@ export function WidgetSettings({
               aria-label="Show the widget"
               onClick={() => setEnabled((value) => !value)}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition ${
-                enabled ? "border-violet-400/60 bg-violet-500/70" : "border-white/15 bg-white/10"
+                enabled ? "border-emerald-400/60 bg-emerald-500/70" : "border-white/15 bg-white/10"
               }`}
             >
               <span
@@ -223,7 +223,7 @@ export function WidgetSettings({
               <button
                 type="button"
                 onClick={() => void copySnippet()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-emerald-500/40 hover:text-white"
               >
                 {copied ? (
                   <>
@@ -242,7 +242,7 @@ export function WidgetSettings({
             <p className="mt-1.5 text-xs text-zinc-500">
               Paste it just before <code className="text-zinc-400">&lt;/body&gt;</code>. Optional
               attributes:{" "}
-              <code className="text-zinc-400">data-accent=&quot;#7c3aed&quot;</code>. Position comes
+              <code className="text-zinc-400">data-accent=&quot;#059669&quot;</code>. Position comes
               from Workspace branding; remove{" "}
               <code className="text-zinc-400">data-position</code> /{" "}
               <code className="text-zinc-400">data-vertical</code> to follow it automatically.

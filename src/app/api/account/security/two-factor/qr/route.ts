@@ -20,7 +20,7 @@ export async function POST(req: Request) {
       margin: 1,
       width: 232,
       errorCorrectionLevel: "M",
-      color: { dark: "#0b0913ff", light: "#ffffffff" },
+      color: { dark: "#111a28ff", light: "#ffffffff" },
     });
 
     return ok({ svg });

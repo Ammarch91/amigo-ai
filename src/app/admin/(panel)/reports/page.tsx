@@ -122,14 +122,14 @@ export default async function AdminReportsPage({
           value={formatMoney(oneTimeCents)}
           hint="Setup, project & custom fees"
           icon={<CircleDollarSign className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Recurring"
           value={formatMoney(recurringCents)}
           hint="Monthly / yearly plans"
           icon={<Percent className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
         />
         <StatCard
           label="Outstanding invoices"
@@ -276,7 +276,7 @@ export default async function AdminReportsPage({
 
       <p className="mt-6 text-xs text-zinc-500">
         Need a different view? Review individual{" "}
-        <Link href="/admin/payments" className="text-violet-300 hover:text-violet-200">
+        <Link href="/admin/payments" className="text-emerald-300 hover:text-emerald-200">
           payments
         </Link>
         .

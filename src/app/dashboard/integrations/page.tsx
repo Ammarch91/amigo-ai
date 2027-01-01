@@ -30,7 +30,7 @@ function IntegrationRow({
   muted?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/20 p-3.5 transition hover:border-violet-500/20">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-black/20 p-3.5 transition hover:border-emerald-500/20">
       <div className="flex min-w-0 items-start gap-3">
         <span
           className={`mt-0.5 h-2 w-2 shrink-0 rounded-full ${
@@ -47,7 +47,7 @@ function IntegrationRow({
         className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
           muted
             ? "border-white/10 bg-white/[0.03] text-zinc-500"
-            : "border-violet-500/30 bg-violet-500/10 text-violet-200"
+            : "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
         }`}
       >
         {status}
@@ -161,7 +161,7 @@ export default async function DashboardIntegrationsPage() {
         <StatCard
           label="Calendar booking"
           icon={<CalendarClock className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
           value={bookingEnabledCount ? `${bookingEnabledCount} active` : "Off"}
           hint={
             canCalendar
@@ -183,7 +183,7 @@ export default async function DashboardIntegrationsPage() {
         <StatCard
           label="Webhooks"
           icon={<Webhook className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
           value={String(totalWebhooks)}
           hint={canWebhooks ? "Across your assistants" : "Webhooks aren't on your plan"}
         />
@@ -215,7 +215,7 @@ export default async function DashboardIntegrationsPage() {
               const sheetOn = canGmail && Boolean(settings?.sheetId);
 
               return (
-                <section key={project.id} className="brand-card p-5 transition hover:border-violet-500/25 sm:p-6">
+                <section key={project.id} className="brand-card p-5 transition hover:border-emerald-500/25 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                       <span className="brand-icon-chip">
@@ -235,7 +235,7 @@ export default async function DashboardIntegrationsPage() {
                     </div>
                     <Link
                       href={`/dashboard/projects/${project.id}?tab=integrations`}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-3.5 py-1.5 text-xs font-medium text-violet-200 transition hover:border-violet-400/60 hover:bg-violet-500/20"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-medium text-emerald-200 transition hover:border-emerald-400/60 hover:bg-emerald-500/20"
                     >
                       Manage integrations
                     </Link>

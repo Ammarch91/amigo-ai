@@ -69,11 +69,11 @@ export default async function LeadRescuePage({
         {header}
         <div className="brand-panel relative overflow-hidden p-8 sm:p-10">
           <div
-            className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl"
+            className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative max-w-2xl">
@@ -99,7 +99,7 @@ export default async function LeadRescuePage({
                 "Monthly recovered-lead reporting",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -352,14 +352,14 @@ export default async function LeadRescuePage({
           value={active.toLocaleString()}
           hint="Leads currently being followed up"
           icon={<Zap className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Emails sent"
           value={sent30.toLocaleString()}
           hint="Delivered in the last 30 days"
           icon={<MailCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
         />
         <StatCard
           label="Recovered leads"

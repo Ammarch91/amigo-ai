@@ -41,8 +41,8 @@
   var accentAttr = script.getAttribute("data-accent");
   var accent2Attr = script.getAttribute("data-accent-2");
   var labelAttr = script.getAttribute("data-label");
-  var accent = accentAttr || "#7c3aed";
-  var accent2 = accent2Attr || "#d946ef";
+  var accent = accentAttr || "#059669";
+  var accent2 = accent2Attr || "#14b8a6";
   var label = labelAttr || "Chat with us";
 
   var DISMISS_KEY = "amigo:teaser:dismissed:" + projectId;
@@ -126,7 +126,7 @@
         ".launcher[aria-expanded='true'] .logo-img{display:none}",
         ".launcher[aria-expanded='true'] .close-icon{display:block}",
         ".teaser{position:fixed;" + verticalEdge + ":24px;" + edge + ":88px;max-width:230px;display:flex;align-items:flex-start;gap:4px;",
-        "background:#0b0913;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 8px 10px 12px;",
+        "background:#111a28;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 8px 10px 12px;",
         "box-shadow:0 12px 30px rgba(0,0,0,.35);pointer-events:auto;opacity:0;transform:translateY(" + teaserEnter + ");",
         "transition:opacity .18s ease,transform .18s ease;}",
         ".teaser[hidden]{display:none}",
@@ -138,11 +138,11 @@
         "font-size:15px;line-height:1;padding:2px 3px;border-radius:6px;}",
         ".teaser-close:hover{color:#fff}",
         ".panel{position:fixed;" + verticalEdge + ":88px;" + edge + ":20px;width:390px;height:min(620px,calc(100vh - 120px));",
-        "border-radius:18px;overflow:hidden;background:#0b0913;pointer-events:auto;",
+        "border-radius:18px;overflow:hidden;background:#111a28;pointer-events:auto;",
         "border:1px solid rgba(255,255,255,.10);box-shadow:0 24px 60px rgba(0,0,0,.55);",
         "opacity:0;transform:translateY(" + enter + ") scale(.98);transition:opacity .2s ease,transform .2s ease;}",
         ".panel[data-open='true']{opacity:1;transform:translateY(0) scale(1);}",
-        ".panel iframe{display:block;width:100%;height:100%;border:0;background:#0b0913;}",
+        ".panel iframe{display:block;width:100%;height:100%;border:0;background:#111a28;}",
         ".panel[hidden]{display:none}",
         "@media (prefers-reduced-motion: reduce){.launcher,.panel,.teaser{transition:none}}",
         "@media (max-width:480px){.panel{left:10px;right:10px;width:auto;" + verticalEdge + ":84px;height:calc(100vh - 104px);}",

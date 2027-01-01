@@ -35,7 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const brand = (
     <Link href="/dashboard" className="group flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-[0_10px_30px_-12px_rgba(139,92,246,0.9)] transition group-hover:opacity-95">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700 shadow-[0_10px_30px_-12px_rgba(16,185,129,0.9)] transition group-hover:opacity-95">
         <Bot className="h-5 w-5 text-white" aria-hidden="true" />
       </span>
       <span className="text-lg font-semibold tracking-tight text-white">
@@ -51,7 +51,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none fixed -left-40 top-1/3 h-96 w-96 rounded-full bg-violet-600/10 blur-3xl"
+        className="pointer-events-none fixed -left-40 top-1/3 h-96 w-96 rounded-full bg-emerald-700/10 blur-3xl"
         aria-hidden="true"
       />
 
@@ -76,7 +76,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <ThemeToggle />
             </div>
 
-            <div className="mt-3 rounded-2xl border border-violet-500/20 bg-gradient-to-br from-violet-500/[0.14] via-white/[0.03] to-fuchsia-500/[0.08] p-4">
+            <div className="mt-3 rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/[0.14] via-white/[0.03] to-teal-500/[0.08] p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="brand-eyebrow text-[10px]">Your plan</p>
                 <span
@@ -98,13 +98,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <p className="mt-2.5 flex items-center gap-2 text-base font-semibold text-white">
                 {planLabel}
                 {plan.features.advancedAnalytics ? (
-                  <Sparkles className="h-3.5 w-3.5 text-fuchsia-300" aria-hidden="true" />
+                  <Sparkles className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
                 ) : null}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-500">{planHint}</p>
               <Link
                 href="/dashboard/plan"
-                className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-violet-200 transition hover:text-white"
+                className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-200 transition hover:text-white"
               >
                 {plan.hasAccess ? "Manage plan" : "Choose a plan"}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -112,7 +112,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </div>
 
             <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 text-xs font-semibold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-500/20 text-xs font-semibold text-white">
                 {userInitials}
               </span>
               <div className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <div className="flex items-center gap-2">
                 <Link
                   href="/dashboard/plan"
-                  className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white sm:inline-flex"
+                  className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-emerald-500/40 hover:text-white sm:inline-flex"
                   title="View your plan"
                 >
                   <span

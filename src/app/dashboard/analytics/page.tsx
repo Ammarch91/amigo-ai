@@ -86,7 +86,7 @@ function AssistantTable({ rows }: { rows: AssistantAnalyticsRow[] }) {
     return (
       <p className="text-sm text-zinc-500">
         No assistants yet.{" "}
-        <Link href="/dashboard/projects" className="text-violet-300 hover:text-violet-200">
+        <Link href="/dashboard/projects" className="text-emerald-300 hover:text-emerald-200">
           Create an assistant
         </Link>{" "}
         to start collecting conversations.
@@ -113,7 +113,7 @@ function AssistantTable({ rows }: { rows: AssistantAnalyticsRow[] }) {
               <td className="px-5 py-3.5">
                 <Link
                   href={`/dashboard/projects/${row.projectId}`}
-                  className="font-medium text-white hover:text-violet-200"
+                  className="font-medium text-white hover:text-emerald-200"
                 >
                   {row.agentName || row.title}
                 </Link>
@@ -177,7 +177,7 @@ function BreakdownList({
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500"
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"
                   style={{ width: `${Math.max(4, Math.round((row.count / max) * 100))}%` }}
                 />
               </div>
@@ -212,11 +212,11 @@ export default async function DashboardAnalyticsPage({
         {header}
         <div className="brand-panel relative overflow-hidden p-8 sm:p-10">
           <div
-            className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl"
+            className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-fuchsia-500/10 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-teal-500/10 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative max-w-2xl">
@@ -239,7 +239,7 @@ export default async function DashboardAnalyticsPage({
                 "CSV export and emailed monthly reports",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -284,7 +284,7 @@ export default async function DashboardAnalyticsPage({
                 href={`/dashboard/analytics?range=${days}&month=${selectedMonth}`}
                 className={`rounded-lg px-3.5 py-1.5 text-sm transition ${
                   active
-                    ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 font-medium text-white shadow-[0_10px_30px_-15px_rgba(139,92,246,0.9)]"
+                    ? "bg-gradient-to-r from-emerald-700 to-teal-700 font-medium text-white shadow-[0_10px_30px_-15px_rgba(16,185,129,0.9)]"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
@@ -304,14 +304,14 @@ export default async function DashboardAnalyticsPage({
           value={advanced.totals.conversations.toLocaleString()}
           hint="Chats started in range"
           icon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Messages"
           value={advanced.totals.messages.toLocaleString()}
           hint="Across all assistants"
           icon={<MessagesSquare className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
         />
         <StatCard
           label="Leads captured"
@@ -339,7 +339,7 @@ export default async function DashboardAnalyticsPage({
           value={String(activeAssistants)}
           hint="With conversations in range"
           icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
       </div>
 

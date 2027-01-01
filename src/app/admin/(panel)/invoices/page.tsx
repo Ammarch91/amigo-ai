@@ -68,10 +68,10 @@ export default async function AdminInvoicesPage({
                 <tr key={invoice.id} className="transition hover:bg-white/[0.025]">
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-200">
                         <FileText className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <Link href={`/admin/invoices/${invoice.id}`} className="font-medium text-white transition hover:text-violet-200">
+                      <Link href={`/admin/invoices/${invoice.id}`} className="font-medium text-white transition hover:text-emerald-200">
                         {invoice.invoiceNumber}
                       </Link>
                     </div>
@@ -85,7 +85,7 @@ export default async function AdminInvoicesPage({
                   <td className="whitespace-nowrap px-4 py-4 tabular-nums text-zinc-200">{formatMoney(invoice.totalCents, invoice.currency)}</td>
                   <td className="px-4 py-4"><StatusBadge status={invoice.status} /></td>
                   <td className="px-4 py-4">
-                    <a href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200">
+                    <a href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-emerald-300 hover:text-emerald-200">
                       <Download className="h-4 w-4" aria-hidden="true" /> PDF
                     </a>
                   </td>

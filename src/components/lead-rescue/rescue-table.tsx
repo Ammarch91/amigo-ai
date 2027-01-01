@@ -89,13 +89,13 @@ export function RescueTable({ rows }: { rows: RescueRow[] }) {
               <tr key={row.id} className="transition hover:bg-white/[0.025]">
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-semibold text-violet-200">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-semibold text-emerald-200">
                       {row.leadName.trim().slice(0, 1).toUpperCase() || "?"}
                     </span>
                     <div className="min-w-0">
                       <Link
                         href={`/dashboard/leads/${row.leadId}`}
-                        className="font-medium text-white transition hover:text-violet-200"
+                        className="font-medium text-white transition hover:text-emerald-200"
                       >
                         {row.leadName}
                       </Link>

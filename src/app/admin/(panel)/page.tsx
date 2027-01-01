@@ -268,13 +268,13 @@ export default async function AdminOverviewPage({
           label="Revenue this month"
           value={formatMoney(monthRevenue)}
           icon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Revenue this year"
           value={formatMoney(yearRevenue)}
           icon={<CalendarRange className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
         />
         <StatCard
           label="Total customers"
@@ -295,7 +295,7 @@ export default async function AdminOverviewPage({
           value={String(assistantTotalRow[0]?.v ?? 0)}
           hint={`${publishedAssistantsRow[0]?.v ?? 0} published`}
           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Active subscriptions"
@@ -370,7 +370,7 @@ export default async function AdminOverviewPage({
             <RevenueAreaChart
               data={trendSeries}
               height={320}
-              color={view === "yearly" ? "#e879f9" : "#a78bfa"}
+              color={view === "yearly" ? "#5eead4" : "#34d399"}
             />
           </div>
         </Card>
@@ -381,7 +381,7 @@ export default async function AdminOverviewPage({
           <SectionHeader
             title="Latest subscriptions"
             action={
-              <Link href="/admin/subscriptions" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+              <Link href="/admin/subscriptions" className="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200">
                 View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             }
@@ -389,7 +389,7 @@ export default async function AdminOverviewPage({
           <ul className="space-y-2.5">
             {latestSubscriptions.map(({ subscription, customerName, packageName }) => (
               <li key={subscription.id}>
-                <Link href="/admin/subscriptions" className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
+                <Link href="/admin/subscriptions" className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-emerald-500/40 hover:bg-white/[0.04]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{subscription.subscriptionNumber} · {customerName ?? "Customer"}</p>
                     <p className="mt-0.5 text-xs text-zinc-500">{packageName ?? "Plan"} · {formatDate(subscription.createdAt)}</p>
@@ -406,7 +406,7 @@ export default async function AdminOverviewPage({
           <SectionHeader
             title="Latest payments"
             action={
-              <Link href="/admin/payments" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+              <Link href="/admin/payments" className="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200">
                 View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             }
@@ -434,7 +434,7 @@ export default async function AdminOverviewPage({
           <SectionHeader
             title="Recent customers"
             action={
-              <Link href="/admin/customers" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+              <Link href="/admin/customers" className="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200">
                 View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             }
@@ -442,9 +442,9 @@ export default async function AdminOverviewPage({
           <ul className="space-y-2.5">
             {latestCustomers.map((c) => (
               <li key={c.id}>
-                <Link href={`/admin/customers/${c.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
+                <Link href={`/admin/customers/${c.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-emerald-500/40 hover:bg-white/[0.04]">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-semibold text-violet-200">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-semibold text-emerald-200">
                       {(c.name.trim().slice(0, 1) || "?").toUpperCase()}
                     </span>
                     <div className="min-w-0">
@@ -464,7 +464,7 @@ export default async function AdminOverviewPage({
           <SectionHeader
             title="Recent assistants"
             action={
-              <Link href="/admin/projects" className="inline-flex items-center gap-1 text-sm text-violet-300 hover:text-violet-200">
+              <Link href="/admin/projects" className="inline-flex items-center gap-1 text-sm text-emerald-300 hover:text-emerald-200">
                 View all <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             }
@@ -472,7 +472,7 @@ export default async function AdminOverviewPage({
           <ul className="space-y-2.5">
             {latestProjects.map(({ project, agentStatus, customerName }) => (
               <li key={project.id}>
-                <Link href={`/admin/projects/${project.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
+                <Link href={`/admin/projects/${project.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3.5 transition hover:border-emerald-500/40 hover:bg-white/[0.04]">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-white">{project.title}</p>
                     <p className="mt-0.5 truncate text-xs text-zinc-500">

@@ -147,7 +147,7 @@ export function NotificationList({
             type="button"
             onClick={markAll}
             disabled={markingAll || unread === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/30 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-emerald-500/30 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600"
           >
             {markingAll ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -179,7 +179,7 @@ export function NotificationList({
           return (
             <li
               key={item.id}
-              className={`flex items-start gap-3 px-5 py-4 ${unreadItem ? "bg-violet-500/[0.04]" : ""}`}
+              className={`flex items-start gap-3 px-5 py-4 ${unreadItem ? "bg-emerald-500/[0.04]" : ""}`}
             >
               <span
                 className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${notificationTone(item.type)}`}
@@ -205,7 +205,7 @@ export function NotificationList({
                       onClick={() => {
                         if (unreadItem) void markOne(item.id);
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-violet-300 transition hover:text-violet-200"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 transition hover:text-emerald-200"
                     >
                       Open
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />

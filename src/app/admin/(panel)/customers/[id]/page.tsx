@@ -123,13 +123,13 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           label="Assistants"
           value={String(projectRows.length)}
           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Subscriptions"
           value={String(subRows.length)}
           icon={<Repeat className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
         />
         <StatCard
           label="Verified revenue"
@@ -222,7 +222,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                   <div key={p.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
                     <Link
                       href={`/admin/projects/${p.id}`}
-                      className="text-sm font-medium text-white hover:text-violet-200"
+                      className="text-sm font-medium text-white hover:text-emerald-200"
                     >
                       {p.title}
                     </Link>
@@ -287,7 +287,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
             <ul className="space-y-2 text-sm">
               {projectRows.map(({ project: p, agentStatus }) => (
                 <li key={p.id}>
-                  <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
+                  <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 transition hover:border-emerald-500/40 hover:bg-white/[0.04]">
                     <span className="text-white">{p.title}</span>
                     <AssistantStatusBadge status={agentStatus} />
                   </Link>

@@ -96,7 +96,7 @@ export function SubscriptionActions({
               {pending === "end_trial" && <Loader2 className="h-3 w-3 animate-spin" />}
               {pending === "end_trial" ? "Ending…" : "End trial now"}
             </button>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 pl-2 transition focus-within:border-violet-500/50">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-white/10 pl-2 transition focus-within:border-emerald-500/50">
               <input
                 type="number"
                 min={1}

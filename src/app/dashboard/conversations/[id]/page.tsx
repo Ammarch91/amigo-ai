@@ -89,7 +89,7 @@ export default async function DashboardConversationDetailPage({
                 <dd className="mt-1">
                   <Link
                     href={`/dashboard/projects/${conversation.projectId}`}
-                    className="font-medium text-violet-300 transition hover:text-violet-200"
+                    className="font-medium text-emerald-300 transition hover:text-emerald-200"
                   >
                     {projectTitle}
                   </Link>
@@ -129,7 +129,7 @@ export default async function DashboardConversationDetailPage({
             {conversation.leadId ? (
               <Link
                 href={`/dashboard/leads/${conversation.leadId}`}
-                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:border-violet-400/60 hover:bg-violet-500/20"
+                className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-200 transition hover:border-emerald-400/60 hover:bg-emerald-500/20"
               >
                 View captured lead <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>

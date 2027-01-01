@@ -50,7 +50,7 @@ function BrandMark({
           {initial}
         </span>
       ) : (
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-teal-700">
           <Bot className="h-4 w-4 text-white" aria-hidden="true" />
         </span>
       )}
@@ -89,10 +89,10 @@ export default async function CustomDomainPage({ params }: { params: Promise<{ h
         aria-hidden="true"
       >
         <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="absolute left-1/2 top-[-12rem] h-[22rem] w-[40rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[100px]" />
+        <div className="absolute left-1/2 top-[-12rem] h-[22rem] w-[40rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-emerald-700/15 blur-[100px]" />
       </div>
 
-      <header className="relative border-b border-white/[0.07] bg-[#05040a]/40 backdrop-blur-xl">
+      <header className="relative border-b border-white/[0.07] bg-[#0a101b]/40 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-3xl items-center px-4 sm:px-6">
           <BrandMark
             brandName={target.brandName}
@@ -130,7 +130,7 @@ export default async function CustomDomainPage({ params }: { params: Promise<{ h
                 <li key={assistant.projectId}>
                   <Link
                     href={`/a/${assistant.projectId}`}
-                    className="brand-card group flex h-full flex-col justify-between gap-4 p-5 transition hover:-translate-y-0.5 hover:border-violet-500/40"
+                    className="brand-card group flex h-full flex-col justify-between gap-4 p-5 transition hover:-translate-y-0.5 hover:border-emerald-500/40"
                   >
                     <div>
                       <span className="brand-icon-chip h-9 w-9 rounded-xl">
@@ -146,7 +146,7 @@ export default async function CustomDomainPage({ params }: { params: Promise<{ h
                             : "Ask a question and get an instant answer.")}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 text-sm text-violet-300 group-hover:text-violet-200">
+                    <span className="inline-flex items-center gap-1.5 text-sm text-emerald-300 group-hover:text-emerald-200">
                       Start chat
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
@@ -166,7 +166,7 @@ export default async function CustomDomainPage({ params }: { params: Promise<{ h
           <p className="mb-2">
             <a
               href={`mailto:${target.supportEmail}`}
-              className="text-violet-300 hover:text-violet-200"
+              className="text-emerald-300 hover:text-emerald-200"
             >
               {target.supportEmail}
             </a>

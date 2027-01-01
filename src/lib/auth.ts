@@ -9,12 +9,12 @@ import { sendEmail } from "./email";
 const isProd = process.env.NODE_ENV === "production";
 
 function verificationEmailHtml(url: string) {
-  return `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#05040a;padding:32px">
-  <div style="max-width:520px;margin:0 auto;background:#0b0913;border:1px solid #221d33;border-radius:16px;padding:32px">
-    <p style="margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a78bfa">Amigo AI</p>
+  return `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0a101b;padding:32px">
+  <div style="max-width:520px;margin:0 auto;background:#111a28;border:1px solid #243044;border-radius:16px;padding:32px">
+    <p style="margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#34d399">Amigo AI</p>
     <h1 style="margin:0 0 16px;font-size:22px;color:#ffffff">Confirm your email address</h1>
     <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#a1a1aa">Tap the button below to verify this email address. The link works for 24 hours.</p>
-    <a href="${url}" style="display:inline-block;background:linear-gradient(135deg,#8b5cf6,#d946ef);color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px">Verify email</a>
+    <a href="${url}" style="display:inline-block;background:linear-gradient(135deg,#047857,#0f766e);color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px">Verify email</a>
     <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#71717a">If the button does not work, paste this link into your browser:<br><span style="color:#a1a1aa;word-break:break-all">${url}</span></p>
   </div>
 </div>`;

@@ -25,16 +25,16 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const TONES: Record<string, string> = {
-  lead_created: "border-violet-500/30 bg-violet-500/10 text-violet-200",
+  lead_created: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
   booking_created: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
   rescue_replied: "border-sky-500/30 bg-sky-500/10 text-sky-200",
-  subscription_started: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-200",
-  subscription_plan_changed: "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-200",
+  subscription_started: "border-teal-500/30 bg-teal-500/10 text-teal-200",
+  subscription_plan_changed: "border-teal-500/30 bg-teal-500/10 text-teal-200",
   subscription_cancelled: "border-amber-500/30 bg-amber-500/10 text-amber-200",
   payment_failed: "border-red-500/30 bg-red-500/10 text-red-200",
   domain_verified: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
   domain_failed: "border-amber-500/30 bg-amber-500/10 text-amber-200",
-  announcement: "border-violet-500/30 bg-violet-500/10 text-violet-200",
+  announcement: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
 };
 
 export function notificationIcon(type: string): LucideIcon {

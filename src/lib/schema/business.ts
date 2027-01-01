@@ -637,8 +637,8 @@ export const workspaceSettings = pgTable(
     logoAssetId: integer("logo_asset_id").references(() => workspaceAssets.id, {
       onDelete: "set null",
     }),
-    primaryColor: text("primary_color").notNull().default("#7c3aed"),
-    accentColor: text("accent_color").notNull().default("#d946ef"),
+    primaryColor: text("primary_color").notNull().default("#059669"),
+    accentColor: text("accent_color").notNull().default("#14b8a6"),
     supportEmail: text("support_email").notNull().default(""),
     chatFooterNote: text("chat_footer_note").notNull().default(""),
     welcomeMessage: text("welcome_message").notNull().default(""),

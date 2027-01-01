@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { CalendarRange, RotateCcw } from "lucide-react";
 
 const inputClass =
-  "w-[142px] rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-200 outline-none transition [color-scheme:dark] focus:border-violet-500/70 focus:ring-2 focus:ring-violet-500/15";
+  "w-[142px] rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-zinc-200 outline-none transition [color-scheme:dark] focus:border-emerald-500/70 focus:ring-2 focus:ring-emerald-500/15";
 
 export function RevenueDateRangeFilter({
   from,

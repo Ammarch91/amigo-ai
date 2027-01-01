@@ -39,11 +39,11 @@ export default async function DashboardWorkspacePage() {
         />
         <div className="brand-panel relative overflow-hidden p-8 sm:p-10">
           <div
-            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-fuchsia-500/15 blur-3xl"
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-teal-500/15 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative max-w-xl">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-violet-500/25 bg-violet-500/15 text-violet-200">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/25 bg-emerald-500/15 text-emerald-200">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </span>
             <p className="brand-eyebrow mt-5">Scale feature</p>
@@ -56,11 +56,11 @@ export default async function DashboardWorkspacePage() {
             </p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               <li className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-sm text-zinc-300">
-                <Palette className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                <Palette className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                 Logo, colours and chat footer
               </li>
               <li className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-sm text-zinc-300">
-                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden="true" />
+                <Globe className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
                 White-label + custom domain
               </li>
             </ul>

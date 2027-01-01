@@ -252,7 +252,7 @@ export function SecurityCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-medium text-white">
-              <MailCheck className="h-4 w-4 text-violet-300" aria-hidden="true" />
+              <MailCheck className="h-4 w-4 text-emerald-300" aria-hidden="true" />
               Email address
             </p>
             <p className="mt-1 truncate text-sm text-zinc-400">{email}</p>
@@ -290,7 +290,7 @@ export function SecurityCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-medium text-white">
-              <Smartphone className="h-4 w-4 text-violet-300" aria-hidden="true" />
+              <Smartphone className="h-4 w-4 text-emerald-300" aria-hidden="true" />
               Two-factor authentication
             </p>
             <p className="mt-1 text-xs">
@@ -416,7 +416,7 @@ export function SecurityCard({
                     <button
                       type="button"
                       onClick={() => copy(backupCodes.join("\n"), "Backup codes")}
-                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200"
                     >
                       <Copy className="h-3 w-3" aria-hidden="true" />
                       Copy all codes
@@ -488,7 +488,7 @@ export function SecurityCard({
             <button
               type="button"
               onClick={() => copy(backupCodes.join("\n"), "Backup codes")}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+              className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-300 hover:text-emerald-200"
             >
               <Copy className="h-3 w-3" aria-hidden="true" />
               Copy all codes

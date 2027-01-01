@@ -180,11 +180,11 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
         onClick={toggle}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-emerald-500/40 hover:text-white"
       >
         <Icon className="h-4 w-4" aria-hidden="true" />
         {unread > 0 ? (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 px-1 text-[10px] font-semibold leading-none text-white">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-br from-emerald-700 to-teal-700 px-1 text-[10px] font-semibold leading-none text-white">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
@@ -202,7 +202,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                 type="button"
                 onClick={markAll}
                 disabled={markingAll || unread === 0}
-                className="inline-flex items-center gap-1.5 text-xs text-violet-300 transition hover:text-violet-200 disabled:cursor-not-allowed disabled:text-zinc-600"
+                className="inline-flex items-center gap-1.5 text-xs text-emerald-300 transition hover:text-emerald-200 disabled:cursor-not-allowed disabled:text-zinc-600"
               >
                 {markingAll ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -240,7 +240,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                 <button
                   type="button"
                   onClick={() => void load()}
-                  className="mt-2 text-xs text-violet-300 hover:text-violet-200"
+                  className="mt-2 text-xs text-emerald-300 hover:text-emerald-200"
                 >
                   Try again
                 </button>
@@ -261,7 +261,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                     <li
                       key={item.id}
                       className={`flex items-start gap-1 pr-2 transition hover:bg-white/[0.03] ${
-                        item.readAt ? "" : "bg-violet-500/[0.05]"
+                        item.readAt ? "" : "bg-emerald-500/[0.05]"
                       }`}
                     >
                       <button
@@ -283,7 +283,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                             </span>
                             {!item.readAt ? (
                               <span
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400"
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"
                                 aria-label="Unread"
                               />
                             ) : null}
@@ -323,7 +323,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
             <Link
               href="/dashboard/notifications"
               onClick={() => setOpen(false)}
-              className="text-xs font-medium text-violet-300 transition hover:text-violet-200"
+              className="text-xs font-medium text-emerald-300 transition hover:text-emerald-200"
             >
               View all notifications
             </Link>

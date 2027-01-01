@@ -67,10 +67,10 @@ export async function HostedAssistant({
         aria-hidden="true"
       >
         <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="absolute left-1/2 top-[-12rem] h-[22rem] w-[40rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[100px]" />
+        <div className="absolute left-1/2 top-[-12rem] h-[22rem] w-[40rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-emerald-700/15 blur-[100px]" />
       </div>
 
-      <header className="relative border-b border-white/[0.07] bg-[#05040a]/40 backdrop-blur-xl">
+      <header className="relative border-b border-white/[0.07] bg-[#0a101b]/40 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             {branding.logoUrl ? (
@@ -89,13 +89,13 @@ export async function HostedAssistant({
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
                 style={{
                   backgroundImage:
-                    "linear-gradient(135deg, var(--brand-from, #7c3aed), var(--brand-to, #d946ef))",
+                    "linear-gradient(135deg, var(--brand-from, #059669), var(--brand-to, #14b8a6))",
                 }}
               >
                 {brandInitial}
               </span>
             ) : (
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-700 to-teal-700">
                 <Bot className="h-4 w-4 text-white" />
               </span>
             )}
@@ -168,7 +168,7 @@ export async function HostedAssistant({
           <p className="mb-2">
             <a
               href={`mailto:${branding.supportEmail}`}
-              className="text-violet-300 hover:text-violet-200"
+              className="text-emerald-300 hover:text-emerald-200"
             >
               {branding.supportEmail}
             </a>

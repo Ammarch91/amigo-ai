@@ -92,7 +92,7 @@ export default async function AdminPaymentsPage({
                   : { icon: XCircle, tone: "border-red-500/20 bg-red-500/10 text-red-200" };
           const Icon = meta.icon;
           return (
-            <div key={card.label} className="brand-card p-4 transition hover:-translate-y-0.5 hover:border-violet-500/30">
+            <div key={card.label} className="brand-card p-4 transition hover:-translate-y-0.5 hover:border-emerald-500/30">
               <div className="flex items-start justify-between gap-2">
                 <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{card.label}</p>
                 <span className={`flex h-7 w-7 items-center justify-center rounded-lg border ${meta.tone}`}>

@@ -18,7 +18,7 @@ import {
   YAxis,
 } from "recharts";
 
-const COLORS = ["#8b5cf6", "#d946ef", "#22d3ee", "#f59e0b", "#34d399", "#f472b6"];
+const COLORS = ["#10b981", "#14b8a6", "#22d3ee", "#f59e0b", "#34d399", "#2dd4bf"];
 
 export type RevenueChartPoint = {
   label: string;
@@ -62,7 +62,7 @@ export function RevenueBarChart({
           contentStyle={tooltipStyle}
           formatter={(value) => [money(Number(value)), "Revenue"]}
         />
-        <Bar dataKey="amountCents" radius={[6, 6, 0, 0]} fill="#8b5cf6" />
+        <Bar dataKey="amountCents" radius={[6, 6, 0, 0]} fill="#10b981" />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -71,7 +71,7 @@ export function RevenueBarChart({
 export function RevenueAreaChart({
   data,
   height = 300,
-  color = "#a78bfa",
+  color = "#34d399",
 }: {
   data: RevenueChartPoint[];
   height?: number;
@@ -161,7 +161,7 @@ export function RevenueLineChart({
           width={64}
         />
         <Tooltip contentStyle={tooltipStyle} formatter={(value) => [money(Number(value)), "Revenue"]} />
-        <Line type="monotone" dataKey="amountCents" stroke="#a78bfa" strokeWidth={2.5} dot={false} />
+        <Line type="monotone" dataKey="amountCents" stroke="#34d399" strokeWidth={2.5} dot={false} />
       </LineChart>
     </ResponsiveContainer>
   );

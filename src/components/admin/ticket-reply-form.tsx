@@ -93,7 +93,7 @@ export function TicketReplyForm({ ticketId, status }: { ticketId: number; status
               type="checkbox"
               checked={internal}
               onChange={(e) => setInternal(e.target.checked)}
-              className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500"
+              className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-emerald-500"
             />
             Internal note only
           </label>

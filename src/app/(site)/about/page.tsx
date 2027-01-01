@@ -51,7 +51,7 @@ export default async function AboutPage() {
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-200">
               Our story
             </span>
             <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -80,7 +80,7 @@ export default async function AboutPage() {
           <aside className="brand-panel relative h-fit overflow-hidden p-6">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-violet-500/20 blur-2xl"
+              className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-emerald-500/20 blur-2xl"
             />
             <p className="brand-eyebrow relative">At a glance</p>
             <dl className="relative mt-5 space-y-4">
@@ -99,7 +99,7 @@ export default async function AboutPage() {
 
         <section className="mt-16">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-200">
               Principles
             </span>
             <h2 className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -115,7 +115,7 @@ export default async function AboutPage() {
               return (
                 <div
                   key={pillar.title}
-                  className="brand-card group p-6 transition duration-300 hover:-translate-y-1 hover:border-violet-500/30"
+                  className="brand-card group p-6 transition duration-300 hover:-translate-y-1 hover:border-emerald-500/30"
                 >
                   <span className="brand-icon-chip">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -135,7 +135,7 @@ export default async function AboutPage() {
         <div className="brand-panel brand-glow relative mt-16 flex flex-col items-start justify-between gap-4 overflow-hidden p-8 sm:flex-row sm:items-center">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full bg-violet-600/20 blur-[80px]"
+            className="pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full bg-emerald-700/20 blur-[80px]"
           />
           <div className="relative">
             <h2 className="text-xl font-semibold text-white">

@@ -21,14 +21,14 @@ export function WidgetAnalyticsPanel({ data }: { data: WidgetAnalytics }) {
           value={data.totals.opens.toLocaleString()}
           hint={`Launcher clicks in the last ${data.rangeDays} days`}
           icon={<MousePointerClick className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="mint"
         />
         <StatCard
           label="Chats started"
           value={data.totals.conversations.toLocaleString()}
           hint="Across every channel"
           icon={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="teal"
         />
         <StatCard
           label="Leads captured"
@@ -112,7 +112,7 @@ export function WidgetAnalyticsPanel({ data }: { data: WidgetAnalytics }) {
 
         <div className="brand-card p-5">
           <p className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Globe2 className="h-4 w-4 text-violet-300" aria-hidden="true" />
+            <Globe2 className="h-4 w-4 text-emerald-300" aria-hidden="true" />
             Top sites
           </p>
           <p className="text-xs text-zinc-500">Domains your widget is embedded on</p>

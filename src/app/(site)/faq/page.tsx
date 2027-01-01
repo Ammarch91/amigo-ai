@@ -124,9 +124,9 @@ export default function FaqPage() {
                     <li key={group.id}>
                       <Link
                         href={`#${group.id}`}
-                        className="inline-flex items-center gap-2 text-zinc-400 transition hover:text-violet-200"
+                        className="inline-flex items-center gap-2 text-zinc-400 transition hover:text-emerald-200"
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-violet-500/60" aria-hidden="true" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/60" aria-hidden="true" />
                         {group.title}
                       </Link>
                     </li>
@@ -141,7 +141,7 @@ export default function FaqPage() {
                 </p>
                 <Link
                   href="/contact"
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-emerald-300 transition hover:text-emerald-200"
                 >
                   <MessageSquare className="h-4 w-4" aria-hidden="true" /> Contact
                   us
@@ -167,7 +167,7 @@ export default function FaqPage() {
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-white marker:hidden [&::-webkit-details-marker]:hidden">
                           {item.question}
                           <Plus
-                            className="h-4 w-4 shrink-0 text-violet-300 transition group-open:rotate-45"
+                            className="h-4 w-4 shrink-0 text-emerald-300 transition group-open:rotate-45"
                             aria-hidden="true"
                           />
                         </summary>

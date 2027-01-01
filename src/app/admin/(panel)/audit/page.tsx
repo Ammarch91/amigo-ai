@@ -6,7 +6,7 @@ import { formatDateTime } from "@/lib/format";
 export const metadata = { title: "Audit log — Admin" };
 
 const ROLE_TONE: Record<string, string> = {
-  admin: "border-violet-500/30 bg-violet-500/10 text-violet-200",
+  admin: "border-emerald-500/30 bg-emerald-500/10 text-emerald-200",
   customer: "border-sky-500/30 bg-sky-500/10 text-sky-200",
   system: "border-white/10 bg-white/[0.04] text-zinc-300",
 };
@@ -96,7 +96,7 @@ export default async function AdminAuditPage({
               <li key={row.id} className="px-5 py-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-violet-200">{row.action}</span>
+                    <span className="font-mono text-xs text-emerald-200">{row.action}</span>
                     <span
                       className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
                         ROLE_TONE[row.actorRole] ?? ROLE_TONE.system

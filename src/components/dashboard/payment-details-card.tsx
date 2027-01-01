@@ -96,7 +96,7 @@ export function PaymentDetailsCard({
           <div>
             <dt className="text-zinc-500">Payment method</dt>
             <dd className="mt-0.5 flex items-center gap-1.5 text-zinc-200">
-              <CreditCard className="h-3.5 w-3.5 text-violet-300" />
+              <CreditCard className="h-3.5 w-3.5 text-emerald-300" />
               {cardLabel(stripe)}
             </dd>
           </div>

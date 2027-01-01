@@ -22,7 +22,7 @@ export function LeadBookings({
   return (
     <div className="brand-card p-6">
       <div className="flex items-center gap-2">
-        <CalendarClock className="h-4 w-4 text-violet-300" />
+        <CalendarClock className="h-4 w-4 text-emerald-300" />
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Bookings</h2>
       </div>
       <ul className="mt-4 space-y-3">
@@ -51,7 +51,7 @@ export function LeadBookings({
       {manageHref ? (
         <p className="mt-3 text-xs text-zinc-500">
           Reschedule or cancel from{" "}
-          <Link href={manageHref} className="text-violet-300 hover:text-violet-200">
+          <Link href={manageHref} className="text-emerald-300 hover:text-emerald-200">
             project integrations
           </Link>
           .
