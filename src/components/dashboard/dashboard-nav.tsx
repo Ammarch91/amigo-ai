@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BadgeCheck,
   BarChart3,
+  Bell,
   Bot,
   CreditCard,
   Inbox,
@@ -102,6 +103,7 @@ export function DashboardNav({
     {
       heading: "Account",
       items: [
+        { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
         { href: "/dashboard/support", label: "Support", icon: LifeBuoy },
         { href: "/dashboard/settings", label: "Account settings", icon: Settings },
       ],

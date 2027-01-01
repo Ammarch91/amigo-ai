@@ -6,6 +6,7 @@ import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NotificationBell } from "@/components/dashboard/notification-bell";
 
 function initials(name: string | null | undefined, email: string) {
   const source = name?.trim() || email;
@@ -57,7 +58,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="relative mx-auto flex min-h-screen w-full max-w-[1600px]">
         <aside className="hidden w-[268px] shrink-0 lg:block">
           <div className="app-sidebar sticky top-0 flex h-screen flex-col border-r border-white/[0.07] px-4 py-5 backdrop-blur-xl">
-            <div className="px-2">{brand}</div>
+            <div className="flex items-center justify-between gap-2 px-2">
+              {brand}
+              <NotificationBell align="left" />
+            </div>
 
             <div className="brand-scroll mt-7 flex-1 overflow-y-auto pr-1">
               <DashboardNav
@@ -143,6 +147,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-xs font-semibold text-white">
                   {userInitials}
                 </span>
+                <NotificationBell />
                 <ThemeToggle />
                 <SignOutButton iconOnly />
               </div>
