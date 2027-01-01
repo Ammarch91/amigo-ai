@@ -26,7 +26,7 @@ const createSchema = z.object({
 export async function POST(req: Request) {
   const auth = await requireCustomerSession();
   if ("error" in auth) return auth.error;
-  const limited = guardRateLimit(req, `support:${auth.session.user.id}`, 10, 60_000);
+  const limited = await guardRateLimit(req, `support:${auth.session.user.id}`, 10, 60_000);
   if (limited) return limited;
 
   try {

@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const session = await getSession();
   if (!session?.user) return fail("Sign in required.", 401);
 
-  const limited = guardRateLimit(req, "agent-website-scan", 8, 60_000);
+  const limited = await guardRateLimit(req, "agent-website-scan", 8, 60_000);
   if (limited) return limited;
 
   try {

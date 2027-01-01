@@ -35,7 +35,7 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
   const projectId = await projectIdFrom(context);
   if (!projectId) return fail("Chat not found.", 404);
 
-  const limited = guardRateLimit(req, `public-agent-book:${projectId}`, 5, 60_000);
+  const limited = await guardRateLimit(req, `public-agent-book:${projectId}`, 5, 60_000);
   if (limited) return limited;
 
   try {

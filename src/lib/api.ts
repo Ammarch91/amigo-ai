@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession, isAdmin } from "./session";
 import { audit } from "./audit";
-import { rateLimit } from "./rate-limit";
+import { clientKey, rateLimit } from "./rate-limit";
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ ok: true, data }, init);
@@ -32,11 +32,17 @@ export async function requireCustomerSession() {
   return { session } as const;
 }
 
-export function guardRateLimit(req: Request, scope: string, limit = 30, windowMs = 60_000) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const result = rateLimit(`${scope}:${ip}`, limit, windowMs);
+export async function guardRateLimit(
+  req: Request,
+  scope: string,
+  limit = 30,
+  windowMs = 60_000,
+) {
+  const result = await rateLimit(clientKey(req, scope), limit, windowMs);
   if (!result.ok) {
-    return fail(`Too many requests. Try again in ${result.retryAfterSeconds}s.`, 429);
+    return fail(`Too many requests. Try again in ${result.retryAfterSeconds}s.`, 429, {
+      retryAfter: result.retryAfterSeconds,
+    });
   }
   return null;
 }

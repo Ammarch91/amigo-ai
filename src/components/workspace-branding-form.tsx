@@ -1259,6 +1259,15 @@ export function WorkspaceBrandingForm({
                     <li>Wait for DNS to propagate, then verify.</li>
                   </ol>
 
+                  {form.domainVerifiedAt ? (
+                    <p className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+                      Visitors who open{" "}
+                      <span className="font-medium">https://{form.customDomain}/</span> now land
+                      directly on your published assistant. The address bar keeps your domain and
+                      no /a/ link is shown.
+                    </p>
+                  ) : null}
+
                   <button
                     type="button"
                     onClick={() => void verifyDomain()}

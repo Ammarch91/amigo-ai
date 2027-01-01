@@ -46,6 +46,33 @@
   var label = labelAttr || "Chat with us";
 
   var DISMISS_KEY = "amigo:teaser:dismissed:" + projectId;
+  var openedTracked = false;
+
+  function trackOpen() {
+    if (openedTracked) return;
+    openedTracked = true;
+    if (typeof window.fetch !== "function") return;
+    try {
+      window
+        .fetch(origin + "/api/widget/events", {
+          method: "POST",
+          mode: "cors",
+          credentials: "omit",
+          keepalive: true,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            project: Number(projectId),
+            type: "open",
+            host: window.location.host,
+          }),
+        })
+        .catch(function () {
+          /* analytics must never break the widget */
+        });
+    } catch {
+      /* ignore */
+    }
+  }
 
   function teaserDismissed() {
     try {
@@ -204,6 +231,7 @@
       isOpen = next;
       if (next) {
         hideTeaser(true);
+        trackOpen();
         ensureFrame();
         panel.hidden = false;
         button.setAttribute("aria-expanded", "true");

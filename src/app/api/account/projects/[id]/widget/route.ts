@@ -89,7 +89,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   try {
     const projectId = await projectIdFrom(context);
     if (!projectId) return fail("Invalid project.", 400);
-    const limited = guardRateLimit(req, `widget-config:${auth.session.user.id}`, 30, 60_000);
+    const limited = await guardRateLimit(req, `widget-config:${auth.session.user.id}`, 30, 60_000);
     if (limited) return limited;
     if (!(await ownedProject(projectId, auth.session.user.id))) {
       return fail("Project not found.", 404);

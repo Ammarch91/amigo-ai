@@ -99,7 +99,7 @@ export function AccountSettingsForm({
   }
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <form onSubmit={saveName} className="brand-card space-y-4 p-6">
         <div className="flex items-center gap-3">
           <span className="brand-icon-chip h-9 w-9 rounded-xl">

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const userId = auth.session.user.id;
 
   try {
-    const limited = guardRateLimit(req, `logo-upload:${userId}`, 10, 60_000);
+    const limited = await guardRateLimit(req, `logo-upload:${userId}`, 10, 60_000);
     if (limited) return limited;
 
     const form = await req.formData().catch(() => null);
@@ -87,7 +87,7 @@ export async function DELETE(req: Request) {
   const userId = auth.session.user.id;
 
   try {
-    const limited = guardRateLimit(req, `logo-delete:${userId}`, 10, 60_000);
+    const limited = await guardRateLimit(req, `logo-delete:${userId}`, 10, 60_000);
     if (limited) return limited;
 
     const workspace = await getOrCreateWorkspace(userId);

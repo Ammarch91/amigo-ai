@@ -32,8 +32,60 @@ export function AuthForm({
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stage, setStage] = useState<"credentials" | "two-factor">("credentials");
+  const [code, setCode] = useState("");
+  const [backupMode, setBackupMode] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const isSignUp = mode === "sign-up";
+
+  function finishSignIn(createdAccount: boolean) {
+    toast.success(createdAccount ? "Account created" : "Signed in");
+    if (createdAccount && planSlug) {
+      const query = new URLSearchParams({ plan: planSlug });
+      if (billingInterval) query.set("billing", billingInterval);
+      if (templateId) query.set("template", templateId);
+      router.push(`/subscribe/payment?${query.toString()}`);
+    } else if (templateId) {
+      router.push(`/start?template=${encodeURIComponent(templateId)}`);
+    } else {
+      router.push("/dashboard");
+    }
+    router.refresh();
+  }
+
+  async function verifyTwoFactor(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const trimmed = code.trim();
+    if (backupMode ? trimmed.length < 6 : !/^\d{6}$/.test(trimmed)) {
+      setError(
+        backupMode ? "Enter one of your backup codes." : "Enter the 6-digit code from your app.",
+      );
+      return;
+    }
+
+    setVerifying(true);
+    try {
+      const result = backupMode
+        ? await authClient.twoFactor.verifyBackupCode({ code: trimmed })
+        : await authClient.twoFactor.verifyTotp({ code: trimmed });
+
+      if (result.error) {
+        setError(
+          result.error.message ??
+            (backupMode ? "That backup code was not accepted." : "That code is not valid."),
+        );
+        return;
+      }
+
+      finishSignIn(false);
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setVerifying(false);
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,6 +115,14 @@ export function AuthForm({
         return;
       }
 
+      if (!isSignUp && (result.data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
+        setCode("");
+        setBackupMode(false);
+        setStage("two-factor");
+        toast.info("Enter your two-factor code to finish signing in.");
+        return;
+      }
+
       if (isSignUp) {
         const profile = {
           businessName: businessName.trim(),
@@ -85,18 +145,7 @@ export function AuthForm({
         }
       }
 
-      toast.success(isSignUp ? "Account created" : "Signed in");
-      if (isSignUp && planSlug) {
-        const query = new URLSearchParams({ plan: planSlug });
-        if (billingInterval) query.set("billing", billingInterval);
-        if (templateId) query.set("template", templateId);
-        router.push(`/subscribe/payment?${query.toString()}`);
-      } else if (templateId) {
-        router.push(`/start?template=${encodeURIComponent(templateId)}`);
-      } else {
-        router.push("/dashboard");
-      }
-      router.refresh();
+      finishSignIn(isSignUp);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -131,18 +180,99 @@ export function AuthForm({
 
           <div className="mt-6 text-center">
             <p className="brand-eyebrow justify-center">
-              {isSignUp ? "Create your account" : "Welcome back"}
+              {stage === "two-factor"
+                ? "Two-factor check"
+                : isSignUp
+                  ? "Create your account"
+                  : "Welcome back"}
             </p>
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-[2rem]">
-              {isSignUp ? "Create Customer Account" : "Client Portal Sign In"}
+              {stage === "two-factor"
+                ? "Enter your code"
+                : isSignUp
+                  ? "Create Customer Account"
+                  : "Client Portal Sign In"}
             </h1>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
-              {isSignUp
-                ? "Manage your AI assistants, subscription, invoices, and support requests."
-                : "Track your subscriptions, invoices, and account activity."}
+              {stage === "two-factor"
+                ? "Open your authenticator app and enter the 6-digit code for Amigo AI."
+                : isSignUp
+                  ? "Manage your AI assistants, subscription, invoices, and support requests."
+                  : "Track your subscriptions, invoices, and account activity."}
             </p>
           </div>
 
+          {stage === "two-factor" ? (
+            <form onSubmit={verifyTwoFactor} className="mt-8 space-y-5">
+              <div>
+                <label htmlFor="two-factor-code" className="mb-1.5 block text-sm text-zinc-300">
+                  {backupMode ? "Backup code" : "Authentication code"}
+                </label>
+                <input
+                  id="two-factor-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  inputMode={backupMode ? "text" : "numeric"}
+                  autoComplete="one-time-code"
+                  autoFocus
+                  placeholder={backupMode ? "Enter a backup code" : "123456"}
+                  className={`${fieldClass} tracking-[0.3em]`}
+                />
+              </div>
+
+              {error ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300"
+                >
+                  {error}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={verifying}
+                className="brand-btn-primary brand-glow w-full px-5 py-3.5 text-sm font-semibold"
+              >
+                {verifying ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Verifying…
+                  </>
+                ) : (
+                  <>
+                    Verify and sign in
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+
+              <div className="flex flex-col items-center gap-2 text-center text-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBackupMode((value) => !value);
+                    setCode("");
+                    setError(null);
+                  }}
+                  className="text-violet-300 hover:text-violet-200"
+                >
+                  {backupMode ? "Use an authenticator code instead" : "Use a backup code instead"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStage("credentials");
+                    setCode("");
+                    setError(null);
+                    setBackupMode(false);
+                  }}
+                  className="text-zinc-400 hover:text-zinc-200"
+                >
+                  Back to sign in
+                </button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={submit} className="mt-8 space-y-5">
             {isSignUp ? (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -301,7 +431,9 @@ export function AuthForm({
               )}
             </button>
           </form>
+          )}
 
+          {stage === "credentials" ? (
           <p className="mt-6 border-t border-white/[0.07] pt-5 text-center text-sm text-zinc-400">
             {isSignUp ? (
               <>
@@ -333,6 +465,7 @@ export function AuthForm({
               </>
             )}
           </p>
+          ) : null}
         </div>
       </div>
     </div>

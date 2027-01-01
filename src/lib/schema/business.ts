@@ -855,3 +855,31 @@ export const leadSuppressions = pgTable(
   },
   (t) => [uniqueIndex("lead_suppressions_project_email_idx").on(t.projectId, t.email)],
 );
+
+export const rateLimitBuckets = pgTable(
+  "rate_limit_buckets",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull().default(0),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("rate_limit_buckets_reset_idx").on(t.resetAt)],
+);
+
+export const widgetEvents = pgTable(
+  "widget_events",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    host: text("host").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("widget_events_project_type_idx").on(t.projectId, t.type, t.createdAt),
+    index("widget_events_created_idx").on(t.createdAt),
+  ],
+);

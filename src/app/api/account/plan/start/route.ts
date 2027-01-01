@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     return fail("Payments are not configured yet. Please try again later.", 503);
   }
 
-  const limited = guardRateLimit(req, `start-plan:${user.id}`, 10, 60_000);
+  const limited = await guardRateLimit(req, `start-plan:${user.id}`, 10, 60_000);
   if (limited) return limited;
 
   try {

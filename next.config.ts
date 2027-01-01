@@ -22,6 +22,15 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   serverExternalPackages: ["pdfkit"],
+  async redirects() {
+    return [
+      { source: "/services", destination: "/pricing", permanent: true },
+      { source: "/services/:slug", destination: "/pricing", permanent: true },
+      { source: "/order", destination: "/pricing", permanent: true },
+      { source: "/order/:orderNumber", destination: "/dashboard", permanent: true },
+      { source: "/request-quote", destination: "/pricing", permanent: true },
+    ];
+  },
   turbopack: {
     rules:
       process.env.NODE_ENV === "development"

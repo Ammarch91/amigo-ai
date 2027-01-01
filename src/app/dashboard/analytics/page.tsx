@@ -21,6 +21,8 @@ import { getUserPlan, hasPlanFeature } from "@/lib/plans";
 import { PageHeader, SectionHeader, StatCard } from "@/components/ui-blocks";
 import { AnalyticsBars } from "@/components/analytics-bars";
 import { EmailReportButton } from "@/components/dashboard/email-report-button";
+import { WidgetAnalyticsPanel } from "@/components/dashboard/widget-analytics";
+import { getWidgetAnalytics } from "@/lib/widget-analytics";
 import {
   getAdvancedAnalytics,
   getMonthlyReport,
@@ -260,9 +262,10 @@ export default async function DashboardAnalyticsPage({
     ? monthOptions
     : [{ value: selectedMonth, label: monthLabel(selectedMonth) }, ...monthOptions];
 
-  const [advanced, report] = await Promise.all([
+  const [advanced, report, widget] = await Promise.all([
     getAdvancedAnalytics(userId, rangeDays),
     getMonthlyReport(userId, selectedMonth),
+    getWidgetAnalytics(userId, rangeDays),
   ]);
 
   const activeAssistants = advanced.assistants.filter((row) => row.conversations > 0).length;
@@ -367,6 +370,14 @@ export default async function DashboardAnalyticsPage({
         <div className="brand-card overflow-x-auto">
           <AssistantTable rows={advanced.assistants} />
         </div>
+      </section>
+
+      <section className="mt-8">
+        <SectionHeader
+          title={`Chat widget · last ${rangeDays} days`}
+          description="How often visitors open the chat bubble on your site and how many of those opens become conversations and leads."
+        />
+        <WidgetAnalyticsPanel data={widget} />
       </section>
 
       <section className="mt-8">

@@ -18,7 +18,7 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     const ids = await idsFrom(context);
     if (!ids) return fail("Invalid webhook.", 400);
 
-    const limited = guardRateLimit(req, `webhook-test:${ids.webhookId}`, 10, 60_000);
+    const limited = await guardRateLimit(req, `webhook-test:${ids.webhookId}`, 10, 60_000);
     if (limited) return limited;
 
     const webhook = await getOwnedWebhook(ids.webhookId, ids.projectId, auth.session.user.id);
