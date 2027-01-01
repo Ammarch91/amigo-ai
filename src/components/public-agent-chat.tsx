@@ -82,6 +82,8 @@ export function PublicAgentChat({
   design = defaultChatDesign(),
   logoUrl = "",
   welcomeMessage = "",
+  source = "chat",
+  host = "",
 }: {
   projectId: number;
   agent: PublicAgent;
@@ -90,6 +92,8 @@ export function PublicAgentChat({
   design?: ChatDesign;
   logoUrl?: string;
   welcomeMessage?: string;
+  source?: "widget" | "hosted" | "domain" | "chat";
+  host?: string;
 }) {
   const embedded = variant === "embed";
   const radius = bubbleRadius(design.bubbleStyle);
@@ -159,7 +163,12 @@ export function PublicAgentChat({
       const res = await fetch(`/api/public/agents/${projectId}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: history, sessionId: getSessionId() }),
+        body: JSON.stringify({
+          messages: history,
+          sessionId: getSessionId(),
+          source,
+          host,
+        }),
       });
       const json = await res.json().catch(() => null);
       if (res.status === 402) {
@@ -222,6 +231,8 @@ export function PublicAgentChat({
           message: leadMessage.trim(),
           transcript,
           sessionId: getSessionId(),
+          source,
+          host,
         }),
       });
       const json = await res.json();

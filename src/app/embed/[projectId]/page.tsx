@@ -169,6 +169,8 @@ export default async function EmbedPage({
             logoUrl={branding.logoUrl}
             welcomeMessage={branding.welcomeMessage}
             bookingEnabled={bookingEnabled}
+            source="widget"
+            host={embeddingHost}
             agent={{
               name: agent.name,
               businessName: agent.businessName,

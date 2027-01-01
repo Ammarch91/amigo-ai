@@ -265,6 +265,28 @@ export function inboundReplyDomain() {
  * Reply-To address for a given enrollment, or "" when inbound replies are not
  * configured (the email then simply replies to the sender).
  */
+export type ReplyDetection = {
+  inboundDomain: string;
+  webhookSecretConfigured: boolean;
+  ready: boolean;
+};
+
+/**
+ * Whether a lead replying to a follow-up can be detected. Both the inbound
+ * domain (for the Reply-To address) and the webhook secret are required.
+ */
+export function replyDetectionStatus(): ReplyDetection {
+  const inboundDomain = inboundReplyDomain();
+  const webhookSecretConfigured = Boolean(
+    process.env.LEAD_RESCUE_WEBHOOK_SECRET?.trim() || process.env.CRON_SECRET?.trim(),
+  );
+  return {
+    inboundDomain,
+    webhookSecretConfigured,
+    ready: Boolean(inboundDomain) && webhookSecretConfigured,
+  };
+}
+
 export function replyToAddress(enrollmentId: number) {
   const domain = inboundReplyDomain();
   if (!domain) return "";

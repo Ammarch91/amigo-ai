@@ -22,7 +22,13 @@ export async function hostedAssistantMetadata(projectId: number) {
   };
 }
 
-export async function HostedAssistant({ projectId }: { projectId: number }) {
+export async function HostedAssistant({
+  projectId,
+  source = "hosted",
+}: {
+  projectId: number;
+  source?: "hosted" | "domain";
+}) {
   const rows = await db
     .select({
       agent: agents,
@@ -129,6 +135,7 @@ export async function HostedAssistant({ projectId }: { projectId: number }) {
               design={branding.chatDesign}
               logoUrl={branding.logoUrl}
               welcomeMessage={branding.welcomeMessage}
+              source={source}
               agent={{
                 name: agent.name,
                 businessName: agent.businessName,

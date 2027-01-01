@@ -224,6 +224,7 @@ export function WorkspaceBrandingForm({
   const [saving, setSaving] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
+  const [removingDomain, setRemovingDomain] = useState(false);
   const [copied, setCopied] = useState(false);
   const [snippetCopied, setSnippetCopied] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -393,6 +394,24 @@ export function WorkspaceBrandingForm({
       toast.error(message);
     } finally {
       setVerifying(false);
+    }
+  }
+
+  async function removeDomain() {
+    setRemovingDomain(true);
+    setVerifyNote(null);
+    try {
+      const res = await fetch("/api/account/workspace/domain", { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not remove the domain.");
+      setForm(json.data.workspace as Workspace);
+      toast.success("Custom domain removed");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Could not remove the domain.";
+      setVerifyNote(message);
+      toast.error(message);
+    } finally {
+      setRemovingDomain(false);
     }
   }
 
@@ -1280,6 +1299,20 @@ export function WorkspaceBrandingForm({
                       <RotateCw className="h-3.5 w-3.5" />
                     )}
                     {form.domainVerifiedAt ? "Verified" : "Verify domain"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void removeDomain()}
+                    disabled={removingDomain || saving}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-red-500/40 hover:text-red-200 disabled:opacity-50"
+                  >
+                    {removingDomain ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
+                    Remove domain
                   </button>
 
                   {verifyNote ? (

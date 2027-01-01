@@ -57,10 +57,33 @@ missing. Overlapping ticks are safe — sends are idempotent.
 2. Add a `CNAME` record for that host pointing at the deployment host.
 3. Add the `TXT` record shown in the form (`_amigo-verify.<domain>` with the
    `amigo-verify=…` value) and press **Verify domain**.
-4. Once verified, visitors who open `https://chat.yourbrand.com/` land directly
-   on the workspace's published assistant, with no `/a/<id>` in the address bar.
+4. Once verified, visitors who open `https://chat.yourbrand.com/` land on the
+   workspace's chat with no `/a/<id>` in the address bar. A workspace with one
+   published assistant opens it directly; with several, visitors get a branded
+   chooser. Removing the domain from the same form tears the mapping down.
 
 Routing lives in `src/proxy.ts`: hosts that are not the app itself are rewritten
-to `/domains/<host>`, which performs the verified-domain lookup. Only the site
+to `/domains/<host>`, which performs the verified-domain lookup. Both the
+`www.` and apex spellings are accepted for a verified domain. Only the site
 root is rewritten — every other path (embed script, API routes, deep links)
 passes straight through.
+
+## 5. CI and smoke checks
+
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+- `bun run typecheck`, `bun run lint`, `bun test tests/` (unit + logic tests).
+
+The `smoke` job is opt-in. Set these repository **variables**
+(Settings → Secrets and variables → Actions → Variables):
+
+| Variable | Purpose |
+| --- | --- |
+| `E2E_BASE_URL` | Deployment URL to smoke test, e.g. `https://amigoaibot.vercel.app`. The job is skipped while unset. |
+| `E2E_PROJECT_ID` | Optional published assistant id checked at `/embed/<id>` and through `/api/widget/config`. |
+
+`bun run test:e2e` hits the deployment over HTTP (no browser download): home,
+pricing and sign-in pages, `widget.js`, widget config and ingest validation,
+unknown custom domain 404, legacy redirects, and — when `E2E_PROD=1` — that the
+scheduler rejects unauthenticated calls.
+

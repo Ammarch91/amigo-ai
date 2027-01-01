@@ -4,6 +4,7 @@ import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
   ArrowRight,
   CalendarCheck,
+  Inbox,
   Lock,
   MailCheck,
   MailWarning,
@@ -27,6 +28,7 @@ import {
   campaignFromRow,
   getCampaign,
   getRescueUsage,
+  replyDetectionStatus,
 } from "@/lib/lead-rescue";
 import { getConnection } from "@/lib/google";
 import { getSettings } from "@/lib/settings";
@@ -285,6 +287,7 @@ export default async function LeadRescuePage({
     provider === "resend" &&
     Boolean(process.env.RESEND_API_KEY);
   const deliveryReady = gmailReady || resendReady;
+  const replyDetection = replyDetectionStatus();
 
   const active = Number(activeRow[0]?.count ?? 0);
   const sent30 = Number(sentRow[0]?.count ?? 0);
@@ -318,6 +321,30 @@ export default async function LeadRescuePage({
           logged only. Connect an email provider to actually deliver them.
         </p>
       ) : null}
+
+      {replyDetection.ready ? (
+        <p className="mb-5 flex items-start gap-2.5 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.04] px-4 py-3 text-xs text-emerald-200/90">
+          <MailCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            Reply detection is on. When a lead replies to a follow-up, their sequence stops
+            automatically and counts as recovered. Replies arrive at{" "}
+            <span className="text-emerald-100">reply+…@{replyDetection.inboundDomain}</span>.
+          </span>
+        </p>
+      ) : (
+        <div className="mb-5 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+          <p className="flex items-start gap-2.5 text-xs text-zinc-400">
+            <Inbox className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
+            <span>
+              <span className="text-zinc-300">Reply detection is off.</span> Follow-ups still send,
+              but a lead&apos;s reply won&apos;t stop the sequence on its own. Forward inbound email
+              to <span className="text-zinc-300">/api/webhooks/lead-rescue/reply</span> and set{" "}
+              <span className="text-zinc-300">LEAD_RESCUE_INBOUND_DOMAIN</span> plus{" "}
+              <span className="text-zinc-300">LEAD_RESCUE_WEBHOOK_SECRET</span> to close the loop.
+            </span>
+          </p>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard

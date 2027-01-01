@@ -9,7 +9,7 @@ import { audit } from "@/lib/audit";
 import { dispatchProjectWebhooks } from "@/lib/webhooks";
 import { dispatchProjectWorkflows } from "@/lib/workflows";
 import { dispatchGoogleLeadNotifications } from "@/lib/google";
-import { linkConversationToLead } from "@/lib/conversations";
+import { linkConversationToLead, normalizeChatHost, normalizeChatSource } from "@/lib/conversations";
 import { appUrl } from "@/lib/app-url";
 import { getUserPlan } from "@/lib/plans";
 import { maybeEnrollLead } from "@/lib/lead-rescue";
@@ -34,6 +34,8 @@ const schema = z.object({
     .max(30)
     .default([]),
   sessionId: z.string().trim().max(80).optional(),
+  source: z.string().trim().max(20).optional(),
+  host: z.string().trim().max(200).optional(),
 });
 
 async function projectIdFrom(context: { params: Promise<{ projectId: string }> }) {
@@ -83,7 +85,8 @@ export async function POST(req: Request, context: { params: Promise<{ projectId:
         email: input.email,
         phone: input.phone,
         message: input.message,
-        source: "chat",
+        source: normalizeChatSource(input.source),
+        host: normalizeChatHost(input.host),
         transcript: input.transcript,
       })
       .returning();

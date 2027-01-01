@@ -377,6 +377,7 @@ export const leads = pgTable(
     phone: text("phone").notNull().default(""),
     message: text("message").notNull().default(""),
     source: text("source").notNull().default("chat"),
+    host: text("host").notNull().default(""),
     transcript: jsonb("transcript")
       .$type<{ role: "user" | "assistant"; content: string }[]>()
       .notNull()
@@ -705,6 +706,8 @@ export const conversations = pgTable(
       .references(() => projects.id, { onDelete: "cascade" }),
     agentId: integer("agent_id").references(() => agents.id, { onDelete: "set null" }),
     sessionId: text("session_id").notNull(),
+    source: text("source").notNull().default("chat"),
+    host: text("host").notNull().default(""),
     visitorName: text("visitor_name").notNull().default(""),
     visitorEmail: text("visitor_email").notNull().default(""),
     leadId: integer("lead_id").references(() => leads.id, { onDelete: "set null" }),

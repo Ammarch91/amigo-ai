@@ -29,6 +29,30 @@ async function findConversation(projectId: number, sessionId: string) {
   return rows[0] ?? null;
 }
 
+export const CHAT_SOURCES = ["widget", "hosted", "domain", "chat"] as const;
+export type ChatSource = (typeof CHAT_SOURCES)[number];
+
+export function normalizeChatSource(value: unknown): ChatSource {
+  return typeof value === "string" && (CHAT_SOURCES as readonly string[]).includes(value)
+    ? (value as ChatSource)
+    : "chat";
+}
+
+/**
+ * The host a visitor chatted from. Kept as a bare lowercase hostname so the
+ * same site is not counted twice (`Shop.Example.com` vs `shop.example.com`).
+ */
+export function normalizeChatHost(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const host = value
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)[0]!
+    .replace(/:\d+$/, "");
+  return /^[a-z0-9.-]{1,200}$/.test(host) ? host : "";
+}
+
 export async function recordChatExchange(input: {
   projectId: number;
   agentId: number;
@@ -36,6 +60,8 @@ export async function recordChatExchange(input: {
   sessionId: string | null;
   history: ChatTurn[];
   reply: string;
+  source?: ChatSource;
+  host?: string;
 }) {
   const sessionId = input.sessionId && isSessionId(input.sessionId) ? input.sessionId : null;
   if (!sessionId) return null;
@@ -50,6 +76,8 @@ export async function recordChatExchange(input: {
         projectId: input.projectId,
         agentId: input.agentId,
         sessionId,
+        source: input.source ?? "chat",
+        host: normalizeChatHost(input.host),
         greetingStored: Boolean(greeting),
         messageCount: greeting ? 1 : 0,
         lastMessageAt: new Date(),
