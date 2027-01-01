@@ -81,3 +81,18 @@ so `master` matches what is live.
 
 `APP_ENV=staging` suppresses outbound email, blocks live Stripe keys, disables
 cron and adds `noindex` headers. Never set it on production.
+
+## 7. Stripe test vs live keys
+
+Test cards (e.g. `4242 4242 4242 4242`) are **only accepted on staging**.
+
+| Environment | Key | Behaviour |
+|---|---|---|
+| Staging (`APP_ENV=staging`) | `sk_test_…` | ✅ test cards work, a "Test mode" banner is shown |
+| Staging | `sk_live_…` | 🚫 blocked (`stripeLiveKeyBlocked`) |
+| Production | `sk_live_…` | ✅ real cards only |
+| Production | `sk_test_…` | 🚫 blocked (`stripeTestKeyBlocked`) — checkout and card updates refused |
+
+Set `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` to **test** keys
+in the staging Vercel project, and **live** keys in production. The guards make
+a mix-up fail safe instead of charging (or fake-charging) a customer.
