@@ -44,7 +44,7 @@ export default async function AdminSubscriptionsPage({
         description="Recurring subscription schedules. Collection is automatic through Stripe using each customer's saved card."
       />
 
-      <div className="brand-card mb-6 flex items-start gap-3 border-violet-500/25 p-5 text-sm text-zinc-300">
+      <div className="brand-card mb-6 flex items-start gap-3 border-orange-500/25 p-5 text-sm text-zinc-300">
         <span className="brand-icon-chip h-9 w-9 rounded-xl">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
         </span>
@@ -98,14 +98,14 @@ export default async function AdminSubscriptionsPage({
                   <td className="px-4 py-4 text-zinc-400">
                     {formatDate(sub.nextBillingDate)}
                     {sub.status === "trialing" && sub.accessEndsAt ? (
-                      <p className="text-xs text-violet-300">Trial ends {formatDate(sub.accessEndsAt)}</p>
+                      <p className="text-xs text-orange-300">Trial ends {formatDate(sub.accessEndsAt)}</p>
                     ) : null}
                   </td>
                   <td className="px-4 py-4"><StatusBadge status={sub.status} /></td>
                   <td className="px-4 py-4">
                     <Link
                       href={`/admin/customers/${sub.userId}`}
-                      className="text-xs text-violet-300 transition hover:text-violet-200"
+                      className="text-xs text-orange-300 transition hover:text-orange-200"
                     >
                       Manage on customer →
                     </Link>

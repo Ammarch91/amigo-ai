@@ -15,7 +15,7 @@ export function LeadTranscript({ transcript }: { transcript: LeadTranscriptMessa
       {transcript.map((message, index) =>
         message.role === "user" ? (
           <div key={index} className="flex items-start justify-end gap-2.5">
-            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3.5 py-2.5 text-sm leading-relaxed text-white">
+            <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-orange-700 px-3.5 py-2.5 text-sm leading-relaxed text-white">
               {message.content}
             </div>
             <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
@@ -24,7 +24,7 @@ export function LeadTranscript({ transcript }: { transcript: LeadTranscriptMessa
           </div>
         ) : (
           <div key={index} className="flex items-start gap-2.5">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-300">
               <Bot className="h-4 w-4" />
             </span>
             <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-sm leading-relaxed text-zinc-100">

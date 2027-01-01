@@ -89,8 +89,8 @@ export function SettingsForm({ settings }: { settings: Settings }) {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition ${
                 tab === t.id
-                  ? "border-violet-500/40 bg-violet-500/15 text-white shadow-[0_12px_30px_-18px_rgba(139,92,246,0.9)]"
-                  : "border-white/10 text-zinc-400 hover:border-violet-500/30 hover:bg-white/[0.03] hover:text-white"
+                  ? "border-orange-500/40 bg-orange-500/15 text-white shadow-[0_12px_30px_-18px_rgba(249,115,22,0.9)]"
+                  : "border-white/10 text-zinc-400 hover:border-orange-500/30 hover:bg-white/[0.03] hover:text-white"
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <textarea id="st-terms" rows={3} value={form.invoiceTerms} onChange={(e) => setForm({ ...form, invoiceTerms: e.target.value })} className="brand-input" />
           </div>
           <label className="flex items-center gap-2.5 text-sm text-zinc-300">
-            <input type="checkbox" checked={form.taxEnabled} onChange={(e) => setForm({ ...form, taxEnabled: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
+            <input type="checkbox" checked={form.taxEnabled} onChange={(e) => setForm({ ...form, taxEnabled: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500" />
             Apply tax to new invoices
           </label>
         </div>
@@ -152,7 +152,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             <Field label="From address" value={form.emailNotifications.fromAddress} onChange={(v) => setForm({ ...form, emailNotifications: { ...form.emailNotifications, fromAddress: v } })} />
           </div>
           <label className="flex items-center gap-2.5 text-sm text-zinc-300">
-            <input type="checkbox" checked={form.emailNotifications.enabled} onChange={(e) => setForm({ ...form, emailNotifications: { ...form.emailNotifications, enabled: e.target.checked } })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
+            <input type="checkbox" checked={form.emailNotifications.enabled} onChange={(e) => setForm({ ...form, emailNotifications: { ...form.emailNotifications, enabled: e.target.checked } })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500" />
             Enable email notifications
           </label>
         </div>

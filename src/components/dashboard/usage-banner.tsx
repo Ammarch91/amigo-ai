@@ -61,7 +61,7 @@ export function UsageBanner({
       </div>
       <Progress
         value={percent}
-        className="mt-4 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-amber-500 [&>[data-slot=progress-indicator]]:to-red-500"
+        className="mt-4 bg-white/10 [&>[data-slot=progress-indicator]]:[&>[data-slot=progress-indicator]]:bg-red-500"
       />
     </section>
   );

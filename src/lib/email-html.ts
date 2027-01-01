@@ -18,7 +18,7 @@ function escapeHtml(value: string) {
 function linkify(escaped: string) {
   return escaped.replace(
     /(https?:\/\/[^\s<]+)/g,
-    '<a href="$1" style="color:#a78bfa;text-decoration:underline;">$1</a>',
+    '<a href="$1" style="color:#fb923c;text-decoration:underline;">$1</a>',
   );
 }
 
@@ -87,20 +87,20 @@ export function renderLeadRescueEmail(content: RescueEmailContent): {
     <meta name="supported-color-schemes" content="dark light" />
     <title>${escapeHtml(content.subject)}</title>
   </head>
-  <body style="margin:0;padding:0;background:#05040a;">
+  <body style="margin:0;padding:0;background:#121212;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
       ${escapeHtml(content.subject)}
     </div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#05040a;padding:32px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#121212;padding:32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0b0913;border:1px solid #221d33;border-radius:20px;overflow:hidden;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#1a1a1a;border:1px solid #333333;border-radius:20px;overflow:hidden;">
             <tr>
-              <td style="height:5px;line-height:5px;font-size:0;background-color:#8b5cf6;background-image:linear-gradient(90deg,#8b5cf6 0%,#d946ef 100%);">&nbsp;</td>
+              <td style="height:5px;line-height:5px;font-size:0;background-color:#f97316;">&nbsp;</td>
             </tr>
             <tr>
               <td style="padding:28px 32px 0;">
-                <p style="margin:0 0 6px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#a78bfa;font-weight:600;">
+                <p style="margin:0 0 6px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#fb923c;font-weight:600;">
                   Follow-up
                 </p>
                 <p style="margin:0;font-size:15px;font-weight:600;color:#ffffff;">
@@ -124,7 +124,7 @@ export function renderLeadRescueEmail(content: RescueEmailContent): {
               agent
                 ? `<tr>
               <td style="padding:4px 32px 0;">
-                <div style="border-top:1px solid #1f1b2b;padding-top:18px;">
+                <div style="border-top:1px solid #2a2a2a;padding-top:18px;">
                   <p style="margin:0;font-size:14px;line-height:1.6;color:#a1a1aa;">Warm regards,</p>
                   <p style="margin:2px 0 0;font-size:15px;font-weight:600;color:#f4f4f5;">${escapeHtml(agent)}</p>
                   <p style="margin:2px 0 0;font-size:13px;color:#8b8b96;">${escapeHtml(business)}</p>
@@ -139,7 +139,7 @@ export function renderLeadRescueEmail(content: RescueEmailContent): {
                   content.replyTo
                     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="border-radius:12px;background-color:#8b5cf6;background-image:linear-gradient(90deg,#8b5cf6 0%,#d946ef 100%);padding:12px 22px;">
+                    <td style="border-radius:12px;background-color:#c2410c;padding:12px 22px;">
                       <a href="mailto:${escapeHtml(content.replyTo)}" style="display:inline-block;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
                         Reply to book your call
                       </a>
@@ -154,12 +154,12 @@ export function renderLeadRescueEmail(content: RescueEmailContent): {
               </td>
             </tr>
             <tr>
-              <td style="background:#12101c;padding:20px 32px 22px;border-top:1px solid #1f1b2b;">
+              <td style="background:#232323;padding:20px 32px 22px;border-top:1px solid #2a2a2a;">
                 <p style="margin:0 0 10px;font-size:11px;line-height:1.7;color:#71717a;">
                   ${reason}
                 </p>
                 <p style="margin:0;font-size:11px;line-height:1.7;">
-                  <a href="${escapeHtml(unsub)}" style="color:#a78bfa;text-decoration:underline;">Unsubscribe from follow-ups</a>
+                  <a href="${escapeHtml(unsub)}" style="color:#fb923c;text-decoration:underline;">Unsubscribe from follow-ups</a>
                 </p>
               </td>
             </tr>

@@ -64,7 +64,7 @@ export default async function MyPaymentsPage({
                   <tr key={payment.id} className="transition hover:bg-white/[0.025]">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-200">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-200">
                           <CreditCard className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <span className="font-medium text-white">{payment.transactionId}</span>

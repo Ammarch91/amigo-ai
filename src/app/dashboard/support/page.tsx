@@ -44,7 +44,7 @@ export default async function SupportPage() {
 
       <div className="brand-panel relative mb-6 overflow-hidden p-6">
         <div
-          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-500/15 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-orange-500/15 blur-3xl"
           aria-hidden="true"
         />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -60,7 +60,7 @@ export default async function SupportPage() {
             {!hasManager ? (
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
                 A dedicated account manager is included on the Scale plan.{" "}
-                <Link href="/dashboard/plan" className="text-violet-300 hover:text-violet-200">
+                <Link href="/dashboard/plan" className="text-orange-300 hover:text-orange-200">
                   See plans
                 </Link>
               </p>
@@ -76,7 +76,7 @@ export default async function SupportPage() {
                   {managerEmail ? (
                     <a
                       href={`mailto:${managerEmail}`}
-                      className="inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200"
+                      className="inline-flex items-center gap-1.5 text-orange-300 hover:text-orange-200"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" /> {managerEmail}
                     </a>
@@ -84,7 +84,7 @@ export default async function SupportPage() {
                   {managerPhone ? (
                     <a
                       href={`tel:${managerPhone.replace(/[^+\d]/g, "")}`}
-                      className="inline-flex items-center gap-1.5 text-violet-300 hover:text-violet-200"
+                      className="inline-flex items-center gap-1.5 text-orange-300 hover:text-orange-200"
                     >
                       <Phone className="h-4 w-4" aria-hidden="true" /> {managerPhone}
                     </a>
@@ -100,7 +100,7 @@ export default async function SupportPage() {
                     at{" "}
                     <a
                       href={`mailto:${settings.email}`}
-                      className="text-violet-300 hover:text-violet-200"
+                      className="text-orange-300 hover:text-orange-200"
                     >
                       {settings.email}
                     </a>
@@ -147,7 +147,7 @@ export default async function SupportPage() {
                 <li key={ticket.id}>
                   <Link
                     href={`/dashboard/support/${ticket.id}`}
-                    className="block rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-violet-500/40 hover:bg-white/[0.04]"
+                    className="block rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 transition hover:border-orange-500/40 hover:bg-white/[0.04]"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <p className="truncate text-sm font-medium text-white">{ticket.subject}</p>

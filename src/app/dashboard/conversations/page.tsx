@@ -53,7 +53,7 @@ export default async function DashboardConversationsPage({
         description="Every chat with your published assistants — including visitors who never left their details."
       />
 
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-violet-500/20 bg-gradient-to-r from-violet-500/[0.12] via-white/[0.03] to-fuchsia-500/[0.07] p-5">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/[0.08] p-5">
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-3">
             <span className="brand-icon-chip">
@@ -79,7 +79,7 @@ export default async function DashboardConversationsPage({
                       ? Math.min(100, Math.round((conversationCount / conversationLimit) * 100))
                       : 100
                   }
-                  className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-violet-500 [&>[data-slot=progress-indicator]]:to-fuchsia-500"
+                  className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:[&>[data-slot=progress-indicator]]:bg-orange-500"
                 />
               ) : null}
               <p className="mt-2 text-xs text-zinc-500">Resets on the 1st of each month.</p>
@@ -88,7 +88,7 @@ export default async function DashboardConversationsPage({
         </div>
         <Link
           href="/dashboard/plan"
-          className="shrink-0 text-xs font-medium text-violet-300 transition hover:text-violet-200"
+          className="shrink-0 text-xs font-medium text-orange-300 transition hover:text-orange-200"
         >
           {!plan.hasAccess
             ? "See plans"
@@ -107,8 +107,8 @@ export default async function DashboardConversationsPage({
             href="/dashboard/conversations"
             className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
               projectId === null
-                ? "border-violet-500/50 bg-violet-500/15 text-violet-100"
-                : "border-white/10 text-zinc-400 hover:border-violet-500/30 hover:text-white"
+                ? "border-orange-500/50 bg-orange-500/15 text-orange-100"
+                : "border-white/10 text-zinc-400 hover:border-orange-500/30 hover:text-white"
             }`}
           >
             All projects
@@ -119,8 +119,8 @@ export default async function DashboardConversationsPage({
               href={`/dashboard/conversations?project=${project.id}`}
               className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                 projectId === project.id
-                  ? "border-violet-500/50 bg-violet-500/15 text-violet-100"
-                  : "border-white/10 text-zinc-400 hover:border-violet-500/30 hover:text-white"
+                  ? "border-orange-500/50 bg-orange-500/15 text-orange-100"
+                  : "border-white/10 text-zinc-400 hover:border-orange-500/30 hover:text-white"
               }`}
             >
               {project.title}
@@ -142,11 +142,11 @@ export default async function DashboardConversationsPage({
               <li key={conversation.id}>
                 <Link
                   href={`/dashboard/conversations/${conversation.id}`}
-                  className="brand-card group block p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/35"
+                  className="brand-card group block p-5 transition duration-300 hover:-translate-y-0.5 hover:border-orange-500/35"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/30 to-fuchsia-500/20 text-sm font-semibold text-violet-100">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-sm font-semibold text-orange-100">
                         {(conversation.visitorName.trim() || "A").slice(0, 1).toUpperCase()}
                       </span>
                       <div className="min-w-0">
@@ -163,7 +163,7 @@ export default async function DashboardConversationsPage({
                             className={`rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${
                               conversation.status === "archived"
                                 ? "border-white/10 bg-white/[0.04] text-zinc-400"
-                                : "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                                : "border-orange-500/30 bg-orange-500/15 text-orange-300"
                             }`}
                           >
                             {conversation.status}

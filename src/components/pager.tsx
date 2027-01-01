@@ -57,7 +57,7 @@ export function Pager({
           <Link
             href={href(current - 1)}
             aria-label="Previous page"
-            className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white`}
+            className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-orange-500/40 hover:bg-white/[0.05] hover:text-white`}
           >
             <ChevronLeft className="h-4 w-4" />
           </Link>
@@ -71,7 +71,7 @@ export function Pager({
             <span
               key={p}
               aria-current="page"
-              className={`${baseBtn} border-violet-500/50 bg-violet-500/15 font-medium text-white`}
+              className={`${baseBtn} border-orange-500/50 bg-orange-500/15 font-medium text-white`}
             >
               {p}
             </span>
@@ -79,7 +79,7 @@ export function Pager({
             <Link
               key={p}
               href={href(p)}
-              className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white`}
+              className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-orange-500/40 hover:bg-white/[0.05] hover:text-white`}
             >
               {p}
             </Link>
@@ -89,7 +89,7 @@ export function Pager({
           <Link
             href={href(current + 1)}
             aria-label="Next page"
-            className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white`}
+            className={`${baseBtn} border-white/10 bg-white/[0.02] text-zinc-300 hover:border-orange-500/40 hover:bg-white/[0.05] hover:text-white`}
           >
             <ChevronRight className="h-4 w-4" />
           </Link>

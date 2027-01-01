@@ -65,7 +65,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
       >
         <AlertDialogContent
           overlayClassName="z-[100] bg-black/70 backdrop-blur-sm"
-          className="z-[100] border-white/10 bg-[#0b0913] text-white"
+          className="z-[100] border-white/10 bg-[#1a1a1a] text-white"
         >
           <AlertDialogHeader>
             <AlertDialogTitle>{options?.title}</AlertDialogTitle>
@@ -81,7 +81,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
               className={
                 isDanger
                   ? "rounded-xl bg-red-600 text-white hover:bg-red-500"
-                  : "rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white hover:opacity-90"
+                  : "rounded-xl bg-orange-700 text-white hover:opacity-90"
               }
               onClick={(event) => {
                 event.preventDefault();

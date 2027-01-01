@@ -56,7 +56,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
               key={message.id}
               className={`rounded-2xl border p-4 ${
                 message.authorRole === "admin"
-                  ? "border-violet-500/25 bg-violet-500/[0.06]"
+                  ? "border-orange-500/25 bg-orange-500/[0.06]"
                   : "border-white/[0.08] bg-white/[0.02]"
               }`}
             >

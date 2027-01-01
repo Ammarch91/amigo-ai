@@ -204,7 +204,7 @@ export function CampaignForm({
             type="checkbox"
             checked={form.enabled}
             onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-            className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500"
+            className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500"
           />
           Enable
         </label>
@@ -263,7 +263,7 @@ export function CampaignForm({
                   onClick={() => loadPreview(index)}
                   disabled={!canPreview || previewLoading !== null}
                   title={canPreview ? "Preview the personalised email" : "Capture a lead first"}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/30 hover:text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-orange-500/30 hover:text-white disabled:opacity-50"
                 >
                   {previewLoading === index ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -437,7 +437,7 @@ export function CampaignForm({
           </div>
         </div>
         <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-zinc-500">
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" aria-hidden="true" />
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-300" aria-hidden="true" />
           Emails are personalised only from your assistant&apos;s business info — nothing is
           invented. Every email includes an unsubscribe link, and sequences stop automatically on
           booking, reply, status change or unsubscribe.
@@ -464,7 +464,7 @@ export function CampaignForm({
               <div>
                 <p className="brand-eyebrow">Email preview · step {preview.stepIndex + 1}</p>
                 <p className="mt-2 text-sm font-medium text-white">{preview.subject}</p>
-                <span className="mt-1 inline-flex rounded-full border border-violet-500/25 bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-violet-200">
+                <span className="mt-1 inline-flex rounded-full border border-orange-500/25 bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-orange-200">
                   {sourceLabel(preview.source)}
                 </span>
               </div>
@@ -472,7 +472,7 @@ export function CampaignForm({
                 type="button"
                 onClick={() => setPreview(null)}
                 aria-label="Close preview"
-                className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-violet-500/40 hover:text-white"
+                className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-orange-500/40 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

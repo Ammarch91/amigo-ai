@@ -67,12 +67,12 @@ export function PricingPlans({
               key={plan.id}
               className={`brand-card group relative flex flex-col p-6 transition duration-300 sm:p-7 ${
                 plan.isFeatured
-                  ? "border-violet-500/60 shadow-[0_0_60px_-25px_rgba(139,92,246,0.7)]"
-                  : "hover:-translate-y-1 hover:border-violet-500/30"
+                  ? "border-orange-500/60 shadow-[0_0_60px_-25px_rgba(249,115,22,0.7)]"
+                  : "hover:-translate-y-1 hover:border-orange-500/30"
               }`}
             >
               {plan.isFeatured && (
-                <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
+                <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-orange-700 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
                   <Sparkles className="h-3 w-3" aria-hidden="true" /> Most popular
                 </span>
               )}
@@ -98,7 +98,7 @@ export function PricingPlans({
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5">
                     <Check
-                      className="mt-0.5 h-4 w-4 shrink-0 text-violet-400"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-orange-400"
                       aria-hidden="true"
                     />
                     <span>{feature}</span>

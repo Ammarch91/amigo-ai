@@ -96,7 +96,7 @@ export function PaymentDetailsCard({
           <div>
             <dt className="text-zinc-500">Payment method</dt>
             <dd className="mt-0.5 flex items-center gap-1.5 text-zinc-200">
-              <CreditCard className="h-3.5 w-3.5 text-violet-300" />
+              <CreditCard className="h-3.5 w-3.5 text-orange-300" />
               {cardLabel(stripe)}
             </dd>
           </div>
@@ -123,7 +123,7 @@ export function PaymentDetailsCard({
           This payment has been marked as {badgeStatus.replace(/_/g, " ")}.
         </p>
       ) : isPaid ? (
-        <div className="mt-5 flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-orange-500/30 bg-orange-500/10 p-4 text-sm text-orange-200">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <p>Payment received. Your subscription is active and renews automatically.</p>
         </div>

@@ -18,7 +18,7 @@ function StatusRow({ label, ok, note }: { label: string; ok: boolean; note: stri
         <p className="text-sm text-zinc-200">{label}</p>
         <p className="text-xs text-zinc-500">{note}</p>
       </div>
-      <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${ok ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300" : "border-amber-500/30 bg-amber-500/15 text-amber-300"}`}>
+      <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs ${ok ? "border-green-500/30 bg-green-500/15 text-green-300" : "border-amber-500/30 bg-amber-500/15 text-amber-300"}`}>
         {ok ? "configured" : "not configured"}
       </span>
     </div>

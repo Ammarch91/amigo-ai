@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 function Unavailable({ title, message }: { title: string; message: string }) {
   return (
-    <div className="flex h-dvh w-full items-center justify-center bg-[#0b0913] p-6 text-center">
+    <div className="flex h-dvh w-full items-center justify-center bg-[#1a1a1a] p-6 text-center">
       <div className="max-w-xs">
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-zinc-400">
           <MessageSquareOff className="h-5 w-5" aria-hidden="true" />
@@ -132,15 +132,12 @@ export default async function EmbedPage({
           ) : branding.brandName.trim() ? (
             <span
               className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
-              style={{
-                backgroundImage:
-                  "linear-gradient(135deg, var(--brand-from, #7c3aed), var(--brand-to, #d946ef))",
-              }}
+              style={{ backgroundColor: "var(--brand-from, #c2410c)" }}
             >
               {brandInitial}
             </span>
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-700">
               <Bot className="h-4 w-4 text-white" />
             </span>
           )}
@@ -190,7 +187,7 @@ export default async function EmbedPage({
           {branding.supportEmail ? (
             <a
               href={`mailto:${branding.supportEmail}`}
-              className="text-violet-300 hover:text-violet-200"
+              className="text-orange-300 hover:text-orange-200"
             >
               {branding.supportEmail}
             </a>

@@ -280,7 +280,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 type="button"
                 onClick={() => setEditing(null)}
                 aria-label="Close dialog"
-                className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-violet-500/40 hover:text-white"
+                className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-orange-500/40 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -328,7 +328,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                         type="checkbox"
                         checked={form[feature.key]}
                         onChange={(e) => setForm({ ...form, [feature.key]: e.target.checked })}
-                        className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500"
+                        className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500"
                       />
                       {feature.label}
                     </label>
@@ -341,11 +341,11 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
               </p>
               <div className="flex flex-wrap gap-5 text-sm text-zinc-300">
                 <label className="flex items-center gap-2.5">
-                  <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
+                  <input type="checkbox" checked={form.isPublished} onChange={(e) => setForm({ ...form, isPublished: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500" />
                   Published
                 </label>
                 <label className="flex items-center gap-2.5">
-                  <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-violet-500" />
+                  <input type="checkbox" checked={form.isFeatured} onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })} className="h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500" />
                   Featured
                 </label>
               </div>
@@ -379,13 +379,13 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         {packages.map((plan) => (
           <div
             key={plan.id}
-            className="brand-card group flex h-full flex-col justify-between gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/30"
+            className="brand-card group flex h-full flex-col justify-between gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-orange-500/30"
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-medium text-white">{plan.name}</p>
                 {plan.isFeatured && (
-                  <span className="rounded-full border border-fuchsia-500/30 bg-fuchsia-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-fuchsia-300">
+                  <span className="rounded-full border border-orange-400/30 bg-orange-400/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-300">
                     featured
                   </span>
                 )}
@@ -414,7 +414,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
               <span
                 className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                   plan.isPublished
-                    ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                    ? "border-orange-500/30 bg-orange-500/15 text-orange-300"
                     : "border-zinc-500/30 bg-zinc-500/15 text-zinc-300"
                 }`}
               >
@@ -424,7 +424,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                 <button
                   type="button"
                   onClick={() => open(plan)}
-                  className="rounded-lg border border-white/10 p-2 text-zinc-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-white"
+                  className="rounded-lg border border-white/10 p-2 text-zinc-300 transition hover:border-orange-500/40 hover:bg-orange-500/10 hover:text-white"
                   aria-label={`Edit ${plan.name}`}
                 >
                   <Pencil className="h-4 w-4" />
