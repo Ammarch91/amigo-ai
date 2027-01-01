@@ -117,9 +117,15 @@ if (PROJECT_ID) {
 
 if (IS_PROD) {
   checks.push({
-    name: "scheduler requires a secret",
+    name: "scheduler is protected",
     async run() {
-      await expectStatus("/api/cron/lead-rescue", 401);
+      // 401 when a secret is configured, 403 on a staging deployment where the
+      // scheduler is disabled outright — both mean no anonymous run happened.
+      const res = await fetch(`${BASE}/api/cron/lead-rescue`, { redirect: "manual" });
+      assert(
+        res.status === 401 || res.status === 403,
+        `expected 401 or 403 for /api/cron/lead-rescue, got ${res.status}`,
+      );
     },
   });
 }
