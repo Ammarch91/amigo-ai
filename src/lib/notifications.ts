@@ -181,3 +181,25 @@ export async function markAllNotificationsRead(userId: string): Promise<number> 
     .returning({ id: notifications.id });
   return rows.length;
 }
+
+export async function deleteNotification(userId: string, id: number): Promise<boolean> {
+  const rows = await db
+    .delete(notifications)
+    .where(
+      and(
+        eq(notifications.id, id),
+        eq(notifications.userId, userId),
+        eq(notifications.audience, "customer"),
+      ),
+    )
+    .returning({ id: notifications.id });
+  return rows.length > 0;
+}
+
+export async function deleteAllNotifications(userId: string): Promise<number> {
+  const rows = await db
+    .delete(notifications)
+    .where(and(eq(notifications.userId, userId), eq(notifications.audience, "customer")))
+    .returning({ id: notifications.id });
+  return rows.length;
+}

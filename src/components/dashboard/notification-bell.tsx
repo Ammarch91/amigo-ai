@@ -3,19 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck, Loader2 } from "lucide-react";
+import { Bell, CheckCheck, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { timeAgo } from "@/lib/format";
 import type { CustomerNotification } from "@/lib/notifications";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { notificationIcon, notificationTone } from "./notification-meta";
 
 export function NotificationBell({ align = "right" }: { align?: "left" | "right" }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<CustomerNotification[]>([]);
   const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deletingAll, setDeletingAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -91,6 +95,63 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
     }
   }
 
+  async function deleteOne(id: number) {
+    const confirmed = await confirm({
+      title: "Delete this notification?",
+      description: "This notification will be permanently removed. This cannot be undone.",
+      confirmLabel: "Delete notification",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    setDeletingId(id);
+    try {
+      const res = await fetch("/api/account/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete the notification.");
+      setItems((current) => {
+        const removed = current.find((row) => row.id === id);
+        if (removed && !removed.readAt) setUnread((count) => Math.max(0, count - 1));
+        return current.filter((row) => row.id !== id);
+      });
+      toast.success("Notification deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete the notification.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function deleteAll() {
+    const confirmed = await confirm({
+      title: "Delete all notifications?",
+      description: "Every notification will be permanently removed. This cannot be undone.",
+      confirmLabel: "Delete all",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    setDeletingAll(true);
+    try {
+      const res = await fetch("/api/account/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_all" }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete notifications.");
+      setItems([]);
+      setUnread(0);
+      toast.success("All notifications deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete notifications.");
+    } finally {
+      setDeletingAll(false);
+    }
+  }
+
   function openItem(item: CustomerNotification) {
     setOpen(false);
     if (!item.readAt) {
@@ -136,19 +197,35 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
         >
           <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3">
             <p className="text-sm font-semibold text-white">Notifications</p>
-            <button
-              type="button"
-              onClick={markAll}
-              disabled={markingAll || unread === 0}
-              className="inline-flex items-center gap-1.5 text-xs text-violet-300 transition hover:text-violet-200 disabled:cursor-not-allowed disabled:text-zinc-600"
-            >
-              {markingAll ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              ) : (
-                <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              Mark all read
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={markAll}
+                disabled={markingAll || unread === 0}
+                className="inline-flex items-center gap-1.5 text-xs text-violet-300 transition hover:text-violet-200 disabled:cursor-not-allowed disabled:text-zinc-600"
+              >
+                {markingAll ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                Mark all read
+              </button>
+              <button
+                type="button"
+                onClick={deleteAll}
+                disabled={deletingAll || items.length === 0}
+                aria-label="Delete all notifications"
+                title="Delete all notifications"
+                className="inline-flex items-center text-xs text-red-300/80 transition hover:text-red-200 disabled:cursor-not-allowed disabled:text-zinc-600"
+              >
+                {deletingAll ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="brand-scroll max-h-[22rem] overflow-y-auto">
@@ -181,13 +258,16 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                 {items.map((item) => {
                   const ItemIcon = notificationIcon(item.type);
                   return (
-                    <li key={item.id}>
+                    <li
+                      key={item.id}
+                      className={`flex items-start gap-1 pr-2 transition hover:bg-white/[0.03] ${
+                        item.readAt ? "" : "bg-violet-500/[0.05]"
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => openItem(item)}
-                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-white/[0.03] ${
-                          item.readAt ? "" : "bg-violet-500/[0.05]"
-                        }`}
+                        className="flex min-w-0 flex-1 items-start gap-3 px-4 py-3 text-left"
                       >
                         <span
                           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${notificationTone(item.type)}`}
@@ -217,6 +297,20 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                             {timeAgo(item.createdAt)}
                           </span>
                         </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void deleteOne(item.id)}
+                        disabled={deletingId === item.id}
+                        aria-label="Delete notification"
+                        title="Delete notification"
+                        className="mt-3 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-zinc-600 transition hover:bg-red-500/10 hover:text-red-300 disabled:opacity-60"
+                      >
+                        {deletingId === item.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
                       </button>
                     </li>
                   );

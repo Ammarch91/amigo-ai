@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CheckCheck, Check, ExternalLink, Loader2 } from "lucide-react";
+import { CheckCheck, Check, ExternalLink, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { formatDateTime, timeAgo } from "@/lib/format";
 import type { CustomerNotification } from "@/lib/notifications";
 import { notificationIcon, notificationTone } from "./notification-meta";
@@ -15,10 +16,13 @@ export function NotificationList({
   items: CustomerNotification[];
   unread: number;
 }) {
+  const confirm = useConfirm();
   const [items, setItems] = useState(initialItems);
   const [unread, setUnread] = useState(initialUnread);
   const [markingAll, setMarkingAll] = useState(false);
   const [pendingId, setPendingId] = useState<number | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deletingAll, setDeletingAll] = useState(false);
 
   async function markAll() {
     if (markingAll || unread === 0) return;
@@ -65,31 +69,107 @@ export function NotificationList({
     }
   }
 
+  async function deleteOne(id: number) {
+    const confirmed = await confirm({
+      title: "Delete this notification?",
+      description: "This notification will be permanently removed. This cannot be undone.",
+      confirmLabel: "Delete notification",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    setDeletingId(id);
+    try {
+      const res = await fetch("/api/account/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete", id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete the notification.");
+      setItems((current) => {
+        const removed = current.find((item) => item.id === id);
+        if (removed && !removed.readAt) setUnread((count) => Math.max(0, count - 1));
+        return current.filter((item) => item.id !== id);
+      });
+      toast.success("Notification deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete the notification.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  async function deleteAll() {
+    const confirmed = await confirm({
+      title: "Delete all notifications?",
+      description: "Every notification will be permanently removed. This cannot be undone.",
+      confirmLabel: "Delete all",
+      tone: "danger",
+    });
+    if (!confirmed) return;
+    setDeletingAll(true);
+    try {
+      const res = await fetch("/api/account/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_all" }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not delete notifications.");
+      setItems([]);
+      setUnread(0);
+      toast.success("All notifications deleted");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete notifications.");
+    } finally {
+      setDeletingAll(false);
+    }
+  }
+
   return (
     <div className="brand-card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-5 py-3.5">
         <p className="text-sm text-zinc-400">
           {unread > 0 ? (
             <>
-              <span className="font-medium text-white">{unread}</span> unread
+              <span className="font-medium text-white">{unread}</span> unread of {items.length}
+            </>
+          ) : items.length > 0 ? (
+            <>
+              All caught up · {items.length} total
             </>
           ) : (
-            "All caught up"
+            "No notifications"
           )}
         </p>
-        <button
-          type="button"
-          onClick={markAll}
-          disabled={markingAll || unread === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/30 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600"
-        >
-          {markingAll ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          ) : (
-            <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-          Mark all read
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={markAll}
+            disabled={markingAll || unread === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-violet-500/30 hover:text-white disabled:cursor-not-allowed disabled:text-zinc-600"
+          >
+            {markingAll ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            Mark all read
+          </button>
+          <button
+            type="button"
+            onClick={deleteAll}
+            disabled={deletingAll || items.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/30 px-3 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {deletingAll ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            Delete all
+          </button>
+        </div>
       </div>
 
       <ul className="divide-y divide-white/[0.06]">
@@ -146,12 +226,34 @@ export function NotificationList({
                       Mark read
                     </button>
                   ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void deleteOne(item.id)}
+                    disabled={deletingId === item.id}
+                    className="inline-flex items-center gap-1 text-xs text-red-300/80 transition hover:text-red-200 disabled:opacity-60"
+                  >
+                    {deletingId === item.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    Delete
+                  </button>
                 </div>
               </div>
             </li>
           );
         })}
       </ul>
+
+      {items.length === 0 ? (
+        <div className="px-5 py-10 text-center">
+          <p className="text-sm text-zinc-400">You&apos;re all caught up.</p>
+          <p className="mt-1 text-xs text-zinc-600">
+            New leads, bookings and account updates show up here.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 }
