@@ -72,7 +72,7 @@ export function PricingPlans({
               }`}
             >
               {plan.isFeatured && (
-                <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-700 to-orange-800 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
+                <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-orange-700 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
                   <Sparkles className="h-3 w-3" aria-hidden="true" /> Most popular
                 </span>
               )}

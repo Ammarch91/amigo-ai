@@ -243,7 +243,7 @@ export default async function HomePage() {
                 key={step.title}
                 className="brand-card group relative p-6 transition duration-300 hover:-translate-y-1 hover:border-orange-500/30"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-orange-700 to-orange-800 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(249,115,22,0.95)]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-700 text-sm font-semibold text-white shadow-[0_12px_28px_-14px_rgba(249,115,22,0.95)]">
                   {index + 1}
                 </span>
                 <h3 className="mt-4 text-lg font-semibold text-white">{step.title}</h3>
@@ -327,7 +327,7 @@ export default async function HomePage() {
                   &ldquo;{review.quote}&rdquo;
                 </blockquote>
                 <figcaption className="mt-6 flex items-center gap-3 border-t border-white/[0.07] pt-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-500/30 to-orange-400/20 text-xs font-semibold text-orange-100">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500/20 text-xs font-semibold text-orange-100">
                     {review.initials}
                   </span>
                   <div className="min-w-0">

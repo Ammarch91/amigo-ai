@@ -16,7 +16,7 @@ function page(input: { title: string; message: string; token?: string; confirm?:
     input.confirm && input.token
       ? `<form method="post" style="margin-top:20px;">
           <input type="hidden" name="token" value="${escapeHtml(input.token)}" />
-          <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:12px;background:linear-gradient(90deg,#f97316,#fb923c);color:#fff;font-size:14px;font-weight:600;padding:12px 18px;cursor:pointer;">
+          <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:12px;background:#c2410c;color:#fff;font-size:14px;font-weight:600;padding:12px 18px;cursor:pointer;">
             Unsubscribe me
           </button>
         </form>`

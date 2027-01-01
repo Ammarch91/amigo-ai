@@ -178,7 +178,7 @@ export function AdminsManager({
                   className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500/30 to-orange-400/20 text-xs font-semibold text-white">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-xs font-semibold text-white">
                       {initials(admin.name, admin.email)}
                     </span>
                     <div className="min-w-0">

@@ -138,8 +138,7 @@ export function sendButtonStyle(design: ChatDesign): CSSProperties {
     };
   }
   return {
-    backgroundImage:
-      "linear-gradient(120deg, var(--brand-from, #ea580c), var(--brand-to, #fb923c))",
+    backgroundColor: "var(--brand-from, #c2410c)",
     color: design.sendButtonText,
   };
 }

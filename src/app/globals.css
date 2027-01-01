@@ -163,19 +163,16 @@ nextjs-portal {
 
 @layer components {
   .brand-gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(120deg, #fdba74 0%, #f97316 48%, #fbbf24 100%);
+    color: #fdba74;
   }
   .brand-card {
-    @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl;
-    background-image: linear-gradient(180deg, rgba(249, 115, 22, 0.09), rgba(255, 255, 255, 0.015));
+    @apply rounded-2xl border border-white/10 bg-[#181818];
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
       0 24px 60px -40px rgba(0, 0, 0, 0.9);
   }
   .brand-panel {
-    @apply rounded-3xl border border-white/10 bg-[#1a1a1a]/80 backdrop-blur-xl;
-    background-image: linear-gradient(180deg, rgba(249, 115, 22, 0.1), rgba(255, 255, 255, 0.01));
+    @apply rounded-3xl border border-white/10 bg-[#1c1c1c];
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
       0 30px 70px -45px rgba(0, 0, 0, 0.95);
@@ -195,7 +192,7 @@ nextjs-portal {
     @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500/70 focus:bg-white/[0.05] focus:ring-2 focus:ring-orange-500/15 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .brand-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-orange-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60;
     box-shadow: 0 18px 40px -22px rgba(249, 115, 22, 0.75);
   }
   .brand-btn-secondary {
@@ -206,10 +203,6 @@ nextjs-portal {
   }
   .brand-shell {
     background-color: #121212;
-    background-image:
-      radial-gradient(900px 520px at 10% -10%, rgba(249, 115, 22, 0.16), transparent 60%),
-      radial-gradient(820px 520px at 100% 0%, rgba(251, 146, 60, 0.1), transparent 55%),
-      radial-gradient(800px 500px at 50% 110%, rgba(154, 52, 18, 0.16), transparent 60%);
   }
   .brand-scroll {
     scrollbar-width: thin;
@@ -299,18 +292,15 @@ html.light [data-theme-scope="app"] {
   --chart-tooltip-text: #1c1c1c;
   color-scheme: light;
   color: #1c1c1c;
-  background-color: #fdfaf6;
-  background-image:
-    radial-gradient(900px 520px at 8% -10%, rgba(249, 115, 22, 0.13), transparent 60%),
-    radial-gradient(760px 480px at 100% 0%, rgba(251, 146, 60, 0.1), transparent 55%),
-    radial-gradient(760px 480px at 50% 110%, rgba(154, 52, 18, 0.06), transparent 60%);
+  background-color: #faf8f5;
+  background-image: none;
 }
 
 /* Keep white text/icons on saturated brand fills */
 html.light [data-theme-scope="app"] .brand-btn-primary,
 html.light [data-theme-scope="app"] .app-on-brand,
-html.light [data-theme-scope="app"] [class*="from-orange-700 to-"],
-html.light [data-theme-scope="app"] [class*="from-orange-600"][class*="to-orange-800"] {
+html.light [data-theme-scope="app"] .bg-orange-700,
+html.light [data-theme-scope="app"] .bg-orange-600 {
   --color-white: #ffffff;
 }
 
@@ -387,7 +377,7 @@ html.light [data-theme-scope="app"] .bg-black\/20 {
 html.light [data-theme-scope="app"] .brand-card {
   border-color: rgba(194, 65, 12, 0.16);
   background-color: #ffffff;
-  background-image: linear-gradient(180deg, rgba(249, 115, 22, 0.05), rgba(255, 255, 255, 0));
+  background-image: none;
   box-shadow:
     inset 0 1px 0 0 #ffffff,
     0 24px 60px -46px rgba(120, 53, 15, 0.3);
@@ -396,7 +386,7 @@ html.light [data-theme-scope="app"] .brand-card {
 html.light [data-theme-scope="app"] .brand-panel {
   border-color: rgba(194, 65, 12, 0.16);
   background-color: #ffffff;
-  background-image: linear-gradient(180deg, rgba(249, 115, 22, 0.06), rgba(255, 255, 255, 0));
+  background-image: none;
   box-shadow:
     inset 0 1px 0 0 #ffffff,
     0 30px 70px -50px rgba(120, 53, 15, 0.26);
@@ -445,7 +435,7 @@ html.light [data-theme-scope="app"] .brand-icon-chip {
 }
 
 html.light [data-theme-scope="app"] .brand-gradient-text {
-  background-image: linear-gradient(120deg, #c2410c 0%, #ea580c 48%, #b45309 100%);
+  color: #c2410c;
 }
 
 html.light [data-theme-scope="app"] .brand-grid {

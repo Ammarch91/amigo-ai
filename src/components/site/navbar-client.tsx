@@ -21,7 +21,7 @@ function isActive(pathname: string, href: string) {
 function linkClass(active: boolean): string {
   return `rounded-full px-4 py-2 text-sm transition ${
     active
-      ? "bg-gradient-to-r from-orange-700 to-orange-800 font-semibold text-white shadow-[0_10px_26px_-14px_rgba(249,115,22,0.95)]"
+      ? "bg-orange-700 font-semibold text-white shadow-[0_10px_26px_-14px_rgba(249,115,22,0.95)]"
       : "text-zinc-400 hover:bg-white/5 hover:text-white"
   }`;
 }
@@ -43,7 +43,7 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
             aria-label="Amigo AI home"
             className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5 text-white"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-orange-800 shadow-[0_8px_20px_-10px_rgba(249,115,22,0.95)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-700 shadow-[0_8px_20px_-10px_rgba(249,115,22,0.95)]">
               <Hexagon className="h-4 w-4 text-white" strokeWidth={2} aria-hidden="true" />
             </span>
             <span className="text-[17px] font-bold tracking-tight">
@@ -77,7 +77,7 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
             </Link>
             <Link
               href={cta.href}
-              className="rounded-full bg-gradient-to-r from-orange-700 to-orange-800 px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_26px_-12px_rgba(249,115,22,0.95)] transition hover:opacity-90"
+              className="rounded-full bg-orange-700 px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_26px_-12px_rgba(249,115,22,0.95)] transition hover:opacity-90"
             >
               {cta.label}
             </Link>

@@ -346,7 +346,7 @@ export function AgentTestChat({
             {messages.map((message, index) =>
               message.role === "user" ? (
                 <div key={index} className="flex items-start justify-end gap-2.5">
-                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-gradient-to-r from-orange-700 to-orange-800 px-3.5 py-2.5 text-sm leading-relaxed text-white">
+                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-orange-700 px-3.5 py-2.5 text-sm leading-relaxed text-white">
                     {message.content}
                   </div>
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-zinc-300">
@@ -428,7 +428,7 @@ export function AgentTestChat({
             <button
               type="submit"
               disabled={sending || !input.trim()}
-              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+              className="inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl bg-orange-700 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               <span className="hidden sm:inline">{sending ? "Sending…" : "Send"}</span>

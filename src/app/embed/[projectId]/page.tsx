@@ -132,15 +132,12 @@ export default async function EmbedPage({
           ) : branding.brandName.trim() ? (
             <span
               className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
-              style={{
-                backgroundImage:
-                  "linear-gradient(135deg, var(--brand-from, #ea580c), var(--brand-to, #fb923c))",
-              }}
+              style={{ backgroundColor: "var(--brand-from, #c2410c)" }}
             >
               {brandInitial}
             </span>
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-orange-800">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-700">
               <Bot className="h-4 w-4 text-white" />
             </span>
           )}

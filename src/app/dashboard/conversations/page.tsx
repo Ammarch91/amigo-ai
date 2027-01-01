@@ -53,7 +53,7 @@ export default async function DashboardConversationsPage({
         description="Every chat with your published assistants — including visitors who never left their details."
       />
 
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-gradient-to-r from-orange-500/[0.12] via-white/[0.03] to-orange-400/[0.07] p-5">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/[0.08] p-5">
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-3">
             <span className="brand-icon-chip">
@@ -79,7 +79,7 @@ export default async function DashboardConversationsPage({
                       ? Math.min(100, Math.round((conversationCount / conversationLimit) * 100))
                       : 100
                   }
-                  className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
+                  className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:[&>[data-slot=progress-indicator]]:bg-orange-500"
                 />
               ) : null}
               <p className="mt-2 text-xs text-zinc-500">Resets on the 1st of each month.</p>
@@ -146,7 +146,7 @@ export default async function DashboardConversationsPage({
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3.5">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500/30 to-orange-400/20 text-sm font-semibold text-orange-100">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-sm font-semibold text-orange-100">
                         {(conversation.visitorName.trim() || "A").slice(0, 1).toUpperCase()}
                       </span>
                       <div className="min-w-0">

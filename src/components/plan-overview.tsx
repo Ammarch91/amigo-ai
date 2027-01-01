@@ -248,7 +248,7 @@ export function PlanOverview({
           onClick={() => void subscribe(plan)}
           className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:opacity-60 ${
             featured
-              ? "brand-glow bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
+              ? "brand-glow bg-orange-700 text-white hover:opacity-90"
               : "border border-white/15 text-white hover:border-orange-500/40 hover:bg-white/5"
           }`}
         >
@@ -282,7 +282,7 @@ export function PlanOverview({
         }}
         className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition disabled:opacity-60 ${
           plan.isFeatured && !downgrade
-            ? "brand-glow bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
+            ? "brand-glow bg-orange-700 text-white hover:opacity-90"
             : "border border-white/15 text-white hover:border-orange-500/40 hover:bg-white/5"
         }`}
       >
@@ -485,7 +485,7 @@ export function PlanOverview({
                           )
                         : 100
                     }
-                    className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
+                    className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:[&>[data-slot=progress-indicator]]:bg-orange-500"
                   />
                 ) : null}
                 <p className="mt-2 text-xs text-zinc-500">
@@ -550,7 +550,7 @@ export function PlanOverview({
                 }`}
               >
                 {plan.isFeatured && !isCurrent ? (
-                  <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-700 to-orange-800 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
+                  <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-orange-700 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white shadow-lg">
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Recommended
                   </span>
                 ) : null}
@@ -663,7 +663,7 @@ export function PlanOverview({
                 Keep current plan
               </AlertDialogCancel>
               <AlertDialogAction
-                className="rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
+                className="rounded-xl bg-orange-700 text-white hover:opacity-90"
                 disabled={pendingPlanId !== null}
                 onClick={(event) => {
                   event.preventDefault();
@@ -777,7 +777,7 @@ function UsageCard({
       </p>
       <Progress
         value={percent}
-        className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
+        className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:[&>[data-slot=progress-indicator]]:bg-orange-500"
       />
       <p className="mt-2 text-xs text-zinc-500">{description}</p>
     </div>

@@ -27,7 +27,7 @@ export function BillingToggle({
             onClick={() => onChange(cycle)}
             className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70 ${
               active
-                ? "bg-gradient-to-r from-orange-700 to-orange-800 text-white shadow-[0_10px_28px_-14px_rgba(249,115,22,0.95)]"
+                ? "bg-orange-700 text-white shadow-[0_10px_28px_-14px_rgba(249,115,22,0.95)]"
                 : "text-zinc-400 hover:text-white"
             }`}
           >

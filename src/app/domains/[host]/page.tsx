@@ -21,12 +21,10 @@ function BrandMark({
   brandName,
   logoUrl,
   primaryColor,
-  accentColor,
 }: {
   brandName: string;
   logoUrl: string;
   primaryColor: string;
-  accentColor: string;
 }) {
   const initial = brandName.trim().slice(0, 1).toUpperCase();
   return (
@@ -45,12 +43,12 @@ function BrandMark({
       ) : brandName.trim() ? (
         <span
           className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold text-white"
-          style={{ backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+          style={{ backgroundColor: primaryColor }}
         >
           {initial}
         </span>
       ) : (
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700">
           <Bot className="h-4 w-4 text-white" aria-hidden="true" />
         </span>
       )}
@@ -98,7 +96,6 @@ export default async function CustomDomainPage({ params }: { params: Promise<{ h
             brandName={target.brandName}
             logoUrl={target.logoUrl}
             primaryColor={target.primaryColor}
-            accentColor={target.accentColor}
           />
         </div>
       </header>

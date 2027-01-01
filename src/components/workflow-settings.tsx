@@ -348,7 +348,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
             <button
               type="submit"
               disabled={creating || !workflowsEnabled}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Add workflow

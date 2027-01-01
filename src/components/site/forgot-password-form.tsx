@@ -48,7 +48,7 @@ export function ForgotPasswordForm() {
       <div className="relative w-full max-w-md">
         <div className="flex justify-center">
           <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 shadow-lg shadow-orange-900/40">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-700 shadow-lg shadow-orange-900/40">
               <Bot className="h-6 w-6 text-white" aria-hidden="true" />
             </span>
             <span className="text-xl font-semibold tracking-tight text-white">

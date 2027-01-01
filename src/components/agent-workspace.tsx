@@ -12,7 +12,7 @@ import { WorkflowSettings } from "@/components/workflow-settings";
 function tabClass(active: boolean) {
   return `inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition sm:flex-none ${
     active
-      ? "bg-gradient-to-r from-orange-700 to-orange-800 text-white"
+      ? "bg-orange-700 text-white"
       : "text-zinc-400 hover:bg-white/5 hover:text-white"
   }`;
 }

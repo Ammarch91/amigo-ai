@@ -81,7 +81,7 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
               className={
                 isDanger
                   ? "rounded-xl bg-red-600 text-white hover:bg-red-500"
-                  : "rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 text-white hover:opacity-90"
+                  : "rounded-xl bg-orange-700 text-white hover:opacity-90"
               }
               onClick={(event) => {
                 event.preventDefault();

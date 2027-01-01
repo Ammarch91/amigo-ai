@@ -192,13 +192,13 @@ export function DashboardNav({
                   aria-current={active ? "page" : undefined}
                   className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
                     active
-                      ? "border-orange-500/30 bg-gradient-to-r from-orange-500/20 via-orange-500/10 to-orange-400/[0.08] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                      ? "border-orange-500/30 bg-orange-500/10 font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                       : "border-transparent text-zinc-400 hover:border-white/10 hover:bg-white/[0.04] hover:text-zinc-100"
                   }`}
                 >
                   {active ? (
                     <span
-                      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-orange-400 to-orange-300"
+                      className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-orange-400"
                       aria-hidden="true"
                     />
                   ) : null}

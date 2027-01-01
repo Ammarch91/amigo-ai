@@ -177,7 +177,7 @@ function BreakdownList({
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-orange-500 to-orange-400"
+                  className="h-full rounded-full bg-orange-500"
                   style={{ width: `${Math.max(4, Math.round((row.count / max) * 100))}%` }}
                 />
               </div>
@@ -284,7 +284,7 @@ export default async function DashboardAnalyticsPage({
                 href={`/dashboard/analytics?range=${days}&month=${selectedMonth}`}
                 className={`rounded-lg px-3.5 py-1.5 text-sm transition ${
                   active
-                    ? "bg-gradient-to-r from-orange-700 to-orange-800 font-medium text-white shadow-[0_10px_30px_-15px_rgba(249,115,22,0.9)]"
+                    ? "bg-orange-700 font-medium text-white shadow-[0_10px_30px_-15px_rgba(249,115,22,0.9)]"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >

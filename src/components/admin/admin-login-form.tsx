@@ -58,7 +58,7 @@ export function AdminLoginForm() {
 
       <div className="relative w-full max-w-md">
         <div className="text-center">
-          <span className="brand-glow mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-700 to-orange-800">
+          <span className="brand-glow mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-700">
             <ShieldCheck className="h-7 w-7 text-white" aria-hidden="true" />
           </span>
           <p className="brand-eyebrow mt-6">Restricted area</p>

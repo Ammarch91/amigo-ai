@@ -48,7 +48,7 @@ export function ChatBrandPreview({
   const launcher = (
     <span
       className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full text-white shadow-lg"
-      style={{ backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+      style={{ backgroundColor: primaryColor }}
       aria-hidden="true"
     >
       {showLauncherLogo ? (
@@ -69,7 +69,7 @@ export function ChatBrandPreview({
     design.sendButtonStyle === "solid"
       ? { backgroundColor: design.sendButtonBackground, color: design.sendButtonText }
       : {
-          backgroundImage: `linear-gradient(120deg, ${primaryColor}, ${accentColor})`,
+          backgroundColor: primaryColor,
           color: design.sendButtonText,
         };
 
@@ -107,7 +107,7 @@ export function ChatBrandPreview({
         ) : (
           <span
             className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-semibold text-white"
-            style={{ backgroundImage: `linear-gradient(135deg, ${primaryColor}, ${accentColor})` }}
+            style={{ backgroundColor: primaryColor }}
           >
             {initial}
           </span>
@@ -162,7 +162,7 @@ export function ChatBrandPreview({
             className="max-w-[85%] px-3.5 py-2.5 text-xs text-white"
             style={{
               ...userRadius,
-              backgroundImage: `linear-gradient(120deg, ${primaryColor}, ${accentColor})`,
+              backgroundColor: primaryColor,
             }}
           >
             I&apos;d like to book a call.

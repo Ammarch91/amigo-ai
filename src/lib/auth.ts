@@ -14,7 +14,7 @@ function verificationEmailHtml(url: string) {
     <p style="margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fb923c">Amigo AI</p>
     <h1 style="margin:0 0 16px;font-size:22px;color:#ffffff">Confirm your email address</h1>
     <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#a1a1aa">Tap the button below to verify this email address. The link works for 24 hours.</p>
-    <a href="${url}" style="display:inline-block;background:linear-gradient(135deg,#c2410c,#b45309);color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px">Verify email</a>
+    <a href="${url}" style="display:inline-block;background:#c2410c;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px">Verify email</a>
     <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#71717a">If the button does not work, paste this link into your browser:<br><span style="color:#a1a1aa;word-break:break-all">${url}</span></p>
   </div>
 </div>`;

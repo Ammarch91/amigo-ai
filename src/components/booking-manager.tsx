@@ -369,7 +369,7 @@ export function BookingManager({ projectId }: { projectId: number }) {
                             type="button"
                             onClick={() => void moveBooking(booking)}
                             disabled={!selected || moving}
-                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-orange-700 to-orange-800 px-3.5 py-2 text-xs font-medium text-white disabled:opacity-50"
+                            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-orange-700 px-3.5 py-2 text-xs font-medium text-white disabled:opacity-50"
                           >
                             {moving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
                             {selected

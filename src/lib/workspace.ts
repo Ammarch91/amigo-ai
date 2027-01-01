@@ -12,7 +12,7 @@ import {
   normalizeWelcomeMessage,
 } from "./chat-design";
 
-export const DEFAULT_PRIMARY_COLOR = "#ea580c";
+export const DEFAULT_PRIMARY_COLOR = "#c2410c";
 export const DEFAULT_ACCENT_COLOR = "#fb923c";
 
 export type WorkspaceRow = typeof workspaceSettings.$inferSelect;

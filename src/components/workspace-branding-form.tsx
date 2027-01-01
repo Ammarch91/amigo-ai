@@ -635,9 +635,7 @@ export function WorkspaceBrandingForm({
                       ) : (
                         <span
                           className="flex h-full w-full items-center justify-center text-lg font-semibold text-white"
-                          style={{
-                            backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
-                          }}
+                          style={{ backgroundColor: form.primaryColor }}
                         >
                           {brandLabel.slice(0, 1).toUpperCase()}
                         </span>
@@ -861,9 +859,7 @@ export function WorkspaceBrandingForm({
                       >
                         <span
                           className="flex h-8 w-full items-center justify-center overflow-hidden rounded-lg border border-white/10"
-                          style={{
-                            backgroundImage: `linear-gradient(120deg, ${preset.primaryColor}, ${preset.accentColor})`,
-                          }}
+                          style={{ backgroundColor: preset.primaryColor }}
                           aria-hidden="true"
                         >
                           {active ? <Check className="h-4 w-4 text-white" /> : null}
@@ -1157,7 +1153,7 @@ export function WorkspaceBrandingForm({
                           value={form.chatDesign.sendButtonStyle}
                           onChange={(value) => updateDesign({ sendButtonStyle: value })}
                           options={[
-                            { value: "gradient", label: "Brand gradient" },
+                            { value: "gradient", label: "Brand colour" },
                             { value: "solid", label: "Solid colour" },
                           ]}
                         />
@@ -1180,8 +1176,8 @@ export function WorkspaceBrandingForm({
                     </div>
                     {form.chatDesign.sendButtonStyle === "gradient" ? (
                       <p className="mt-2 text-xs text-zinc-500">
-                        The gradient uses your primary and accent colours. Switch to a solid colour
-                        to use the picker above.
+                        Uses your primary brand colour. Switch to a solid colour to use the picker
+                        above.
                       </p>
                     ) : null}
                   </div>

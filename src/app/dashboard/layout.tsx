@@ -35,7 +35,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const brand = (
     <Link href="/dashboard" className="group flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 shadow-[0_10px_30px_-12px_rgba(249,115,22,0.9)] transition group-hover:opacity-95">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 shadow-[0_10px_30px_-12px_rgba(249,115,22,0.9)] transition group-hover:opacity-95">
         <Bot className="h-5 w-5 text-white" aria-hidden="true" />
       </span>
       <span className="text-lg font-semibold tracking-tight text-white">
@@ -76,7 +76,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <ThemeToggle />
             </div>
 
-            <div className="mt-3 rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-500/[0.14] via-white/[0.03] to-orange-400/[0.08] p-4">
+            <div className="mt-3 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="brand-eyebrow text-[10px]">Your plan</p>
                 <span
@@ -112,7 +112,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </div>
 
             <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500/30 to-orange-400/20 text-xs font-semibold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-xs font-semibold text-white">
                 {userInitials}
               </span>
               <div className="min-w-0 flex-1">

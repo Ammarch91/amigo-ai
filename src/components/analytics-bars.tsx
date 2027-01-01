@@ -13,7 +13,7 @@ export function AnalyticsBars({
   return (
     <div className="brand-card relative overflow-hidden p-5">
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-orange-700/[0.07] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-orange-700/[0.05]"
         aria-hidden="true"
       />
       <div className="relative flex flex-wrap items-center justify-between gap-2">
@@ -39,7 +39,7 @@ export function AnalyticsBars({
               <div
                 className={`w-full rounded-t-md transition group-hover:opacity-90 ${
                   point.count > 0
-                    ? "bg-gradient-to-t from-orange-700 to-orange-300 shadow-[0_0_16px_-4px_rgba(253,186,116,0.6)]"
+                    ? "bg-orange-500 shadow-[0_0_16px_-4px_rgba(253,186,116,0.6)]"
                     : "bg-white/[0.06]"
                 }`}
                 style={{ height: `${point.count > 0 ? Math.max(8, height) : 5}%` }}

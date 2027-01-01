@@ -60,7 +60,7 @@ export async function SiteFooter() {
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
                 href="/auth/sign-up"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-700 to-orange-800 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_14px_34px_-14px_rgba(249,115,22,0.95)] transition hover:opacity-90"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-700 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_14px_34px_-14px_rgba(249,115,22,0.95)] transition hover:opacity-90"
               >
                 Start free trial <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

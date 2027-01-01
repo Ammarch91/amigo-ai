@@ -68,7 +68,7 @@ export default async function SubscribePaymentPage({
       <div className="relative mx-auto w-full max-w-3xl">
         <div className="flex justify-center">
           <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 shadow-lg shadow-orange-900/40">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-700 shadow-lg shadow-orange-900/40">
               <Bot className="h-6 w-6 text-white" aria-hidden="true" />
             </span>
             <span className="text-xl font-semibold tracking-tight text-white">
@@ -116,7 +116,7 @@ export default async function SubscribePaymentPage({
                 href={switchHref(plan.slug, value)}
                 className={`rounded-lg px-4 py-1.5 transition ${
                   interval === value
-                    ? "bg-gradient-to-r from-orange-700 to-orange-800 font-medium text-white"
+                    ? "bg-orange-700 font-medium text-white"
                     : "text-zinc-400 hover:text-white"
                 }`}
               >

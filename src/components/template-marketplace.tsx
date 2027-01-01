@@ -338,7 +338,7 @@ export function TemplateMarketplace({
                 type="button"
                 onClick={() => void applyTemplate()}
                 disabled={!targetProject || applying}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
               >
                 {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 Apply template

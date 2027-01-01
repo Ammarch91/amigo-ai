@@ -96,7 +96,7 @@ export function renderLeadRescueEmail(content: RescueEmailContent): {
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#1a1a1a;border:1px solid #333333;border-radius:20px;overflow:hidden;">
             <tr>
-              <td style="height:5px;line-height:5px;font-size:0;background-color:#f97316;background-image:linear-gradient(90deg,#f97316 0%,#fb923c 100%);">&nbsp;</td>
+              <td style="height:5px;line-height:5px;font-size:0;background-color:#f97316;">&nbsp;</td>
             </tr>
             <tr>
               <td style="padding:28px 32px 0;">
@@ -139,7 +139,7 @@ export function renderLeadRescueEmail(content: RescueEmailContent): {
                   content.replyTo
                     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="border-radius:12px;background-color:#c2410c;background-image:linear-gradient(90deg,#c2410c 0%,#b45309 100%);padding:12px 22px;">
+                    <td style="border-radius:12px;background-color:#c2410c;padding:12px 22px;">
                       <a href="mailto:${escapeHtml(content.replyTo)}" style="display:inline-block;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">
                         Reply to book your call
                       </a>

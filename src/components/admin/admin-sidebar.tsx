@@ -109,7 +109,7 @@ export function AdminSidebar({
 
   const brand = (
     <Link href="/admin" className="group flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-orange-800 shadow-[0_10px_30px_-12px_rgba(249,115,22,0.9)] transition group-hover:opacity-95">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 shadow-[0_10px_30px_-12px_rgba(249,115,22,0.9)] transition group-hover:opacity-95">
         <Bot className="h-5 w-5 text-white" aria-hidden="true" />
       </span>
       <span className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white">
@@ -201,13 +201,13 @@ export function AdminSidebar({
                     aria-current={active ? "page" : undefined}
                     className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
                       active
-                        ? "border-orange-500/30 bg-gradient-to-r from-orange-500/20 via-orange-500/10 to-orange-400/[0.08] font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                        ? "border-orange-500/30 bg-orange-500/10 font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
                         : "border-transparent text-zinc-400 hover:border-white/10 hover:bg-white/[0.04] hover:text-zinc-100"
                     }`}
                   >
                     {active ? (
                       <span
-                        className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-orange-400 to-orange-300"
+                        className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-orange-400"
                         aria-hidden="true"
                       />
                     ) : null}
@@ -234,7 +234,7 @@ export function AdminSidebar({
           <ThemeToggle />
         </div>
 
-        <div className="mt-3 rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-500/[0.14] via-white/[0.03] to-orange-400/[0.08] p-3.5">
+        <div className="mt-3 rounded-2xl border border-orange-500/20 bg-orange-500/10 p-3.5">
           <p className="brand-eyebrow text-[10px]">Admin access</p>
           <p className="mt-2 text-xs leading-relaxed text-zinc-400">
             You&apos;re viewing the internal operations panel. Changes take effect immediately.
@@ -242,7 +242,7 @@ export function AdminSidebar({
         </div>
 
         <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500/30 to-orange-400/20 text-xs font-semibold text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-500/20 text-xs font-semibold text-white">
             {initials(name, email)}
           </span>
           <div className="min-w-0 flex-1">

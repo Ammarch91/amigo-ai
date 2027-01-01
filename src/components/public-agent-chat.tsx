@@ -34,9 +34,8 @@ type PublicAgent = {
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-orange-500/60 focus:outline-none disabled:opacity-60";
 
-const brandGradient = {
-  backgroundImage:
-    "linear-gradient(120deg, var(--brand-from, #ea580c), var(--brand-to, #fb923c))",
+const brandFill = {
+  backgroundColor: "var(--brand-from, #c2410c)",
 } as const;
 
 function newSessionId() {
@@ -103,7 +102,7 @@ export function PublicAgentChat({
     borderTopLeftRadius: Math.min(radius, 6),
   };
   const userBubbleStyle: React.CSSProperties = {
-    ...brandGradient,
+    ...brandFill,
     borderRadius: radius,
     borderTopRightRadius: Math.min(radius, 6),
   };
@@ -532,7 +531,7 @@ export function PublicAgentChat({
             type="submit"
             disabled={leadPending}
             className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-            style={brandGradient}
+            style={brandFill}
           >
             {leadPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -824,7 +823,7 @@ function BookingPanel({
             onClick={() => void confirmBooking()}
             disabled={!selected || pending}
             className="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
-            style={brandGradient}
+            style={brandFill}
           >
             {pending ? (
               <Loader2 className="h-4 w-4 animate-spin" />

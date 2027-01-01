@@ -80,7 +80,7 @@ export default async function DashboardOverview() {
       <UsageBanner used={conversationsThisMonth} limit={plan.limits.monthlyConversations} />
 
       {!plan.hasAccess ? (
-        <div className="relative mb-6 overflow-hidden rounded-2xl border border-orange-500/30 bg-gradient-to-r from-orange-700/20 via-orange-500/10 to-orange-800/15 p-5 sm:p-6">
+        <div className="relative mb-6 overflow-hidden rounded-2xl border border-orange-500/30 bg-orange-500/10 p-5 sm:p-6">
           <div
             className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-orange-400/20 blur-3xl"
             aria-hidden="true"

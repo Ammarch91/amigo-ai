@@ -147,7 +147,7 @@ export function HeroAgentSearch({ templates }: { templates: HeroTemplate[] }) {
                 else inputRef.current?.focus();
               }}
               disabled={!query.trim()}
-              className="brand-glow hidden shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40 sm:inline-flex"
+              className="brand-glow hidden shrink-0 items-center gap-1.5 rounded-xl bg-orange-700 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40 sm:inline-flex"
             >
               Find it <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>

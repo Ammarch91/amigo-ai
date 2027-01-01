@@ -346,7 +346,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
             </div>
             <a
               href={`/api/google/connect?projectId=${projectId}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
             >
               <ExternalLink className="h-4 w-4" /> Connect Google account
             </a>
@@ -630,7 +630,7 @@ export function GoogleSettings({ projectId }: { projectId: number }) {
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-800 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
           Save Google settings

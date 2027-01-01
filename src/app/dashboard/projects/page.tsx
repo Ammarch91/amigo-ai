@@ -55,7 +55,7 @@ export default async function MyProjectsPage() {
         action={<NewProjectForm hasAccess={plan.hasAccess} />}
       />
 
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-gradient-to-r from-orange-500/[0.12] via-white/[0.03] to-orange-400/[0.07] p-5">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-500/20 bg-orange-500/[0.08] p-5">
         <div className="flex min-w-0 items-start gap-3">
           <span className="brand-icon-chip">
             <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export default async function MyProjectsPage() {
                     ? Math.min(100, Math.round((assistantCount / assistantLimit) * 100))
                     : 100
                 }
-                className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:bg-gradient-to-r [&>[data-slot=progress-indicator]]:from-orange-500 [&>[data-slot=progress-indicator]]:to-orange-400"
+                className="mt-3 bg-white/10 [&>[data-slot=progress-indicator]]:[&>[data-slot=progress-indicator]]:bg-orange-500"
               />
             ) : null}
           </div>
