@@ -95,7 +95,7 @@ export function RescueActions({
           type="button"
           onClick={() => run("run_now")}
           disabled={busy !== null}
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-violet-500/30 bg-violet-500/10 font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-60 ${size}`}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-orange-500/30 bg-orange-500/10 font-medium text-orange-200 transition hover:bg-orange-500/20 disabled:opacity-60 ${size}`}
         >
           {busy === "run_now" ? (
             <Loader2 className={`${icon} animate-spin`} />
@@ -109,7 +109,7 @@ export function RescueActions({
             type="button"
             onClick={() => run("resume")}
             disabled={busy !== null}
-            className={`inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 font-medium text-emerald-200 transition hover:bg-emerald-500/20 disabled:opacity-60 ${size}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border border-orange-500/30 bg-orange-500/10 font-medium text-orange-200 transition hover:bg-orange-500/20 disabled:opacity-60 ${size}`}
           >
             {busy === "resume" ? (
               <Loader2 className={`${icon} animate-spin`} />
@@ -123,7 +123,7 @@ export function RescueActions({
             type="button"
             onClick={() => run("pause")}
             disabled={busy !== null}
-            className={`inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] font-medium text-zinc-300 transition hover:border-violet-500/30 hover:text-white disabled:opacity-60 ${size}`}
+            className={`inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] font-medium text-zinc-300 transition hover:border-orange-500/30 hover:text-white disabled:opacity-60 ${size}`}
           >
             {busy === "pause" ? (
               <Loader2 className={`${icon} animate-spin`} />

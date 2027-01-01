@@ -80,9 +80,9 @@ export default async function DashboardOverview() {
       <UsageBanner used={conversationsThisMonth} limit={plan.limits.monthlyConversations} />
 
       {!plan.hasAccess ? (
-        <div className="relative mb-6 overflow-hidden rounded-2xl border border-violet-500/30 bg-gradient-to-r from-violet-600/20 via-violet-500/10 to-fuchsia-600/15 p-5 sm:p-6">
+        <div className="relative mb-6 overflow-hidden rounded-2xl border border-orange-500/30 bg-orange-500/10 p-5 sm:p-6">
           <div
-            className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-fuchsia-500/20 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-orange-400/20 blur-3xl"
             aria-hidden="true"
           />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
@@ -115,7 +115,7 @@ export default async function DashboardOverview() {
               : "Start a free trial"
           }
           icon={<BadgeCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="orange"
         />
         <StatCard
           label="Published assistants"
@@ -128,7 +128,7 @@ export default async function DashboardOverview() {
               : "Choose a plan to publish"
           }
           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="amber"
         />
         <StatCard
           label="Conversations"
@@ -142,7 +142,7 @@ export default async function DashboardOverview() {
           value={String(analytics.leads)}
           hint="Across all assistants"
           icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
-          tone="emerald"
+          tone="green"
         />
       </div>
 
@@ -171,7 +171,7 @@ export default async function DashboardOverview() {
           action={
             <Link
               href="/dashboard/conversations"
-              className="inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
+              className="inline-flex items-center gap-1.5 text-sm text-orange-300 transition hover:text-orange-200"
             >
               View conversations <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -183,14 +183,14 @@ export default async function DashboardOverview() {
             value={`${analytics.conversionRate}%`}
             hint={`${analytics.converted} of ${analytics.conversations} chats`}
             icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            tone="emerald"
+            tone="green"
           />
           <StatCard
             label="Bookings"
             value={String(analytics.bookings)}
             hint="Confirmed calls"
             icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-            tone="violet"
+            tone="orange"
           />
           <StatCard
             label="Monthly conversations"
@@ -214,7 +214,7 @@ export default async function DashboardOverview() {
             }
             hint="Per assistant"
             icon={<Webhook className="h-4 w-4" aria-hidden="true" />}
-            tone="fuchsia"
+            tone="amber"
           />
         </div>
 
@@ -228,7 +228,7 @@ export default async function DashboardOverview() {
               </p>
               <Link
                 href="/dashboard/conversations"
-                className="text-xs text-violet-300 transition hover:text-violet-200"
+                className="text-xs text-orange-300 transition hover:text-orange-200"
               >
                 View all
               </Link>
@@ -248,7 +248,7 @@ export default async function DashboardOverview() {
                       href={`/dashboard/conversations/${conversation.id}`}
                       className="group flex items-start gap-3 py-3 transition"
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-semibold text-violet-200">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-semibold text-orange-200">
                         {(conversation.visitorName.trim() || "A").slice(0, 1).toUpperCase()}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -284,7 +284,7 @@ export default async function DashboardOverview() {
             projectRows.length > 0 ? (
               <Link
                 href="/dashboard/projects"
-                className="inline-flex items-center gap-1.5 text-sm text-violet-300 transition hover:text-violet-200"
+                className="inline-flex items-center gap-1.5 text-sm text-orange-300 transition hover:text-orange-200"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -308,7 +308,7 @@ export default async function DashboardOverview() {
               <Link
                 key={project.id}
                 href={`/dashboard/projects/${project.id}`}
-                className="brand-card group flex items-start gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/35"
+                className="brand-card group flex items-start gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-orange-500/35"
               >
                 <span className="brand-icon-chip">
                   <Bot className="h-5 w-5" aria-hidden="true" />
@@ -321,7 +321,7 @@ export default async function DashboardOverview() {
                   <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-500">
                     {project.description || "No description yet — open to configure this assistant."}
                   </p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-violet-300 transition group-hover:text-violet-200">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-orange-300 transition group-hover:text-orange-200">
                     Open assistant
                     <ArrowRight
                       className="h-3.5 w-3.5 transition group-hover:translate-x-0.5"

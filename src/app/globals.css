@@ -45,82 +45,91 @@
 
 
 :root {
-  --brand-purple: #8b5cf6;
-  --brand-purple-soft: #a78bfa;
-  --brand-violet-deep: #5b21b6;
-  --brand-bg: #05040a;
-  --brand-surface: #0b0913;
-  --brand-surface-2: #12101c;
-  --brand-border: rgba(168, 85, 247, 0.18);
+  /* Charcoal + Orange brand palette */
+  --brand-orange: #f97316;
+  --brand-orange-soft: #fb923c;
+  --brand-orange-bright: #fdba74;
+  --brand-orange-deep: #c2410c;
+  --brand-amber: #fbbf24;
+
+  /* Charcoal neutrals from the palette's darkest swatches */
+  --brand-bg: #121212;
+  --brand-surface: #1a1a1a;
+  --brand-surface-2: #232323;
+  --brand-border: rgba(249, 115, 22, 0.18);
+
+  /* Chat widget / embed gradients */
+  --brand-from: #c2410c;
+  --brand-to: #ea580c;
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: #ffffff;
+  --foreground: #1c1c1c;
+  --card: #ffffff;
+  --card-foreground: #1c1c1c;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1c;
+  --primary: #c2410c;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f2ee;
+  --secondary-foreground: #1c1c1c;
+  --muted: #f6f2ee;
+  --muted-foreground: #71717a;
+  --accent: #fff7ed;
+  --accent-foreground: #9a3412;
+  --destructive: #dc2626;
+  --border: #e8e2dc;
+  --input: #ded7d0;
+  --ring: #f97316;
+  --chart-1: #f97316;
+  --chart-2: #fb923c;
+  --chart-3: #c2410c;
+  --chart-4: #fbbf24;
+  --chart-5: #10b981;
+  --sidebar: #fdfaf6;
+  --sidebar-foreground: #1c1c1c;
+  --sidebar-primary: #c2410c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fff7ed;
+  --sidebar-accent-foreground: #9a3412;
+  --sidebar-border: #e8e2dc;
+  --sidebar-ring: #f97316;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #121212;
+  --foreground: #f2f2f2;
+  --card: #1a1a1a;
+  --card-foreground: #f2f2f2;
+  --popover: #1d1d1d;
+  --popover-foreground: #f2f2f2;
+  --primary: #f97316;
+  --primary-foreground: #1a1005;
+  --secondary: #232323;
+  --secondary-foreground: #f2f2f2;
+  --muted: #232323;
+  --muted-foreground: #a1a1aa;
+  --accent: #232323;
+  --accent-foreground: #f2f2f2;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #f97316;
+  --chart-1: #f97316;
+  --chart-2: #fb923c;
+  --chart-3: #fbbf24;
+  --chart-4: #10b981;
+  --chart-5: #f87171;
+  --sidebar: #1a1a1a;
+  --sidebar-foreground: #f2f2f2;
+  --sidebar-primary: #f97316;
+  --sidebar-primary-foreground: #1a1005;
+  --sidebar-accent: #232323;
+  --sidebar-accent-foreground: #f2f2f2;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #f97316;
 }
 
 @layer base {
@@ -145,28 +154,25 @@ nextjs-portal {
   body {
     @apply bg-background text-foreground;
     background-color: var(--brand-bg);
-    color: #e9e5f5;
+    color: #f2f2f2;
   }
   ::selection {
-    background: rgba(139, 92, 246, 0.35);
+    background: rgba(249, 115, 22, 0.35);
   }
 }
 
 @layer components {
   .brand-gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(120deg, #c4b5fd 0%, #8b5cf6 45%, #d946ef 100%);
+    color: #fdba74;
   }
   .brand-card {
-    @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl;
-    background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.1), rgba(255, 255, 255, 0.015));
+    @apply rounded-2xl border border-white/10 bg-[#181818];
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
       0 24px 60px -40px rgba(0, 0, 0, 0.9);
   }
   .brand-panel {
-    @apply rounded-3xl border border-white/10 bg-[#0b0913]/80 backdrop-blur-xl;
-    background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.12), rgba(255, 255, 255, 0.01));
+    @apply rounded-3xl border border-white/10 bg-[#1c1c1c];
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
       0 30px 70px -45px rgba(0, 0, 0, 0.95);
@@ -174,45 +180,41 @@ nextjs-portal {
   /* Opaque floating surface for dropdowns/popovers so page content never
      shows through or paints over the panel. */
   .brand-popover {
-    @apply rounded-2xl border border-white/10 bg-[#0d0b16];
+    @apply rounded-2xl border border-white/10 bg-[#1d1d1d];
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
       0 26px 60px -28px rgba(0, 0, 0, 0.95);
   }
   .brand-eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-violet-300/90;
+    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-orange-300/90;
   }
   .brand-input {
-    @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500/70 focus:bg-white/[0.05] focus:ring-2 focus:ring-violet-500/15 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500/70 focus:bg-white/[0.05] focus:ring-2 focus:ring-orange-500/15 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .brand-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60;
-    box-shadow: 0 18px 40px -22px rgba(139, 92, 246, 0.9);
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-orange-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 18px 40px -22px rgba(249, 115, 22, 0.75);
   }
   .brand-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.02] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-violet-500/40 hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.02] px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-orange-500/40 hover:bg-white/[0.05] hover:text-white disabled:cursor-not-allowed disabled:opacity-60;
   }
   .brand-icon-chip {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-500/20 bg-violet-500/10 text-violet-200;
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-500/25 bg-orange-500/10 text-orange-200;
   }
   .brand-shell {
-    background-color: #05040a;
-    background-image:
-      radial-gradient(900px 520px at 10% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
-      radial-gradient(820px 520px at 100% 0%, rgba(217, 70, 239, 0.1), transparent 55%),
-      radial-gradient(800px 500px at 50% 110%, rgba(91, 33, 182, 0.12), transparent 60%);
+    background-color: #121212;
   }
   .brand-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(139, 92, 246, 0.35) transparent;
+    scrollbar-color: rgba(249, 115, 22, 0.4) transparent;
   }
   .brand-grid {
-    background-image: linear-gradient(rgba(139, 92, 246, 0.09) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(139, 92, 246, 0.09) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(249, 115, 22, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(249, 115, 22, 0.09) 1px, transparent 1px);
     background-size: 56px 56px;
   }
   .brand-glow {
-    box-shadow: 0 0 60px -18px rgba(139, 92, 246, 0.65);
+    box-shadow: 0 0 60px -18px rgba(249, 115, 22, 0.55);
   }
 }
 
@@ -220,7 +222,7 @@ nextjs-portal {
 select:not([multiple]) {
   appearance: none;
   -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c4b5fd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fdba74' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.8rem center;
   background-size: 1rem 1rem;
@@ -230,46 +232,46 @@ select:not([multiple]) {
 }
 
 select:not([multiple]):hover {
-  border-color: rgba(139, 92, 246, 0.45);
+  border-color: rgba(249, 115, 22, 0.45);
 }
 
 select:not([multiple]):focus-visible {
-  outline: 2px solid rgba(139, 92, 246, 0.55);
+  outline: 2px solid rgba(249, 115, 22, 0.55);
   outline-offset: 1px;
 }
 
 select option,
 select optgroup {
-  background-color: #0b0913;
-  color: #e9e5f5;
+  background-color: #1a1a1a;
+  color: #f2f2f2;
   font-weight: 400;
 }
 
 select option:checked {
-  background-color: #5b21b6;
-  background-image: linear-gradient(#5b21b6, #5b21b6);
+  background-color: #c2410c;
+  background-image: linear-gradient(#c2410c, #c2410c);
   color: #ffffff;
 }
 
 select option:disabled {
-  color: #52525b;
+  color: #71717a;
 }
 
 /* ---------- Theme tokens for charts + app chrome ---------- */
 :root {
   --chart-grid: rgba(255, 255, 255, 0.06);
-  --chart-axis: #71717a;
-  --chart-tooltip-bg: #12101c;
+  --chart-axis: #8a8a92;
+  --chart-tooltip-bg: #232323;
   --chart-tooltip-border: rgba(255, 255, 255, 0.12);
-  --chart-tooltip-text: #e9e5f5;
+  --chart-tooltip-text: #f2f2f2;
 }
 
 .app-sidebar {
-  background-color: rgba(7, 5, 16, 0.7);
+  background-color: rgba(15, 15, 15, 0.72);
 }
 
 .app-header {
-  background-color: rgba(5, 4, 10, 0.85);
+  background-color: rgba(18, 18, 18, 0.86);
 }
 
 .chart-tooltip {
@@ -280,66 +282,60 @@ select option:disabled {
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
 }
 
-/* ---------- Light theme for admin + dashboard surfaces ---------- */
+/* ---------- Light theme (Charcoal + Orange) for admin + dashboard surfaces ---------- */
 html.light [data-theme-scope="app"] {
-  --color-white: #1a1230;
-  --chart-grid: rgba(91, 33, 182, 0.12);
-  --chart-axis: #6b5e86;
+  --color-white: #1c1c1c;
+  --chart-grid: rgba(194, 65, 12, 0.14);
+  --chart-axis: #6b6b73;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: rgba(91, 33, 182, 0.18);
-  --chart-tooltip-text: #1a1230;
+  --chart-tooltip-border: rgba(194, 65, 12, 0.2);
+  --chart-tooltip-text: #1c1c1c;
   color-scheme: light;
-  color: #1a1230;
-  background-color: #f7f5fe;
-  background-image:
-    radial-gradient(900px 520px at 8% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
-    radial-gradient(760px 480px at 100% 0%, rgba(217, 70, 239, 0.1), transparent 55%),
-    radial-gradient(760px 480px at 50% 110%, rgba(91, 33, 182, 0.08), transparent 60%);
+  color: #1c1c1c;
+  background-color: #faf8f5;
+  background-image: none;
 }
 
 /* Keep white text/icons on saturated brand fills */
 html.light [data-theme-scope="app"] .brand-btn-primary,
 html.light [data-theme-scope="app"] .app-on-brand,
-html.light [data-theme-scope="app"] [class*="from-violet-600 to-"],
-html.light [data-theme-scope="app"] [class*="from-violet-500"][class*="to-fuchsia-600"] {
+html.light [data-theme-scope="app"] .bg-orange-700,
+html.light [data-theme-scope="app"] .bg-orange-600 {
   --color-white: #ffffff;
 }
 
 /* Text colours that need extra contrast on light surfaces */
 html.light [data-theme-scope="app"] .text-zinc-50,
 html.light [data-theme-scope="app"] .text-zinc-100 {
-  color: #1a1230;
+  color: #1c1c1c;
 }
 html.light [data-theme-scope="app"] .text-zinc-200 {
-  color: #241a3a;
+  color: #262626;
 }
 html.light [data-theme-scope="app"] .text-zinc-300 {
-  color: #3a2d57;
+  color: #3f3f46;
 }
 html.light [data-theme-scope="app"] .text-zinc-400 {
-  color: #52456e;
+  color: #52525b;
 }
 html.light [data-theme-scope="app"] .text-zinc-500 {
-  color: #6b5e86;
+  color: #6b6b73;
 }
 html.light [data-theme-scope="app"] .text-zinc-600 {
-  color: #736790;
+  color: #71717a;
 }
-html.light [data-theme-scope="app"] .text-violet-100,
-html.light [data-theme-scope="app"] .text-violet-200 {
-  color: #5b21b6;
+html.light [data-theme-scope="app"] .text-orange-100,
+html.light [data-theme-scope="app"] .text-orange-200,
+html.light [data-theme-scope="app"] .text-orange-300 {
+  color: #c2410c;
 }
-html.light [data-theme-scope="app"] .text-violet-300 {
-  color: #6d28d9;
+html.light [data-theme-scope="app"] .text-orange-400 {
+  color: #b45309;
 }
-html.light [data-theme-scope="app"] .text-fuchsia-200,
-html.light [data-theme-scope="app"] .text-fuchsia-300 {
-  color: #a21caf;
-}
-html.light [data-theme-scope="app"] .text-emerald-200,
-html.light [data-theme-scope="app"] .text-emerald-300,
-html.light [data-theme-scope="app"] .text-emerald-400 {
-  color: #047857;
+html.light [data-theme-scope="app"] .text-green-200,
+html.light [data-theme-scope="app"] .text-green-300,
+html.light [data-theme-scope="app"] .text-green-400 {
+  color: #15803d;
 }
 html.light [data-theme-scope="app"] .text-sky-200,
 html.light [data-theme-scope="app"] .text-sky-300 {
@@ -348,10 +344,6 @@ html.light [data-theme-scope="app"] .text-sky-300 {
 html.light [data-theme-scope="app"] .text-amber-200,
 html.light [data-theme-scope="app"] .text-amber-300 {
   color: #b45309;
-}
-html.light [data-theme-scope="app"] .text-orange-200,
-html.light [data-theme-scope="app"] .text-orange-300 {
-  color: #c2410c;
 }
 html.light [data-theme-scope="app"] .text-red-200,
 html.light [data-theme-scope="app"] .text-red-300,
@@ -365,103 +357,103 @@ html.light [data-theme-scope="app"] .text-rose-300 {
 
 html.light [data-theme-scope="app"] .hover\:text-white:hover,
 html.light [data-theme-scope="app"] .hover\:text-zinc-100:hover {
-  color: #1a1230;
+  color: #1c1c1c;
 }
 html.light [data-theme-scope="app"] .hover\:text-zinc-300:hover {
-  color: #3a2d57;
+  color: #3f3f46;
 }
-html.light [data-theme-scope="app"] .group:hover .group-hover\:text-violet-300 {
-  color: #6d28d9;
+html.light [data-theme-scope="app"] .group:hover .group-hover\:text-orange-300 {
+  color: #c2410c;
 }
 html.light [data-theme-scope="app"] .placeholder\:text-zinc-500::placeholder,
 html.light [data-theme-scope="app"] .placeholder\:text-zinc-600::placeholder {
-  color: #8b7fa3;
+  color: #9a9aa2;
 }
 
 html.light [data-theme-scope="app"] .bg-black\/20 {
-  background-color: rgba(91, 33, 182, 0.05);
+  background-color: rgba(194, 65, 12, 0.05);
 }
 
 html.light [data-theme-scope="app"] .brand-card {
-  border-color: rgba(91, 33, 182, 0.14);
+  border-color: rgba(194, 65, 12, 0.16);
   background-color: #ffffff;
-  background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.06), rgba(255, 255, 255, 0));
+  background-image: none;
   box-shadow:
     inset 0 1px 0 0 #ffffff,
-    0 24px 60px -46px rgba(76, 29, 149, 0.45);
+    0 24px 60px -46px rgba(120, 53, 15, 0.3);
 }
 
 html.light [data-theme-scope="app"] .brand-panel {
-  border-color: rgba(91, 33, 182, 0.14);
-  background-color: #fdfcff;
-  background-image: linear-gradient(180deg, rgba(139, 92, 246, 0.07), rgba(255, 255, 255, 0));
+  border-color: rgba(194, 65, 12, 0.16);
+  background-color: #ffffff;
+  background-image: none;
   box-shadow:
     inset 0 1px 0 0 #ffffff,
-    0 30px 70px -50px rgba(76, 29, 149, 0.4);
+    0 30px 70px -50px rgba(120, 53, 15, 0.26);
 }
 
 html.light [data-theme-scope="app"] .brand-popover {
-  border-color: rgba(91, 33, 182, 0.14);
+  border-color: rgba(194, 65, 12, 0.16);
   background-color: #ffffff;
   box-shadow:
     inset 0 1px 0 0 #ffffff,
-    0 18px 50px -24px rgba(76, 29, 149, 0.35);
+    0 18px 50px -24px rgba(120, 53, 15, 0.24);
 }
 
 html.light [data-theme-scope="app"] .brand-eyebrow {
-  color: #6d28d9;
+  color: #c2410c;
 }
 
 html.light [data-theme-scope="app"] .brand-input {
-  border-color: rgba(91, 33, 182, 0.18);
+  border-color: rgba(194, 65, 12, 0.2);
   background-color: #ffffff;
-  color: #1a1230;
+  color: #1c1c1c;
 }
 html.light [data-theme-scope="app"] .brand-input::placeholder {
-  color: #8b7fa3;
+  color: #9a9aa2;
 }
 html.light [data-theme-scope="app"] .brand-input:focus {
-  border-color: rgba(109, 40, 217, 0.65);
+  border-color: rgba(194, 65, 12, 0.65);
   background-color: #ffffff;
 }
 
 html.light [data-theme-scope="app"] .brand-btn-secondary {
-  border-color: rgba(91, 33, 182, 0.22);
+  border-color: rgba(194, 65, 12, 0.24);
   background-color: #ffffff;
-  color: #3a2d57;
+  color: #3f3f46;
 }
 html.light [data-theme-scope="app"] .brand-btn-secondary:hover {
-  border-color: rgba(109, 40, 217, 0.45);
-  background-color: #f4efff;
-  color: #1a1230;
+  border-color: rgba(194, 65, 12, 0.45);
+  background-color: #fff7ed;
+  color: #1c1c1c;
 }
 
 html.light [data-theme-scope="app"] .brand-icon-chip {
-  border-color: rgba(139, 92, 246, 0.28);
-  background-color: #f1eaff;
-  color: #6d28d9;
+  border-color: rgba(249, 115, 22, 0.32);
+  background-color: #ffedd5;
+  color: #c2410c;
 }
 
 html.light [data-theme-scope="app"] .brand-gradient-text {
-  background-image: linear-gradient(120deg, #5b21b6 0%, #7c3aed 45%, #c026d3 100%);
+  color: #c2410c;
 }
 
 html.light [data-theme-scope="app"] .brand-grid {
   background-image:
-    linear-gradient(rgba(109, 40, 217, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(109, 40, 217, 0.1) 1px, transparent 1px);
+    linear-gradient(rgba(194, 65, 12, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(194, 65, 12, 0.11) 1px, transparent 1px);
 }
 
 html.light [data-theme-scope="app"] .brand-glow {
-  box-shadow: 0 0 60px -18px rgba(109, 40, 217, 0.35);
+  box-shadow: 0 0 60px -18px rgba(194, 65, 12, 0.28);
 }
 
 html.light [data-theme-scope="app"] .brand-scroll {
-  scrollbar-color: rgba(109, 40, 217, 0.3) transparent;
+  scrollbar-color: rgba(194, 65, 12, 0.3) transparent;
 }
 
 html.light [data-theme-scope="app"] .app-sidebar {
-  background-color: rgba(255, 255, 255, 0.82);
+  background-color: rgba(255, 255, 255, 0.86);
 }
 
 html.light [data-theme-scope="app"] .app-header {
@@ -470,19 +462,19 @@ html.light [data-theme-scope="app"] .app-header {
 
 html.light [data-theme-scope="app"] select:not([multiple]) {
   color-scheme: light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d28d9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2410c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 html.light [data-theme-scope="app"] select option,
 html.light [data-theme-scope="app"] select optgroup {
   background-color: #ffffff;
-  color: #1a1230;
+  color: #1c1c1c;
 }
 
 html.light [data-theme-scope="app"] select option:checked {
-  background-color: #ede9fe;
-  background-image: linear-gradient(#ede9fe, #ede9fe);
-  color: #4c1d95;
+  background-color: #ffedd5;
+  background-image: linear-gradient(#ffedd5, #ffedd5);
+  color: #9a3412;
 }
 
 html.light [data-theme-scope="app"] input[type="file"]::file-selector-button {

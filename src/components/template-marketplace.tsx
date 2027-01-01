@@ -45,7 +45,7 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-violet-500/60 focus:outline-none";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-orange-500/60 focus:outline-none";
 
 export function TemplateMarketplace({
   templates,
@@ -149,8 +149,8 @@ export function TemplateMarketplace({
                 aria-pressed={category === item}
                 className={`min-h-[38px] shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                   category === item
-                    ? "border-violet-500/60 bg-violet-500/15 text-violet-100"
-                    : "border-white/10 text-zinc-400 hover:border-violet-500/30 hover:text-white"
+                    ? "border-orange-500/60 bg-orange-500/15 text-orange-100"
+                    : "border-white/10 text-zinc-400 hover:border-orange-500/30 hover:text-white"
                 }`}
               >
                 {item}
@@ -170,7 +170,7 @@ export function TemplateMarketplace({
             const Icon = CATEGORY_ICONS[template.category] ?? Sparkles;
             const expanded = expandedId === template.id;
             return (
-              <article key={template.id} className="brand-card flex flex-col p-5 transition duration-300 hover:-translate-y-0.5 hover:border-violet-500/30">
+              <article key={template.id} className="brand-card flex flex-col p-5 transition duration-300 hover:-translate-y-0.5 hover:border-orange-500/30">
                 <div className="flex items-start justify-between gap-3">
                   <span className="brand-icon-chip">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function TemplateMarketplace({
                 <ul className="mt-4 space-y-1.5">
                   {template.highlights.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-xs text-zinc-400">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-violet-400" />
+                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-orange-400" />
                       {item}
                     </li>
                   ))}
@@ -295,8 +295,8 @@ export function TemplateMarketplace({
                   key={project.id}
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition ${
                     targetProject === project.id
-                      ? "border-violet-500/60 bg-violet-500/10"
-                      : "border-white/10 hover:border-violet-500/30"
+                      ? "border-orange-500/60 bg-orange-500/10"
+                      : "border-white/10 hover:border-orange-500/30"
                   }`}
                 >
                   <input
@@ -304,7 +304,7 @@ export function TemplateMarketplace({
                     name="template-project"
                     checked={targetProject === project.id}
                     onChange={() => setTargetProject(project.id)}
-                    className="mt-1 accent-violet-500"
+                    className="mt-1 accent-orange-500"
                   />
                   <span className="min-w-0">
                     <span className="block font-medium text-white">{project.title}</span>
@@ -338,7 +338,7 @@ export function TemplateMarketplace({
                 type="button"
                 onClick={() => void applyTemplate()}
                 disabled={!targetProject || applying}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-700 px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
               >
                 {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                 Apply template

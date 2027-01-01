@@ -88,7 +88,7 @@ export default async function DashboardLeadsPage({
           ) : (
             <Link
               href="/dashboard/plan"
-              className="inline-flex items-center gap-2 rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/15"
+              className="inline-flex items-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 px-4 py-2.5 text-sm font-medium text-orange-200 transition hover:bg-orange-500/15"
             >
               <Download className="h-4 w-4" aria-hidden="true" /> Upgrade to export
             </Link>
@@ -99,7 +99,7 @@ export default async function DashboardLeadsPage({
       {!canExport ? (
         <p className="mb-5 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-zinc-400">
           CSV lead export isn&apos;t included in your current plan.{" "}
-          <Link href="/dashboard/plan" className="text-violet-300 hover:text-violet-200">
+          <Link href="/dashboard/plan" className="text-orange-300 hover:text-orange-200">
             See plans
           </Link>{" "}
           to unlock it.
@@ -188,13 +188,13 @@ export default async function DashboardLeadsPage({
                   <tr key={lead.id} className="transition hover:bg-white/[0.025]">
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-semibold text-violet-200">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-xs font-semibold text-orange-200">
                           {lead.name.trim().slice(0, 1).toUpperCase() || "?"}
                         </span>
                         <div className="min-w-0">
                           <Link
                             href={`/dashboard/leads/${lead.id}`}
-                            className="font-medium text-white transition hover:text-violet-200"
+                            className="font-medium text-white transition hover:text-orange-200"
                           >
                             {lead.name}
                           </Link>

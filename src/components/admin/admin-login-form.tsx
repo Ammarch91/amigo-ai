@@ -48,17 +48,17 @@ export function AdminLoginForm() {
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute left-1/2 top-0 h-80 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-600/20 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-0 h-80 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-orange-700/20 blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute bottom-0 right-1/4 h-64 w-64 translate-y-1/2 rounded-full bg-fuchsia-600/10 blur-3xl"
+        className="pointer-events-none absolute bottom-0 right-1/4 h-64 w-64 translate-y-1/2 rounded-full bg-orange-800/10 blur-3xl"
         aria-hidden="true"
       />
 
       <div className="relative w-full max-w-md">
         <div className="text-center">
-          <span className="brand-glow mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600">
+          <span className="brand-glow mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-700">
             <ShieldCheck className="h-7 w-7 text-white" aria-hidden="true" />
           </span>
           <p className="brand-eyebrow mt-6">Restricted area</p>

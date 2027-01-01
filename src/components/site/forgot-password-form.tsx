@@ -42,13 +42,13 @@ export function ForgotPasswordForm() {
     <div className="brand-shell relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_55%,transparent)]" />
-        <div className="absolute left-1/2 top-[-22%] h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
+        <div className="absolute left-1/2 top-[-22%] h-[420px] w-[640px] -translate-x-1/2 rounded-full bg-orange-700/15 blur-[130px]" />
       </div>
 
       <div className="relative w-full max-w-md">
         <div className="flex justify-center">
           <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-700 shadow-lg shadow-orange-900/40">
               <Bot className="h-6 w-6 text-white" aria-hidden="true" />
             </span>
             <span className="text-xl font-semibold tracking-tight text-white">
@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
 
           {sent ? (
             <div className="mt-6 space-y-3 text-center">
-              <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 text-sm text-emerald-200">
+              <p className="rounded-xl border border-orange-500/25 bg-orange-500/[0.06] p-4 text-sm text-orange-200">
                 If an account exists for <span className="font-medium text-white">{email}</span>, a reset
                 link is on its way.
               </p>

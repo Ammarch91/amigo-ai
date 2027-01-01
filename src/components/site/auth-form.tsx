@@ -157,8 +157,8 @@ export function AuthForm({
     <div className="brand-shell relative min-h-screen overflow-hidden">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="brand-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,black_60%,transparent)]" />
-        <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[130px]" />
-        <div className="absolute bottom-[-22%] right-[-8%] h-[420px] w-[520px] rounded-full bg-fuchsia-600/10 blur-[130px]" />
+        <div className="absolute left-1/2 top-[-18%] h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-orange-700/15 blur-[130px]" />
+        <div className="absolute bottom-[-22%] right-[-8%] h-[420px] w-[520px] rounded-full bg-orange-800/10 blur-[130px]" />
       </div>
 
       <div
@@ -169,7 +169,7 @@ export function AuthForm({
         <div className="brand-panel p-6 sm:p-10">
           <div className="flex justify-center">
             <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-900/40">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-700 shadow-lg shadow-orange-900/40">
                 <Bot className="h-6 w-6 text-white" aria-hidden="true" />
               </span>
               <span className="text-xl font-semibold tracking-tight text-white">
@@ -254,7 +254,7 @@ export function AuthForm({
                     setCode("");
                     setError(null);
                   }}
-                  className="text-violet-300 hover:text-violet-200"
+                  className="text-orange-300 hover:text-orange-200"
                 >
                   {backupMode ? "Use an authenticator code instead" : "Use a backup code instead"}
                 </button>
@@ -387,7 +387,7 @@ export function AuthForm({
                     </label>
                     <Link
                       href="/auth/forgot-password"
-                      className="text-xs text-violet-300 hover:text-violet-200"
+                      className="text-xs text-orange-300 hover:text-orange-200"
                     >
                       Forgot password?
                     </Link>
@@ -444,7 +444,7 @@ export function AuthForm({
                       ? `/auth/sign-in?template=${encodeURIComponent(templateId)}`
                       : "/auth/sign-in"
                   }
-                  className="text-violet-300 hover:text-violet-200"
+                  className="text-orange-300 hover:text-orange-200"
                 >
                   Sign in here
                 </Link>
@@ -458,7 +458,7 @@ export function AuthForm({
                       ? `/auth/sign-up?template=${encodeURIComponent(templateId)}`
                       : "/auth/sign-up"
                   }
-                  className="text-violet-300 hover:text-violet-200"
+                  className="text-orange-300 hover:text-orange-200"
                 >
                   Create a customer account
                 </Link>

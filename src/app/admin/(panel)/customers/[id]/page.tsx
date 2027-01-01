@@ -123,19 +123,19 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
           label="Assistants"
           value={String(projectRows.length)}
           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-          tone="violet"
+          tone="orange"
         />
         <StatCard
           label="Subscriptions"
           value={String(subRows.length)}
           icon={<Repeat className="h-4 w-4" aria-hidden="true" />}
-          tone="fuchsia"
+          tone="amber"
         />
         <StatCard
           label="Verified revenue"
           value={formatMoney(collected)}
           icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
-          tone="emerald"
+          tone="green"
         />
       </div>
 
@@ -222,14 +222,14 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                   <div key={p.id} className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3">
                     <Link
                       href={`/admin/projects/${p.id}`}
-                      className="text-sm font-medium text-white hover:text-violet-200"
+                      className="text-sm font-medium text-white hover:text-orange-200"
                     >
                       {p.title}
                     </Link>
                     <dl className="mt-2 grid gap-1.5 text-xs sm:grid-cols-2">
                       <div className="flex items-center justify-between gap-2">
                         <dt className="text-zinc-500">Calendar booking</dt>
-                        <dd className={bookingOn ? "text-emerald-300" : "text-zinc-400"}>
+                        <dd className={bookingOn ? "text-orange-300" : "text-zinc-400"}>
                           {bookingOn
                             ? `Enabled · ${bookingsCount} booking${bookingsCount === 1 ? "" : "s"}`
                             : "Off"}
@@ -237,7 +237,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <dt className="text-zinc-500">Lead notifications</dt>
-                        <dd className={notifyOn ? "text-emerald-300" : "text-zinc-400"}>
+                        <dd className={notifyOn ? "text-orange-300" : "text-zinc-400"}>
                           {notifyOn
                             ? sheetOn
                               ? "Gmail + Sheets"
@@ -287,7 +287,7 @@ export default async function AdminCustomerDetailPage({ params }: { params: Prom
             <ul className="space-y-2 text-sm">
               {projectRows.map(({ project: p, agentStatus }) => (
                 <li key={p.id}>
-                  <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 transition hover:border-violet-500/40 hover:bg-white/[0.04]">
+                  <Link href={`/admin/projects/${p.id}`} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 transition hover:border-orange-500/40 hover:bg-white/[0.04]">
                     <span className="text-white">{p.title}</span>
                     <AssistantStatusBadge status={agentStatus} />
                   </Link>

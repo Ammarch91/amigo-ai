@@ -37,12 +37,12 @@ export function RevenueViewFilter({
         value={value}
         onChange={(event) => change(event.target.value)}
         disabled={pending}
-        className="appearance-none rounded-xl border border-white/10 bg-white/[0.03] py-2 pl-3.5 pr-9 text-xs font-medium text-zinc-200 outline-none transition [color-scheme:dark] hover:border-violet-500/40 focus:border-violet-500/70 focus:ring-2 focus:ring-violet-500/15 disabled:opacity-60"
+        className="appearance-none rounded-xl border border-white/10 bg-white/[0.03] py-2 pl-3.5 pr-9 text-xs font-medium text-zinc-200 outline-none transition [color-scheme:dark] hover:border-orange-500/40 focus:border-orange-500/70 focus:ring-2 focus:ring-orange-500/15 disabled:opacity-60"
       >
-        <option value="monthly" className="bg-[#12101c] text-zinc-200">
+        <option value="monthly" className="bg-[#232323] text-zinc-200">
           Monthly revenue
         </option>
-        <option value="yearly" className="bg-[#12101c] text-zinc-200">
+        <option value="yearly" className="bg-[#232323] text-zinc-200">
           Yearly revenue
         </option>
       </select>

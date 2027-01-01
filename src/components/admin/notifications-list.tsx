@@ -146,7 +146,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                {!n.readAt && <span className="h-2 w-2 shrink-0 rounded-full bg-violet-400" />}
+                {!n.readAt && <span className="h-2 w-2 shrink-0 rounded-full bg-orange-400" />}
                 <p className="font-medium text-white">{n.title}</p>
               </div>
               {n.body && <p className="mt-1 text-sm text-zinc-400">{n.body}</p>}
@@ -156,7 +156,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
             </div>
             <div className="flex items-center gap-2">
               {n.link && (
-                <a href={n.link} className="rounded-lg border border-white/15 bg-white/[0.02] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white">
+                <a href={n.link} className="rounded-lg border border-white/15 bg-white/[0.02] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-orange-500/40 hover:text-white">
                   Open
                 </a>
               )}
@@ -165,7 +165,7 @@ export function NotificationsList({ notifications }: { notifications: Notificati
                   type="button"
                   onClick={() => markRead(n.id)}
                   disabled={pendingId === n.id}
-                  className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-1.5 text-xs text-violet-300 transition hover:bg-violet-500/15 disabled:opacity-50"
+                  className="rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-1.5 text-xs text-orange-300 transition hover:bg-orange-500/15 disabled:opacity-50"
                 >
                   {pendingId === n.id ? (
                     <span className="inline-flex items-center gap-1.5">

@@ -46,7 +46,7 @@ type ListData = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500";
+  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500";
 
 const sourceLabel: Record<string, string> = {
   "": "Any source",
@@ -197,7 +197,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
     <div className="space-y-5">
       <section className="brand-card p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
             <Zap className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -217,7 +217,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
         </div>
 
         {data && !data.featureEnabled ? (
-          <p className="mt-4 rounded-xl border border-violet-500/25 bg-violet-500/10 px-4 py-3 text-sm text-violet-200">
+          <p className="mt-4 rounded-xl border border-orange-500/25 bg-orange-500/10 px-4 py-3 text-sm text-orange-200">
             Workflows aren&apos;t included in your current plan.{" "}
             <Link href="/dashboard/plan" className="underline hover:text-white">
               Upgrade to Scale to unlock
@@ -348,7 +348,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
             <button
               type="submit"
               disabled={creating || !workflowsEnabled}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
             >
               {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Add workflow
@@ -391,7 +391,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           workflow.isActive
-                            ? "bg-emerald-500/15 text-emerald-300"
+                            ? "bg-orange-500/15 text-orange-300"
                             : "bg-white/10 text-zinc-400"
                         }`}
                       >
@@ -450,7 +450,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
                           <span className="flex items-center gap-2">
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
-                                run.status === "success" ? "bg-emerald-400" : "bg-red-400"
+                                run.status === "success" ? "bg-orange-400" : "bg-red-400"
                               }`}
                             />
                             <span className="text-zinc-300">{run.event}</span>

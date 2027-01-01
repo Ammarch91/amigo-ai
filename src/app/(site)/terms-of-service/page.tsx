@@ -15,7 +15,7 @@ export default async function TermsPage() {
           className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-hidden"
         >
           <div className="brand-grid absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top,black,transparent_72%)]" />
-          <div className="absolute left-1/2 top-[-12rem] h-[24rem] w-[46rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-violet-600/15 blur-[110px]" />
+          <div className="absolute left-1/2 top-[-12rem] h-[24rem] w-[46rem] max-w-[140vw] -translate-x-1/2 rounded-full bg-orange-700/15 blur-[110px]" />
         </div>
         <div className="relative mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
           <span className="brand-eyebrow justify-center">

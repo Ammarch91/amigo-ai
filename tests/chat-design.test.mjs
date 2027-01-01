@@ -182,14 +182,15 @@ test("normalizeWelcomeMessage trims, collapses whitespace and caps length", () =
   expect(DEFAULT_WELCOME_MESSAGE).toBe("Welcome! How can I help you today?");
 });
 
-test("sendButtonStyle uses the brand gradient unless a solid colour is set", () => {
-  const gradient = sendButtonStyle({
+test("sendButtonStyle uses the flat brand colour unless a solid colour is set", () => {
+  const brand = sendButtonStyle({
     ...DEFAULT_CHAT_DESIGN,
     sendButtonStyle: "gradient",
     sendButtonText: "#111111",
   });
-  expect(String(gradient.backgroundImage)).toContain("linear-gradient");
-  expect(gradient.color).toBe("#111111");
+  expect(String(brand.backgroundColor)).toContain("var(--brand-from");
+  expect(brand.backgroundImage).toBeUndefined();
+  expect(brand.color).toBe("#111111");
 
   const solid = sendButtonStyle({
     ...DEFAULT_CHAT_DESIGN,

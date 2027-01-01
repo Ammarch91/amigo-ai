@@ -100,7 +100,7 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "border-violet-400/60 bg-violet-500/70" : "border-white/15 bg-white/10"
+        checked ? "border-orange-400/60 bg-orange-500/70" : "border-white/15 bg-white/10"
       }`}
     >
       <span
@@ -142,7 +142,7 @@ function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
               value === option.value
-                ? "bg-violet-500/20 text-violet-200 ring-1 ring-inset ring-violet-500/40"
+                ? "bg-orange-500/20 text-orange-200 ring-1 ring-inset ring-orange-500/40"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
@@ -197,7 +197,7 @@ function ColorField({
           disabled={disabled}
           aria-label={`Reset ${label}`}
           title="Reset to default"
-          className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-violet-500/40 hover:text-white disabled:opacity-40"
+          className="rounded-lg border border-white/10 p-2 text-zinc-400 transition hover:border-orange-500/40 hover:text-white disabled:opacity-40"
         >
           <RotateCw className="h-3.5 w-3.5" />
         </button>
@@ -435,7 +435,7 @@ export function WorkspaceBrandingForm({
               onClick={() => setTab(item.id)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition ${
                 active
-                  ? "bg-violet-500/15 text-white ring-1 ring-inset ring-violet-500/40"
+                  ? "bg-orange-500/15 text-white ring-1 ring-inset ring-orange-500/40"
                   : "text-zinc-400 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -457,7 +457,7 @@ export function WorkspaceBrandingForm({
             <>
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                     <Palette className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -517,9 +517,9 @@ export function WorkspaceBrandingForm({
                       Removes “Powered by Amigo AI” from your public chat footer.
                     </p>
                     {!plan.whiteLabel ? (
-                      <p className="mt-1 text-xs text-violet-300">
+                      <p className="mt-1 text-xs text-orange-300">
                         White-label branding isn&apos;t included in your plan.{" "}
-                        <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                        <Link href="/dashboard/plan" className="underline hover:text-orange-200">
                           Upgrade to unlock
                         </Link>
                       </p>
@@ -536,7 +536,7 @@ export function WorkspaceBrandingForm({
 
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                     <Sparkles className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -579,7 +579,7 @@ export function WorkspaceBrandingForm({
                   <button
                     type="button"
                     onClick={() => updateDesign({ disclaimerText: DEFAULT_DISCLAIMER_TEXT })}
-                    className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                    className="inline-flex items-center gap-1.5 text-xs text-orange-300 hover:text-orange-200"
                   >
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Use default text
                   </button>
@@ -592,7 +592,7 @@ export function WorkspaceBrandingForm({
             <>
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-orange-300">
                     <MessageSquareText className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -618,7 +618,7 @@ export function WorkspaceBrandingForm({
                     }}
                     className={`flex items-center gap-4 rounded-xl border border-dashed p-4 transition ${
                       dragOver
-                        ? "border-violet-400/60 bg-violet-500/10"
+                        ? "border-orange-400/60 bg-orange-500/10"
                         : "border-white/15 bg-black/20"
                     }`}
                   >
@@ -635,9 +635,7 @@ export function WorkspaceBrandingForm({
                       ) : (
                         <span
                           className="flex h-full w-full items-center justify-center text-lg font-semibold text-white"
-                          style={{
-                            backgroundImage: `linear-gradient(135deg, ${form.primaryColor}, ${form.accentColor})`,
-                          }}
+                          style={{ backgroundColor: form.primaryColor }}
                         >
                           {brandLabel.slice(0, 1).toUpperCase()}
                         </span>
@@ -706,7 +704,7 @@ export function WorkspaceBrandingForm({
 
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                     <Sparkles className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -738,7 +736,7 @@ export function WorkspaceBrandingForm({
                   <button
                     type="button"
                     onClick={() => update("welcomeMessage", DEFAULT_WELCOME_MESSAGE)}
-                    className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                    className="inline-flex items-center gap-1.5 text-xs text-orange-300 hover:text-orange-200"
                   >
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Use recommended text
                   </button>
@@ -747,7 +745,7 @@ export function WorkspaceBrandingForm({
 
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-orange-300">
                     <MessageCircle className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -813,7 +811,7 @@ export function WorkspaceBrandingForm({
                         teaserText: form.welcomeMessage.trim() || DEFAULT_WELCOME_MESSAGE,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 text-xs text-violet-300 hover:text-violet-200"
+                    className="inline-flex items-center gap-1.5 text-xs text-orange-300 hover:text-orange-200"
                   >
                     <Sparkles className="h-3 w-3" aria-hidden="true" /> Use welcome message
                   </button>
@@ -826,7 +824,7 @@ export function WorkspaceBrandingForm({
             <>
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-orange-300">
                     <Wand2 className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -855,15 +853,13 @@ export function WorkspaceBrandingForm({
                         aria-pressed={active}
                         className={`rounded-xl border p-2.5 text-left transition ${
                           active
-                            ? "border-violet-400/60 bg-violet-500/10"
+                            ? "border-orange-400/60 bg-orange-500/10"
                             : "border-white/10 bg-black/20 hover:border-white/25"
                         }`}
                       >
                         <span
                           className="flex h-8 w-full items-center justify-center overflow-hidden rounded-lg border border-white/10"
-                          style={{
-                            backgroundImage: `linear-gradient(120deg, ${preset.primaryColor}, ${preset.accentColor})`,
-                          }}
+                          style={{ backgroundColor: preset.primaryColor }}
                           aria-hidden="true"
                         >
                           {active ? <Check className="h-4 w-4 text-white" /> : null}
@@ -882,7 +878,7 @@ export function WorkspaceBrandingForm({
 
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                     <Paintbrush className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -947,7 +943,7 @@ export function WorkspaceBrandingForm({
 
               <section className="brand-card p-6">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-400/15 text-orange-300">
                     <Move className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -981,8 +977,8 @@ export function WorkspaceBrandingForm({
                 <p className="mt-3 text-xs text-zinc-500">
                   Currently placed {form.chatDesign.launcherVertical} {form.chatDesign.launcherSide}.
                   You can still override it per site with{" "}
-                  <code className="text-violet-200">data-position</code> and{" "}
-                  <code className="text-violet-200">data-vertical</code> on the embed script.
+                  <code className="text-orange-200">data-position</code> and{" "}
+                  <code className="text-orange-200">data-vertical</code> on the embed script.
                 </p>
 
                 {snippet ? (
@@ -994,7 +990,7 @@ export function WorkspaceBrandingForm({
                       <button
                         type="button"
                         onClick={() => void copySnippet()}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-orange-500/40 hover:text-white"
                       >
                         {snippetCopied ? (
                           <>
@@ -1025,7 +1021,7 @@ export function WorkspaceBrandingForm({
               <section className="brand-card p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                       <Palette className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
@@ -1038,7 +1034,7 @@ export function WorkspaceBrandingForm({
                   <button
                     type="button"
                     onClick={resetColors}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-violet-500/40 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-orange-500/40 hover:text-white"
                   >
                     <RotateCw className="h-3.5 w-3.5" aria-hidden="true" /> Reset colours
                   </button>
@@ -1054,14 +1050,14 @@ export function WorkspaceBrandingForm({
                         id="brand-primary"
                         label="Primary colour"
                         value={form.primaryColor}
-                        fallback="#7c3aed"
+                        fallback="#ea580c"
                         onChange={(value) => update("primaryColor", value)}
                       />
                       <ColorField
                         id="brand-accent"
                         label="Accent colour"
                         value={form.accentColor}
-                        fallback="#d946ef"
+                        fallback="#fb923c"
                         onChange={(value) => update("accentColor", value)}
                       />
                     </div>
@@ -1157,7 +1153,7 @@ export function WorkspaceBrandingForm({
                           value={form.chatDesign.sendButtonStyle}
                           onChange={(value) => updateDesign({ sendButtonStyle: value })}
                           options={[
-                            { value: "gradient", label: "Brand gradient" },
+                            { value: "gradient", label: "Brand colour" },
                             { value: "solid", label: "Solid colour" },
                           ]}
                         />
@@ -1180,8 +1176,8 @@ export function WorkspaceBrandingForm({
                     </div>
                     {form.chatDesign.sendButtonStyle === "gradient" ? (
                       <p className="mt-2 text-xs text-zinc-500">
-                        The gradient uses your primary and accent colours. Switch to a solid colour
-                        to use the picker above.
+                        Uses your primary brand colour. Switch to a solid colour to use the picker
+                        above.
                       </p>
                     ) : null}
                   </div>
@@ -1193,7 +1189,7 @@ export function WorkspaceBrandingForm({
           {tab === "domain" ? (
             <section className="brand-card p-6">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
                   <Globe className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -1220,9 +1216,9 @@ export function WorkspaceBrandingForm({
                   Save first, then add the DNS records below and verify.
                 </p>
                 {!plan.customDomain ? (
-                  <p className="mt-2 text-xs text-violet-300">
+                  <p className="mt-2 text-xs text-orange-300">
                     Custom domains aren&apos;t included in your plan.{" "}
-                    <Link href="/dashboard/plan" className="underline hover:text-violet-200">
+                    <Link href="/dashboard/plan" className="underline hover:text-orange-200">
                       Upgrade to unlock
                     </Link>
                   </p>
@@ -1233,7 +1229,7 @@ export function WorkspaceBrandingForm({
                 <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-black/20 p-4 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
                     {form.domainVerifiedAt ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-medium text-orange-300">
                         <ShieldCheck className="h-3.5 w-3.5" /> Verified
                       </span>
                     ) : (
@@ -1246,7 +1242,7 @@ export function WorkspaceBrandingForm({
 
                   <ol className="list-decimal space-y-2 pl-5 text-xs text-zinc-400">
                     <li>
-                      Point <code className="text-violet-200">{form.customDomain}</code> with a{" "}
+                      Point <code className="text-orange-200">{form.customDomain}</code> with a{" "}
                       <span className="text-white">CNAME</span> record to the host serving this app.
                     </li>
                     <li>
@@ -1254,14 +1250,14 @@ export function WorkspaceBrandingForm({
                       <div className="mt-1.5 space-y-1.5">
                         <p className="break-all text-zinc-300">
                           Name:{" "}
-                          <code className="rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
+                          <code className="rounded bg-black/40 px-1.5 py-0.5 text-orange-200">
                             {form.domainToken.startsWith("botflow-verify=")
                               ? `_botflow-verify.${form.customDomain}`
                               : `_amigo-verify.${form.customDomain}`}
                           </code>
                         </p>
                         <div className="flex flex-wrap items-center gap-2">
-                          <code className="break-all rounded bg-black/40 px-1.5 py-0.5 text-violet-200">
+                          <code className="break-all rounded bg-black/40 px-1.5 py-0.5 text-orange-200">
                             {form.domainToken}
                           </code>
                           <button
@@ -1279,7 +1275,7 @@ export function WorkspaceBrandingForm({
                   </ol>
 
                   {form.domainVerifiedAt ? (
-                    <p className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+                    <p className="rounded-lg border border-orange-500/25 bg-orange-500/10 px-3 py-2 text-xs text-orange-200">
                       Visitors who open{" "}
                       <span className="font-medium">https://{form.customDomain}/</span> now land
                       directly on your published assistant. The address bar keeps your domain and
@@ -1291,7 +1287,7 @@ export function WorkspaceBrandingForm({
                     type="button"
                     onClick={() => void verifyDomain()}
                     disabled={verifying || Boolean(form.domainVerifiedAt) || !plan.customDomain}
-                    className="inline-flex items-center gap-2 rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl border border-orange-500/40 bg-orange-500/10 px-4 py-2 text-xs font-medium text-orange-200 transition hover:bg-orange-500/20 disabled:opacity-50"
                   >
                     {verifying ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1332,8 +1328,8 @@ export function WorkspaceBrandingForm({
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 Live preview
               </p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Updates instantly
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-medium text-orange-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-orange-400" /> Updates instantly
               </span>
             </div>
             <div className="mt-4">
@@ -1370,7 +1366,7 @@ export function WorkspaceBrandingForm({
                       <Link
                         href={`/a/${project.id}`}
                         target="_blank"
-                        className="shrink-0 text-violet-300 hover:text-violet-200"
+                        className="shrink-0 text-orange-300 hover:text-orange-200"
                       >
                         Open chat ↗
                       </Link>
