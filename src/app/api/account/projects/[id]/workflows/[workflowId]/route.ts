@@ -13,6 +13,14 @@ import {
   serializeWorkflow,
   validateWorkflowActionConfig,
 } from "@/lib/workflows";
+import {
+  legacyWorkflowGraph,
+  normalizeWorkflowGraph,
+  primaryActionConfig,
+  primaryTriggerConfig,
+  validateGraphForPublish,
+} from "@/lib/workflow-graph";
+import type { WorkflowGraph } from "@/lib/workflow-types";
 
 const patchSchema = z.object({
   name: z.string().trim().min(2, "Give the workflow a name.").max(80).optional(),
@@ -21,6 +29,8 @@ const patchSchema = z.object({
   actionType: z.string().trim().min(1).optional(),
   actionConfig: z.record(z.string(), z.unknown()).optional(),
   isActive: z.boolean().optional(),
+  graph: z.unknown().optional(),
+  publish: z.boolean().optional(),
 });
 
 async function idsFrom(context: { params: Promise<{ id: string; workflowId: string }> }) {
@@ -82,8 +92,65 @@ export async function PATCH(
       updates.actionConfig = validatedConfig.config;
     }
 
-    if (input.isActive !== undefined) {
+    let nextDraftGraph: WorkflowGraph | null = workflow.draftGraph ?? null;
+
+    if (input.graph !== undefined) {
+      const normalized = normalizeWorkflowGraph(input.graph);
+      if (!normalized.ok) return fail(normalized.error, 422);
+      updates.draftGraph = normalized.graph;
+      nextDraftGraph = normalized.graph;
+      if (!workflow.publishedGraph && !workflow.draftGraph) {
+        updates.publishedGraph = legacyWorkflowGraph(workflow);
+        updates.publishedAt = workflow.publishedAt ?? new Date();
+      }
+      const trigger = primaryTriggerConfig(normalized.graph);
+      if (trigger) {
+        updates.triggerEvent = trigger.event;
+        updates.conditions = { source: trigger.source };
+      }
+      const action = primaryActionConfig(normalized.graph);
+      if (action) {
+        updates.actionType = action.actionType;
+        updates.actionConfig = action.actionConfig;
+      }
+    }
+
+    if (input.publish) {
+      const plan = await getUserPlan(auth.session.user.id);
+      if (!plan.hasAccess) {
+        return fail("Choose a plan to use workflows.", 402);
+      }
+      if (!hasPlanFeature(plan, "workflows")) {
+        return fail("Workflows are available on the Scale plan. Upgrade to publish them.", 402);
+      }
+      const candidate =
+        nextDraftGraph ?? workflow.publishedGraph ?? legacyWorkflowGraph(workflow);
+      const normalized = normalizeWorkflowGraph(candidate);
+      if (!normalized.ok) return fail(normalized.error, 422);
+      const publishCheck = validateGraphForPublish(normalized.graph);
+      if (!publishCheck.ok) return fail(publishCheck.error, 422);
+      const trigger = primaryTriggerConfig(normalized.graph);
+      const action = primaryActionConfig(normalized.graph);
+      if (!trigger || !action) return fail("Add a trigger and an action before publishing.", 422);
+      const validated = validateWorkflowActionConfig(action.actionType, action.actionConfig);
+      if (!validated.ok) return fail(validated.error, 422);
+      updates.draftGraph = normalized.graph;
+      updates.publishedGraph = normalized.graph;
+      updates.publishedAt = new Date();
+      updates.isActive = true;
+      updates.triggerEvent = trigger.event;
+      updates.conditions = { source: trigger.source };
+      updates.actionType = action.actionType;
+      updates.actionConfig = validated.config;
+    }
+
+    if (input.isActive !== undefined && !input.publish) {
       if (input.isActive === true) {
+        const hasPublished =
+          Boolean(workflow.publishedGraph) || (!workflow.draftGraph && !workflow.publishedGraph);
+        if (!hasPublished) {
+          return fail("Publish the workflow before activating it.", 422);
+        }
         const plan = await getUserPlan(auth.session.user.id);
         if (!hasPlanFeature(plan, "workflows")) {
           return fail(
@@ -107,10 +174,18 @@ export async function PATCH(
     await audit({
       actorId: auth.session.user.id,
       actorRole: "customer",
-      action: input.isActive !== undefined ? "workflow.toggle" : "workflow.update",
+      action: input.publish
+        ? "workflow.publish"
+        : input.isActive !== undefined
+          ? "workflow.toggle"
+          : "workflow.update",
       entityType: "workflow",
       entityId: workflow.id,
-      metadata: { projectId: ids.projectId, isActive: updated.isActive },
+      metadata: {
+        projectId: ids.projectId,
+        isActive: updated.isActive,
+        ...(input.publish ? { published: true } : {}),
+      },
     });
 
     return ok({ workflow: serializeWorkflow(updated) });

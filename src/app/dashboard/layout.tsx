@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bot, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { connection } from "next/server";
 import { getSession } from "@/lib/session";
 import { getMaintenanceSettings } from "@/lib/settings";
@@ -40,13 +41,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
         : `${plan.limits.maxAssistants} published assistant${plan.limits.maxAssistants === 1 ? "" : "s"} included`;
 
   const brand = (
-    <Link href="/dashboard" className="group flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700 shadow-[0_10px_30px_-12px_rgba(249,115,22,0.9)] transition group-hover:opacity-95">
-        <Bot className="h-5 w-5 text-white" aria-hidden="true" />
-      </span>
-      <span className="text-lg font-semibold tracking-tight text-white">
-        Amigo <span className="brand-gradient-text">AI</span>
-      </span>
+    <Link href="/dashboard" className="group flex shrink-0 items-center" aria-label="Amigo AI dashboard">
+      <Image
+        src="/brand/amigo-ai-logo.png"
+        alt="Amigo AI"
+        width={1068}
+        height={283}
+        priority
+        className="h-7 w-auto transition group-hover:opacity-95 sm:h-8 lg:h-9"
+      />
     </Link>
   );
 

@@ -7,51 +7,23 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   CircleAlert,
   Loader2,
+  Pencil,
   Plus,
   Power,
   RotateCw,
   Trash2,
-  Zap,
+  Workflow,
 } from "lucide-react";
-
-type WorkflowRun = {
-  id: number;
-  event: string;
-  status: string;
-  detail: string;
-  createdAt: string;
-};
-
-type WorkflowRecord = {
-  id: number;
-  name: string;
-  triggerEvent: string;
-  triggerLabel: string;
-  conditions: { source?: string };
-  actionType: string;
-  actionLabel: string;
-  actionSummary: string;
-  isActive: boolean;
-  runCount: number;
-  lastRunAt: string | null;
-  lastRunStatus: string | null;
-  createdAt: string;
-  runs: WorkflowRun[];
-};
+import {
+  WorkflowBuilder,
+  type WorkflowRecord,
+} from "@/components/workflow-builder";
+import { createStarterGraph } from "@/lib/workflow-graph";
 
 type ListData = {
   workflows: WorkflowRecord[];
   featureEnabled: boolean;
   planName: string;
-};
-
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500";
-
-const sourceLabel: Record<string, string> = {
-  "": "Any source",
-  chat: "Chat form",
-  booking: "Booking form",
 };
 
 function formatWhen(value: string | null) {
@@ -68,14 +40,9 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState("");
-  const [triggerEvent, setTriggerEvent] = useState("lead.created");
-  const [conditionSource, setConditionSource] = useState("");
-  const [actionType, setActionType] = useState("webhook");
-  const [actionUrl, setActionUrl] = useState("");
-  const [actionEmail, setActionEmail] = useState("");
-  const [actionSubject, setActionSubject] = useState("");
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [editing, setEditing] = useState<WorkflowRecord | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -84,8 +51,10 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not load workflows.");
       setData(json.data as ListData);
       setLoadError(null);
+      return json.data as ListData;
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Could not load workflows.");
+      return null;
     } finally {
       setLoading(false);
     }
@@ -118,31 +87,27 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
 
   async function createWorkflow(event: React.FormEvent) {
     event.preventDefault();
+    if (name.trim().length < 2) {
+      toast.error("Give the workflow a name.");
+      return;
+    }
     setCreating(true);
     try {
-      const actionConfig =
-        actionType === "webhook"
-          ? { url: actionUrl.trim() }
-          : { to: actionEmail.trim(), subject: actionSubject.trim() };
       const res = await fetch(apiBase, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
-          triggerEvent,
-          conditions: { source: conditionSource },
-          actionType,
-          actionConfig,
+          graph: createStarterGraph(),
         }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not add the workflow.");
+      const created = json.data.workflow as WorkflowRecord;
       setName("");
-      setActionUrl("");
-      setActionEmail("");
-      setActionSubject("");
-      toast.success("Workflow added");
+      toast.success("Draft workflow created");
       await load();
+      setEditing(created);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not add the workflow.");
     } finally {
@@ -191,169 +156,61 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
     }
   }
 
-  const workflowsEnabled = data?.featureEnabled !== false;
+  const featureEnabled = data?.featureEnabled !== false;
+  const workflows = data?.workflows ?? [];
 
   return (
-    <div className="space-y-5">
-      <section className="brand-card p-6">
-        <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/15 text-orange-300">
-            <Zap className="h-5 w-5" aria-hidden="true" />
-          </span>
+    <div className="space-y-6">
+      <section className="brand-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-white">Workflows</h2>
-            <p className="mt-1 text-sm text-zinc-400">
-              Automate follow-up when a lead is captured or a call is booked — send a
-              signed webhook or an email alert, optionally only for a specific source.
+            <p className="brand-eyebrow mb-2">Automation</p>
+            <h2 className="flex items-center gap-2.5 text-lg font-semibold text-white">
+              <span className="brand-icon-chip h-9 w-9 rounded-xl">
+                <Workflow className="h-4 w-4" aria-hidden="true" />
+              </span>
+              Workflows
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">
+              Build visual automations with triggers, AI processors, branching conditions and actions.
+              Runs are recorded in Execution logs with a full node-by-node trace.
             </p>
-            {data ? (
-              <p className="mt-1.5 text-xs text-zinc-500">
-                {!data.featureEnabled
-                  ? `Workflows aren't included in your ${data.planName} plan.`
-                  : `${data.workflows.length} workflow${data.workflows.length === 1 ? "" : "s"} configured on ${data.planName}.`}
-              </p>
-            ) : null}
           </div>
+          {data ? (
+            <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 text-xs font-medium text-orange-200">
+              {data.planName} plan · {featureEnabled ? "workflows enabled" : "upgrade required"}
+            </span>
+          ) : null}
         </div>
 
-        {data && !data.featureEnabled ? (
-          <p className="mt-4 rounded-xl border border-orange-500/25 bg-orange-500/10 px-4 py-3 text-sm text-orange-200">
-            Workflows aren&apos;t included in your current plan.{" "}
-            <Link href="/dashboard/plan" className="underline hover:text-white">
-              Upgrade to Scale to unlock
-            </Link>
+        {!featureEnabled ? (
+          <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200">
+            Workflows are available on the Scale plan. You can still open and edit drafts, but
+            publishing and live runs require an upgrade.
           </p>
         ) : null}
 
-        <form onSubmit={createWorkflow} className="mt-5 grid gap-3">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="workflow-name" className="mb-1.5 block text-sm text-zinc-300">
-                Workflow name
-              </label>
-              <input
-                id="workflow-name"
-                required
-                minLength={2}
-                maxLength={80}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Notify sales on new lead"
-                className={inputClass}
-                disabled={!workflowsEnabled}
-              />
-            </div>
-            <div>
-              <label htmlFor="workflow-trigger" className="mb-1.5 block text-sm text-zinc-300">
-                When
-              </label>
-              <select
-                id="workflow-trigger"
-                value={triggerEvent}
-                onChange={(event) => setTriggerEvent(event.target.value)}
-                className={inputClass}
-                disabled={!workflowsEnabled}
-              >
-                <option value="lead.created">New lead captured</option>
-                <option value="booking.created">New booking created</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="workflow-source" className="mb-1.5 block text-sm text-zinc-300">
-                Only for source
-              </label>
-              <select
-                id="workflow-source"
-                value={conditionSource}
-                onChange={(event) => setConditionSource(event.target.value)}
-                className={inputClass}
-                disabled={!workflowsEnabled}
-              >
-                <option value="">Any source</option>
-                <option value="chat">Chat form</option>
-                <option value="booking">Booking form</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="workflow-action" className="mb-1.5 block text-sm text-zinc-300">
-                Then
-              </label>
-              <select
-                id="workflow-action"
-                value={actionType}
-                onChange={(event) => setActionType(event.target.value)}
-                className={inputClass}
-                disabled={!workflowsEnabled}
-              >
-                <option value="webhook">Send a webhook</option>
-                <option value="email_notification">Send an email alert</option>
-              </select>
-            </div>
-          </div>
-
-          {actionType === "webhook" ? (
-            <div>
-              <label htmlFor="workflow-url" className="mb-1.5 block text-sm text-zinc-300">
-                Webhook URL
-              </label>
-              <input
-                id="workflow-url"
-                type="url"
-                required
-                value={actionUrl}
-                onChange={(event) => setActionUrl(event.target.value)}
-                placeholder="https://example.com/hooks/new-lead"
-                className={inputClass}
-                disabled={!workflowsEnabled}
-              />
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="workflow-email" className="mb-1.5 block text-sm text-zinc-300">
-                  Send alerts to
-                </label>
-                <input
-                  id="workflow-email"
-                  type="email"
-                  required
-                  value={actionEmail}
-                  onChange={(event) => setActionEmail(event.target.value)}
-                  placeholder="sales@example.com"
-                  className={inputClass}
-                  disabled={!workflowsEnabled}
-                />
-              </div>
-              <div>
-                <label htmlFor="workflow-subject" className="mb-1.5 block text-sm text-zinc-300">
-                  Subject <span className="text-zinc-500">(optional)</span>
-                </label>
-                <input
-                  id="workflow-subject"
-                  value={actionSubject}
-                  onChange={(event) => setActionSubject(event.target.value)}
-                  placeholder="New lead from your assistant"
-                  maxLength={160}
-                  className={inputClass}
-                  disabled={!workflowsEnabled}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={creating || !workflowsEnabled}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 sm:w-auto"
-            >
-              {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              Add workflow
-            </button>
-          </div>
+        <form onSubmit={createWorkflow} className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <label htmlFor="workflow-name" className="sr-only">
+            Workflow name
+          </label>
+          <input
+            id="workflow-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            maxLength={80}
+            placeholder="e.g. Lead Qualification Flow"
+            disabled={creating || !featureEnabled}
+            className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500 disabled:opacity-60"
+          />
+          <button
+            type="submit"
+            disabled={creating || !featureEnabled}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
+          >
+            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            New workflow
+          </button>
         </form>
       </section>
 
@@ -378,16 +235,32 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
               <RotateCw className="h-3.5 w-3.5" /> Try again
             </button>
           </div>
-        ) : data && data.workflows.length > 0 ? (
-          data.workflows.map((workflow) => {
+        ) : workflows.length > 0 ? (
+          workflows.map((workflow) => {
             const busy = busyId === workflow.id;
-            const source = workflow.conditions?.source ?? "";
+            const statusLabel =
+              workflow.status === "draft"
+                ? "Draft"
+                : workflow.hasUnpublishedChanges
+                  ? "Unpublished changes"
+                  : "Production";
             return (
               <div key={workflow.id} className="brand-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-medium text-white">{workflow.name}</p>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                          workflow.status === "draft"
+                            ? "border-amber-500/30 bg-amber-500/10 text-amber-200"
+                            : workflow.hasUnpublishedChanges
+                              ? "border-sky-500/30 bg-sky-500/10 text-sky-200"
+                              : "border-green-500/30 bg-green-500/10 text-green-200"
+                        }`}
+                      >
+                        {statusLabel}
+                      </span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           workflow.isActive
@@ -399,18 +272,23 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs text-zinc-400">
-                      <span className="text-zinc-300">{workflow.triggerLabel}</span>
-                      {source ? ` (${sourceLabel[source] ?? source})` : " (any source)"} →{" "}
-                      <span className="text-zinc-300">{workflow.actionLabel}</span>
-                      {workflow.actionSummary ? ` · ${workflow.actionSummary}` : ""}
+                      <span className="text-zinc-300">{workflow.triggerLabel}</span> →{" "}
+                      <span className="text-zinc-300">{workflow.actionSummary || workflow.actionLabel}</span>
                     </p>
                     <p className="mt-2 text-xs text-zinc-500">
-                      {workflow.runCount} run{workflow.runCount === 1 ? "" : "s"} · Last run{" "}
-                      {formatWhen(workflow.lastRunAt)}
+                      {workflow.nodeCount} node{workflow.nodeCount === 1 ? "" : "s"} · {workflow.runCount} run
+                      {workflow.runCount === 1 ? "" : "s"} · Last run {formatWhen(workflow.lastRunAt)}
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditing(workflow)}
+                      className="brand-btn-primary px-3 py-1.5 text-xs"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Open builder
+                    </button>
                     <button
                       type="button"
                       onClick={() => void toggleWorkflow(workflow)}
@@ -436,7 +314,7 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
                   </div>
                 </div>
 
-                {workflow.runs.length > 0 ? (
+                {workflow.runs && workflow.runs.length > 0 ? (
                   <div className="mt-4 border-t border-white/10 pt-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-[11px] uppercase tracking-wider text-zinc-500">
@@ -486,11 +364,27 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
           })
         ) : (
           <div className="brand-card p-6 text-sm text-zinc-400">
-            No workflows yet. Add one above to automate what happens after a lead or
-            booking.
+            No workflows yet. Create one above to start building a visual automation.
           </div>
         )}
       </section>
+
+      {editing ? (
+        <WorkflowBuilder
+          apiBase={apiBase}
+          workflow={editing}
+          onClose={() => {
+            setEditing(null);
+            void load();
+          }}
+          onUpdated={async (updated) => {
+            if (updated) {
+              setEditing((prev) => (prev && prev.id === updated.id ? updated : prev));
+            }
+            await load();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

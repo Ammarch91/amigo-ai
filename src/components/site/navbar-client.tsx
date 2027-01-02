@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Hexagon, Menu, X } from "lucide-react";
+import Image from "next/image";
+import { Menu, X } from "lucide-react";
 
 const links = [
   { href: "/", label: "Home" },
@@ -41,14 +42,16 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
           <Link
             href="/"
             aria-label="Amigo AI home"
-            className="flex shrink-0 items-center gap-2 rounded-full px-2 py-1.5 text-white"
+            className="flex shrink-0 items-center rounded-full px-2 py-1.5"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-700 shadow-[0_8px_20px_-10px_rgba(249,115,22,0.95)]">
-              <Hexagon className="h-4 w-4 text-white" strokeWidth={2} aria-hidden="true" />
-            </span>
-            <span className="text-[17px] font-bold tracking-tight">
-              Amigo <span className="brand-gradient-text">AI</span>
-            </span>
+            <Image
+              src="/brand/amigo-ai-logo.png"
+              alt="Amigo AI"
+              width={1068}
+              height={283}
+              priority
+              className="h-8 w-auto sm:h-9"
+            />
           </Link>
 
           <span className="hidden h-5 w-px shrink-0 bg-white/10 lg:block" aria-hidden="true" />
