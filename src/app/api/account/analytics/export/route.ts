@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const plan = await getUserPlan(auth.session.user.id);
   if (!hasPlanFeature(plan, "advancedAnalytics")) {
     return fail(
-      "Advanced analytics and monthly reporting are included on the Scale plan.",
+      "Analytics and monthly reporting are available on the Growth and Scale plans.",
       402,
     );
   }

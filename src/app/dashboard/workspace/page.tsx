@@ -25,8 +25,11 @@ export default async function DashboardWorkspacePage() {
     getUserPlan(session!.user.id),
   ]);
 
-  const brandingUnlocked =
-    hasPlanFeature(plan, "whiteLabel") || hasPlanFeature(plan, "customDomain");
+  const customDomainsAllowed =
+    plan.hasAccess &&
+    plan.features.customDomain &&
+    (plan.limits.maxCustomDomains === null || plan.limits.maxCustomDomains > 0);
+  const brandingUnlocked = hasPlanFeature(plan, "whiteLabel") || customDomainsAllowed;
 
   if (!brandingUnlocked) {
     return (
@@ -46,13 +49,14 @@ export default async function DashboardWorkspacePage() {
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-orange-500/25 bg-orange-500/15 text-orange-200">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="brand-eyebrow mt-5">Scale feature</p>
+            <p className="brand-eyebrow mt-5">Growth &amp; Scale plans</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
               Make every chat page unmistakably yours
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-              Custom branding, a white-label footer and your own domain are included on the Scale
-              plan. Upgrade to control how your assistants look and where they live.
+              Growth includes your own domain, and Scale adds a white-label footer so your chat
+              pages are fully branded. Upgrade to control how your assistants look and where they
+              live.
             </p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               <li className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-sm text-zinc-300">
@@ -61,7 +65,7 @@ export default async function DashboardWorkspacePage() {
               </li>
               <li className="flex items-start gap-2.5 rounded-xl border border-white/[0.07] bg-black/20 p-3 text-sm text-zinc-300">
                 <Globe className="mt-0.5 h-4 w-4 shrink-0 text-orange-300" aria-hidden="true" />
-                White-label + custom domain
+                Custom domain on Growth · White-label on Scale
               </li>
             </ul>
             <Link href="/dashboard/plan" className="brand-btn-primary mt-6">
@@ -94,7 +98,7 @@ export default async function DashboardWorkspacePage() {
           hasAccess: plan.hasAccess,
           planName: plan.planName,
           whiteLabel: plan.hasAccess && plan.features.whiteLabel,
-          customDomain: plan.hasAccess && plan.features.customDomain,
+          customDomain: customDomainsAllowed,
         }}
         embedOrigin={siteBaseUrl()}
         embedProjectId={rows[0]?.id ?? null}

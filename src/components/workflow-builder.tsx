@@ -161,11 +161,15 @@ function reachable(graph: WorkflowGraph, from: string, to: string) {
 export function WorkflowBuilder({
   apiBase,
   workflow,
+  maxNodes = null,
+  llmEnabled = false,
   onClose,
   onUpdated,
 }: {
   apiBase: string;
   workflow: WorkflowRecord;
+  maxNodes?: number | null;
+  llmEnabled?: boolean;
   onClose: () => void;
   onUpdated?: (workflow?: WorkflowRecord) => void | Promise<void>;
 }) {
@@ -214,8 +218,20 @@ export function WorkflowBuilder({
     [updateNode],
   );
 
+  const atNodeLimit = maxNodes !== null && graph.nodes.length >= maxNodes;
+
   const addNode = useCallback(
     (type: WorkflowNodeType, x: number, y: number, triggerEvent?: string) => {
+      if (type === "llm" && !llmEnabled) {
+        toast.error("AI processor nodes are available on the Scale plan. Upgrade to unlock LLM steps.");
+        return;
+      }
+      if (maxNodes !== null && graph.nodes.length >= maxNodes) {
+        toast.error(
+          `Your plan allows up to ${maxNodes} node${maxNodes === 1 ? "" : "s"} per workflow. Upgrade to Scale for larger workflows.`,
+        );
+        return;
+      }
       setGraph((prev) => {
         const id = nextId(type, prev.nodes.map((node) => node.id));
         const node = createWorkflowNode(type, id, x, y);
@@ -233,7 +249,7 @@ export function WorkflowBuilder({
       });
       setDirty(true);
     },
-    [],
+    [graph.nodes.length, maxNodes, llmEnabled],
   );
 
   const addNodeAtCenter = useCallback(
@@ -517,7 +533,10 @@ export function WorkflowBuilder({
                 />
                 {statusLabel}
               </span>
-              <span>{graph.nodes.length} nodes</span>
+              <span>
+                {graph.nodes.length}
+                {maxNodes !== null ? ` / ${maxNodes}` : ""} nodes
+              </span>
               <span>·</span>
               <span>{graph.edges.length} connections</span>
               {dirty ? <span className="text-amber-300">· Unsaved changes</span> : null}
@@ -576,7 +595,9 @@ export function WorkflowBuilder({
                 {group.category}
               </p>
               <div className="space-y-2">
-                {group.items.map((item) => {
+                {group.items
+                  .filter((item) => llmEnabled || item.type !== "llm")
+                  .map((item) => {
                   const Icon = nodeIcons[item.type];
                   return (
                     <button
@@ -591,7 +612,8 @@ export function WorkflowBuilder({
                         event.dataTransfer.effectAllowed = "copy";
                       }}
                       onClick={() => addNodeAtCenter(item.type, item.event)}
-                      className="flex w-full items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left transition hover:border-orange-500/40 hover:bg-orange-500/10"
+                      disabled={atNodeLimit}
+                      className="flex w-full items-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-left transition hover:border-orange-500/40 hover:bg-orange-500/10 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-white/[0.08] disabled:hover:bg-white/[0.03]"
                     >
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-orange-500/25 bg-orange-500/10 text-orange-300">
                         <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1201,6 +1223,11 @@ export function WorkflowBuilder({
                       ? "Draft changes have not been published yet. Production keeps running the last published version."
                       : "This workflow is published and handles live events when active."}
                 </p>
+                {maxNodes !== null ? (
+                  <p className="mt-2 rounded-xl border border-orange-500/20 bg-orange-500/[0.07] px-3 py-2 text-[11px] leading-relaxed text-zinc-300">
+                    Your plan allows up to {maxNodes} nodes per workflow.
+                  </p>
+                ) : null}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -1272,22 +1299,42 @@ export function WorkflowBuilder({
                 </ul>
               </div>
 
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => addNodeAtCenter("llm")}
-                  className="brand-btn-secondary flex-1 px-3 py-2 text-xs"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add LLM
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addNodeAtCenter("condition")}
-                  className="brand-btn-secondary flex-1 px-3 py-2 text-xs"
-                >
-                  <Plus className="h-3.5 w-3.5" /> Add condition
-                </button>
-              </div>
+              {llmEnabled ? (
+                <>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => addNodeAtCenter("llm")}
+                      disabled={atNodeLimit}
+                      className="brand-btn-secondary flex-1 px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add LLM
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => addNodeAtCenter("condition")}
+                      disabled={atNodeLimit}
+                      className="brand-btn-secondary flex-1 px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Plus className="h-3.5 w-3.5" /> Add condition
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => addNodeAtCenter("condition")}
+                    disabled={atNodeLimit}
+                    className="brand-btn-secondary w-full px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add condition
+                  </button>
+                  <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
+                    AI processor nodes are available on the Scale plan.
+                  </p>
+                </>
+              )}
             </div>
           )}
         </aside>

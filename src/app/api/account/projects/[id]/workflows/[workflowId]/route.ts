@@ -4,7 +4,12 @@ import { db } from "@/lib/db";
 import { projectWorkflows } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import {
+  getUserPlan,
+  hasPlanFeature,
+  workflowLlmLimitMessage,
+  workflowNodeLimitMessage,
+} from "@/lib/plans";
 import {
   getOwnedWorkflow,
   isWorkflowActionType,
@@ -19,6 +24,7 @@ import {
   primaryActionConfig,
   primaryTriggerConfig,
   validateGraphForPublish,
+  workflowGraphUsesLlm,
 } from "@/lib/workflow-graph";
 import type { WorkflowGraph } from "@/lib/workflow-types";
 
@@ -58,6 +64,7 @@ export async function PATCH(
       return fail(parsed.error.issues[0]?.message ?? "Check the workflow details.", 422);
     }
     const input = parsed.data;
+    const plan = await getUserPlan(auth.session.user.id);
 
     const updates: Partial<typeof projectWorkflows.$inferInsert> = {
       updatedAt: new Date(),
@@ -97,6 +104,14 @@ export async function PATCH(
     if (input.graph !== undefined) {
       const normalized = normalizeWorkflowGraph(input.graph);
       if (!normalized.ok) return fail(normalized.error, 422);
+      if (workflowGraphUsesLlm(normalized.graph)) {
+        const llmLimitError = workflowLlmLimitMessage(plan);
+        if (llmLimitError) return fail(llmLimitError, 402);
+      }
+      if (hasPlanFeature(plan, "workflows")) {
+        const nodeLimitError = workflowNodeLimitMessage(plan, normalized.graph.nodes.length);
+        if (nodeLimitError) return fail(nodeLimitError, 402);
+      }
       updates.draftGraph = normalized.graph;
       nextDraftGraph = normalized.graph;
       if (!workflow.publishedGraph && !workflow.draftGraph) {
@@ -116,17 +131,22 @@ export async function PATCH(
     }
 
     if (input.publish) {
-      const plan = await getUserPlan(auth.session.user.id);
       if (!plan.hasAccess) {
         return fail("Choose a plan to use workflows.", 402);
       }
       if (!hasPlanFeature(plan, "workflows")) {
-        return fail("Workflows are available on the Scale plan. Upgrade to publish them.", 402);
+        return fail("Workflows are available on the Growth and Scale plans. Upgrade to publish them.", 402);
       }
       const candidate =
         nextDraftGraph ?? workflow.publishedGraph ?? legacyWorkflowGraph(workflow);
       const normalized = normalizeWorkflowGraph(candidate);
       if (!normalized.ok) return fail(normalized.error, 422);
+      if (workflowGraphUsesLlm(normalized.graph)) {
+        const llmLimitError = workflowLlmLimitMessage(plan);
+        if (llmLimitError) return fail(llmLimitError, 402);
+      }
+      const nodeLimitError = workflowNodeLimitMessage(plan, normalized.graph.nodes.length);
+      if (nodeLimitError) return fail(nodeLimitError, 402);
       const publishCheck = validateGraphForPublish(normalized.graph);
       if (!publishCheck.ok) return fail(publishCheck.error, 422);
       const trigger = primaryTriggerConfig(normalized.graph);
@@ -151,10 +171,9 @@ export async function PATCH(
         if (!hasPublished) {
           return fail("Publish the workflow before activating it.", 422);
         }
-        const plan = await getUserPlan(auth.session.user.id);
         if (!hasPlanFeature(plan, "workflows")) {
           return fail(
-            "Workflows are available on the Scale plan. Upgrade to activate them.",
+            "Workflows are available on the Growth and Scale plans. Upgrade to activate them.",
             402,
           );
         }

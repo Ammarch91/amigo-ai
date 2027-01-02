@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
-import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import { getMonthlyReportEmailCount, getUserPlan, hasPlanFeature } from "@/lib/plans";
+import { audit } from "@/lib/audit";
 import {
   buildMonthlyReportText,
   getMonthlyReport,
@@ -21,9 +22,20 @@ export async function POST(req: Request) {
     const plan = await getUserPlan(auth.session.user.id);
     if (!hasPlanFeature(plan, "advancedAnalytics")) {
       return fail(
-        "Advanced analytics and monthly reporting are included on the Scale plan.",
+        "Analytics and monthly reporting are available on the Growth and Scale plans.",
         402,
       );
+    }
+
+    const emailLimit = plan.limits.monthlyReportEmails;
+    if (emailLimit !== null) {
+      const sent = await getMonthlyReportEmailCount(auth.session.user.id);
+      if (sent >= emailLimit) {
+        return fail(
+          `Your ${plan.planName} plan includes ${emailLimit} emailed report${emailLimit === 1 ? "" : "s"} per month. Upgrade to Scale for unlimited reports.`,
+          402,
+        );
+      }
     }
 
     const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
@@ -38,6 +50,14 @@ export async function POST(req: Request) {
     const report = await getMonthlyReport(auth.session.user.id, month);
     const { subject, body } = buildMonthlyReportText(report);
     const result = await sendEmail({ to, subject, body });
+    await audit({
+      actorId: auth.session.user.id,
+      actorRole: "customer",
+      action: "analytics.report_email",
+      entityType: "analytics",
+      entityId: month,
+      metadata: { month, delivered: result.delivered },
+    });
 
     return ok({
       delivered: result.delivered,

@@ -22,6 +22,7 @@ import { findVerifiedWorkspaceByDomain, getFirstReadyProject } from "@/lib/works
 import { getSession } from "@/lib/session";
 import { PricingPlans } from "@/components/site/pricing-plans";
 import { HeroAgentSearch } from "@/components/site/hero-agent-search";
+import { DashboardPreview } from "@/components/site/dashboard-preview";
 
 const features = [
   {
@@ -154,7 +155,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden border-b border-white/[0.07]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[42rem] overflow-hidden"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[64rem] overflow-hidden"
         >
           <div className="brand-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
           <div className="absolute left-1/2 top-[-14rem] h-[34rem] w-[62rem] max-w-[150vw] -translate-x-1/2 rounded-full bg-orange-700/20 blur-[120px]" />
@@ -187,6 +188,9 @@ export default async function HomePage() {
                 </span>
               ))}
             </div>
+          </div>
+          <div className="mt-14 sm:mt-16 lg:mt-20">
+            <DashboardPreview />
           </div>
         </div>
       </section>
