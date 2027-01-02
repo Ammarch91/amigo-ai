@@ -1,7 +1,14 @@
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { SiteNavbar } from "@/components/site/navbar";
 import { SiteFooter } from "@/components/site/footer";
+import { getMaintenanceSettings } from "@/lib/settings";
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  await connection();
+  const maintenance = await getMaintenanceSettings();
+  if (maintenance.enabled) redirect("/maintenance");
+
   return (
     <div className="brand-shell relative flex min-h-screen flex-col overflow-x-hidden">
       <div

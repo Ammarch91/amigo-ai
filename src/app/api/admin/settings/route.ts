@@ -66,14 +66,37 @@ export async function PATCH(req: Request) {
               fromAddress: z.string().trim().max(200).optional(),
             })
             .optional(),
+          maintenance: z
+            .object({
+              enabled: z.boolean().optional(),
+              title: z.string().trim().max(120).optional(),
+              message: z.string().trim().max(1200).optional(),
+              expectedReturn: z.string().trim().max(160).optional(),
+            })
+            .optional(),
         })
         .safeParse(body.settings);
       if (!parsed.success) {
         return fail("Some settings are invalid. Check currency codes, tax rate and prefixes.", 422);
       }
 
+      const before = parsed.data.maintenance ? await getSettings() : null;
       await saveSettings(parsed.data);
       await logAdminAction(auth.session.user.id, "settings.update", "settings", "business");
+      if (
+        parsed.data.maintenance &&
+        before &&
+        typeof parsed.data.maintenance.enabled === "boolean" &&
+        parsed.data.maintenance.enabled !== before.maintenance.enabled
+      ) {
+        await logAdminAction(
+          auth.session.user.id,
+          parsed.data.maintenance.enabled ? "settings.maintenance.enable" : "settings.maintenance.disable",
+          "settings",
+          "maintenance",
+          { enabled: parsed.data.maintenance.enabled },
+        );
+      }
       return ok({ saved: true });
     }
 
