@@ -45,10 +45,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Image
         src="/brand/amigo-ai-logo.png"
         alt="Amigo AI"
-        width={1280}
-        height={283}
+        width={2172}
+        height={724}
         priority
-        className="h-7 w-auto transition group-hover:opacity-95 sm:h-8 lg:h-9"
+        className="h-8 w-auto transition group-hover:opacity-95 sm:h-9 lg:h-10"
       />
     </Link>
   );

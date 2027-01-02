@@ -109,18 +109,15 @@ export function AdminSidebar({
   const allItems = sections.flatMap((section) => section.items);
 
   const brand = (
-    <Link href="/admin" className="group flex shrink-0 items-center gap-2" aria-label="Amigo AI admin">
+    <Link href="/admin" className="group flex shrink-0 items-center" aria-label="Amigo AI admin">
       <Image
         src="/brand/amigo-ai-logo.png"
         alt="Amigo AI"
-        width={1280}
-        height={283}
+        width={2172}
+        height={724}
         priority
-        className="h-7 w-auto transition group-hover:opacity-95 sm:h-8 lg:h-9"
+        className="h-8 w-auto transition group-hover:opacity-95 sm:h-9 lg:h-10"
       />
-      <span className="hidden rounded-md border border-orange-500/30 bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-orange-200 lg:inline-flex">
-        Admin
-      </span>
     </Link>
   );
 
