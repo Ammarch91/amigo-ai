@@ -11,6 +11,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { ChatDesign } from "../chat-design";
+import type { WorkflowGraph } from "../workflow-types";
 
 export const services = pgTable(
   "services",
@@ -668,6 +669,9 @@ export const projectWorkflows = pgTable(
     conditions: jsonb("conditions").$type<{ source?: string }>().notNull().default({}),
     actionType: text("action_type").notNull(),
     actionConfig: jsonb("action_config").$type<Record<string, unknown>>().notNull().default({}),
+    draftGraph: jsonb("draft_graph").$type<WorkflowGraph | null>(),
+    publishedGraph: jsonb("published_graph").$type<WorkflowGraph | null>(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
     isActive: boolean("is_active").notNull().default(true),
     runCount: integer("run_count").notNull().default(0),
     lastRunAt: timestamp("last_run_at", { withTimezone: true }),

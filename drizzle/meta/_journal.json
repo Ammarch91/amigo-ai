@@ -169,6 +169,13 @@
       "when": 1798893062798,
       "tag": "0023_sparkling_pixie",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798914798032,
+      "tag": "0024_eager_speed_demon",
+      "breakpoints": true
     }
   ]
 }
