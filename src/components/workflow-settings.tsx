@@ -438,28 +438,44 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
 
                 {workflow.runs.length > 0 ? (
                   <div className="mt-4 border-t border-white/10 pt-3">
-                    <p className="text-[11px] uppercase tracking-wider text-zinc-500">
-                      Recent runs
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+                        Recent runs
+                      </p>
+                      <Link
+                        href="/dashboard/executions?kind=workflow"
+                        className="text-[11px] font-medium text-orange-300 transition hover:text-orange-200"
+                      >
+                        Execution logs
+                      </Link>
+                    </div>
                     <ul className="mt-2 space-y-1.5">
                       {workflow.runs.map((run) => (
                         <li
                           key={run.id}
                           className="flex flex-wrap items-center justify-between gap-2 text-xs"
                         >
-                          <span className="flex items-center gap-2">
+                          <span className="flex min-w-0 items-center gap-2">
                             <span
-                              className={`h-1.5 w-1.5 rounded-full ${
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                                 run.status === "success" ? "bg-orange-400" : "bg-red-400"
                               }`}
                             />
                             <span className="text-zinc-300">{run.event}</span>
-                            <span className="text-zinc-500">
+                            <span className="truncate text-zinc-500">
                               {run.status}
                               {run.detail ? ` · ${run.detail}` : ""}
                             </span>
                           </span>
-                          <span className="text-zinc-500">{formatWhen(run.createdAt)}</span>
+                          <span className="flex shrink-0 items-center gap-3 text-zinc-500">
+                            {formatWhen(run.createdAt)}
+                            <Link
+                              href={`/dashboard/executions/workflow/${run.id}`}
+                              className="font-medium text-orange-300 transition hover:text-orange-200"
+                            >
+                              Trace
+                            </Link>
+                          </span>
                         </li>
                       ))}
                     </ul>

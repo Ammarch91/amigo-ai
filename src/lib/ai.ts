@@ -40,6 +40,7 @@ export async function chatCompletion(
   messages: AiChatMessage[],
   options: { temperature?: number; maxTokens?: number } = {},
 ) {
+  const startedAt = Date.now();
   const config = aiConfig();
   if (!config) {
     throw new AiConfigError(
@@ -80,6 +81,11 @@ export async function chatCompletion(
   const body = payload as {
     model?: unknown;
     choices?: Array<{ message?: { content?: unknown } }>;
+    usage?: {
+      prompt_tokens?: unknown;
+      completion_tokens?: unknown;
+      total_tokens?: unknown;
+    };
     error?: { message?: unknown };
   } | null;
 
@@ -125,8 +131,24 @@ export async function chatCompletion(
     throw new AiProviderError("The AI provider returned an empty reply. Please try again.");
   }
 
+  function count(value: unknown) {
+    return typeof value === "number" && Number.isFinite(value)
+      ? Math.max(0, Math.round(value))
+      : null;
+  }
+
+  const usage = body?.usage
+    ? {
+        promptTokens: count(body.usage.prompt_tokens),
+        completionTokens: count(body.usage.completion_tokens),
+        totalTokens: count(body.usage.total_tokens),
+      }
+    : null;
+
   return {
     content: text.trim(),
     model: typeof body?.model === "string" && body.model ? body.model : config.model,
+    latencyMs: Date.now() - startedAt,
+    usage,
   };
 }
