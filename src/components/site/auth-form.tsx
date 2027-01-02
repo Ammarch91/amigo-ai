@@ -107,11 +107,25 @@ export function AuthForm({
     setSubmitting(true);
     try {
       const result = isSignUp
-        ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
-        : await authClient.signIn.email({ email: email.trim(), password });
+        ? await authClient.signUp.email({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+            callbackURL: "/dashboard/settings",
+          })
+        : await authClient.signIn.email({
+            email: email.trim(),
+            password,
+            callbackURL: "/dashboard/settings",
+          });
 
       if (result.error) {
-        setError(result.error.message ?? "We could not sign you in. Please try again.");
+        const code = (result.error as { code?: string }).code;
+        setError(
+          code === "EMAIL_NOT_VERIFIED"
+            ? "Verify your email address to sign in. We sent a fresh link to your inbox."
+            : (result.error.message ?? "We could not sign you in. Please try again."),
+        );
         return;
       }
 
