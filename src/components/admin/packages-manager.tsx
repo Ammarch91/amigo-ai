@@ -22,6 +22,12 @@ type Plan = {
   maxAssistants: number | null;
   monthlyConversations: number | null;
   maxWebhooks: number | null;
+  maxWorkflows: number | null;
+  maxWorkflowNodes: number | null;
+  monthlyWorkflowRuns: number | null;
+  analyticsWindowDays: number | null;
+  monthlyReportEmails: number | null;
+  maxCustomDomains: number | null;
   featureLeadExport: boolean;
   featureCalendarBooking: boolean;
   featureGmailSheets: boolean;
@@ -31,6 +37,7 @@ type Plan = {
   featureAdvancedAnalytics: boolean;
   featureAccountManager: boolean;
   featureWorkflows: boolean;
+  featureWorkflowLlm: boolean;
   featureLeadRescue: boolean;
   leadRescueMaxLeads: number | null;
   deliveryDays: number | null;
@@ -52,6 +59,12 @@ type FormState = {
   maxAssistants: string;
   monthlyConversations: string;
   maxWebhooks: string;
+  maxWorkflows: string;
+  maxWorkflowNodes: string;
+  monthlyWorkflowRuns: string;
+  analyticsWindowDays: string;
+  monthlyReportEmails: string;
+  maxCustomDomains: string;
   featureLeadExport: boolean;
   featureCalendarBooking: boolean;
   featureGmailSheets: boolean;
@@ -61,6 +74,7 @@ type FormState = {
   featureAdvancedAnalytics: boolean;
   featureAccountManager: boolean;
   featureWorkflows: boolean;
+  featureWorkflowLlm: boolean;
   featureLeadRescue: boolean;
   leadRescueMaxLeads: string;
   deliveryDays: string;
@@ -82,6 +96,12 @@ const empty: FormState = {
   maxAssistants: "",
   monthlyConversations: "",
   maxWebhooks: "",
+  maxWorkflows: "",
+  maxWorkflowNodes: "",
+  monthlyWorkflowRuns: "",
+  analyticsWindowDays: "",
+  monthlyReportEmails: "",
+  maxCustomDomains: "",
   featureLeadExport: false,
   featureCalendarBooking: false,
   featureGmailSheets: false,
@@ -91,6 +111,7 @@ const empty: FormState = {
   featureAdvancedAnalytics: false,
   featureAccountManager: false,
   featureWorkflows: false,
+  featureWorkflowLlm: false,
   featureLeadRescue: false,
   leadRescueMaxLeads: "",
   deliveryDays: "",
@@ -152,6 +173,17 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         monthlyConversations:
           plan.monthlyConversations === null ? "" : String(plan.monthlyConversations),
         maxWebhooks: plan.maxWebhooks === null ? "" : String(plan.maxWebhooks),
+        maxWorkflows: plan.maxWorkflows === null ? "" : String(plan.maxWorkflows),
+        maxWorkflowNodes:
+          plan.maxWorkflowNodes === null ? "" : String(plan.maxWorkflowNodes),
+        monthlyWorkflowRuns:
+          plan.monthlyWorkflowRuns === null ? "" : String(plan.monthlyWorkflowRuns),
+        analyticsWindowDays:
+          plan.analyticsWindowDays === null ? "" : String(plan.analyticsWindowDays),
+        monthlyReportEmails:
+          plan.monthlyReportEmails === null ? "" : String(plan.monthlyReportEmails),
+        maxCustomDomains:
+          plan.maxCustomDomains === null ? "" : String(plan.maxCustomDomains),
         featureLeadExport: plan.featureLeadExport,
         featureCalendarBooking: plan.featureCalendarBooking,
         featureGmailSheets: plan.featureGmailSheets,
@@ -161,6 +193,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         featureAdvancedAnalytics: plan.featureAdvancedAnalytics,
         featureAccountManager: plan.featureAccountManager,
         featureWorkflows: plan.featureWorkflows,
+        featureWorkflowLlm: plan.featureWorkflowLlm,
         featureLeadRescue: plan.featureLeadRescue,
         leadRescueMaxLeads:
           plan.leadRescueMaxLeads === null ? "" : String(plan.leadRescueMaxLeads),
@@ -191,6 +224,17 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         monthlyConversations:
           form.monthlyConversations.trim() === "" ? null : Number(form.monthlyConversations),
         maxWebhooks: form.maxWebhooks.trim() === "" ? null : Number(form.maxWebhooks),
+        maxWorkflows: form.maxWorkflows.trim() === "" ? null : Number(form.maxWorkflows),
+        maxWorkflowNodes:
+          form.maxWorkflowNodes.trim() === "" ? null : Number(form.maxWorkflowNodes),
+        monthlyWorkflowRuns:
+          form.monthlyWorkflowRuns.trim() === "" ? null : Number(form.monthlyWorkflowRuns),
+        analyticsWindowDays:
+          form.analyticsWindowDays.trim() === "" ? null : Number(form.analyticsWindowDays),
+        monthlyReportEmails:
+          form.monthlyReportEmails.trim() === "" ? null : Number(form.monthlyReportEmails),
+        maxCustomDomains:
+          form.maxCustomDomains.trim() === "" ? null : Number(form.maxCustomDomains),
         featureLeadExport: form.featureLeadExport,
         featureCalendarBooking: form.featureCalendarBooking,
         featureGmailSheets: form.featureGmailSheets,
@@ -200,6 +244,7 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
         featureAdvancedAnalytics: form.featureAdvancedAnalytics,
         featureAccountManager: form.featureAccountManager,
         featureWorkflows: form.featureWorkflows,
+        featureWorkflowLlm: form.featureWorkflowLlm,
         featureLeadRescue: form.featureLeadRescue,
         leadRescueMaxLeads:
           form.leadRescueMaxLeads.trim() === "" ? null : Number(form.leadRescueMaxLeads),
@@ -319,6 +364,12 @@ export function PackagesManager({ packages }: { packages: Plan[] }) {
                   <Field label="Conversations per month" value={form.monthlyConversations} onChange={(v) => setForm({ ...form, monthlyConversations: v })} type="number" placeholder="Unlimited" />
                   <Field label="Webhooks per project" value={form.maxWebhooks} onChange={(v) => setForm({ ...form, maxWebhooks: v })} type="number" placeholder="Unlimited" />
                   <Field label="Lead Rescue leads / month" value={form.leadRescueMaxLeads} onChange={(v) => setForm({ ...form, leadRescueMaxLeads: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Max workflows" value={form.maxWorkflows} onChange={(v) => setForm({ ...form, maxWorkflows: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Max nodes per workflow" value={form.maxWorkflowNodes} onChange={(v) => setForm({ ...form, maxWorkflowNodes: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Workflow runs / month" value={form.monthlyWorkflowRuns} onChange={(v) => setForm({ ...form, monthlyWorkflowRuns: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Analytics window (days)" value={form.analyticsWindowDays} onChange={(v) => setForm({ ...form, analyticsWindowDays: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Emailed reports / month" value={form.monthlyReportEmails} onChange={(v) => setForm({ ...form, monthlyReportEmails: v })} type="number" placeholder="Unlimited" />
+                  <Field label="Max custom domains" value={form.maxCustomDomains} onChange={(v) => setForm({ ...form, maxCustomDomains: v })} type="number" placeholder="Unlimited" />
                 </div>
                 <p className="mt-4 text-sm font-medium text-white">Included features</p>
                 <div className="mt-2 grid gap-2.5 text-sm text-zinc-300 sm:grid-cols-2">
@@ -459,6 +510,7 @@ const FEATURE_FIELDS: {
     | "featureAdvancedAnalytics"
     | "featureAccountManager"
     | "featureWorkflows"
+    | "featureWorkflowLlm"
     | "featureLeadRescue";
   label: string;
 }[] = [
@@ -471,6 +523,7 @@ const FEATURE_FIELDS: {
   { key: "featureAdvancedAnalytics", label: "Advanced analytics & reporting" },
   { key: "featureAccountManager", label: "Dedicated account manager" },
   { key: "featureWorkflows", label: "Visual workflow builder" },
+  { key: "featureWorkflowLlm", label: "AI workflow steps (LLM)" },
   { key: "featureLeadRescue", label: "Lead Rescue autopilot" },
 ];
 

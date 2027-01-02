@@ -196,6 +196,7 @@ export async function findVerifiedWorkspaceByDomain(host: string) {
   if (!row) return null;
   const plan = await getUserPlan(row.userId);
   if (!hasPlanFeature(plan, "customDomain")) return null;
+  if (plan.limits.maxCustomDomains !== null && plan.limits.maxCustomDomains <= 0) return null;
   return row;
 }
 

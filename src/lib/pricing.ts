@@ -20,6 +20,12 @@ export type PublicPricingPlan = {
   maxAssistants: number | null;
   monthlyConversations: number | null;
   maxWebhooks: number | null;
+  maxWorkflows: number | null;
+  maxWorkflowNodes: number | null;
+  monthlyWorkflowRuns: number | null;
+  analyticsWindowDays: number | null;
+  monthlyReportEmails: number | null;
+  maxCustomDomains: number | null;
 };
 
 export function planPriceCents(plan: PublicPricingPlan, cycle: BillingCycle) {

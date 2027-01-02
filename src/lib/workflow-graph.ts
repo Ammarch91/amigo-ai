@@ -335,6 +335,10 @@ export function legacyWorkflowGraph(row: {
   };
 }
 
+export function workflowGraphUsesLlm(graph: WorkflowGraph) {
+  return graph.nodes.some((node) => node.type === "llm");
+}
+
 export function workflowGraphTriggers(graph: WorkflowGraph) {
   return graph.nodes
     .filter((node) => node.type === "trigger")

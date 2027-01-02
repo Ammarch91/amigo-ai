@@ -13,7 +13,10 @@ export async function POST() {
   try {
     const plan = await getUserPlan(auth.session.user.id);
     if (!hasPlanFeature(plan, "customDomain")) {
-      return fail("Custom domains are available on the Scale plan. Upgrade to verify your domain.", 402);
+      return fail("Custom domains are available on the Growth and Scale plans. Upgrade to verify your domain.", 402);
+    }
+    if (plan.limits.maxCustomDomains !== null && plan.limits.maxCustomDomains <= 0) {
+      return fail("Your current plan doesn't include a custom domain.", 402);
     }
 
     const workspace = await getOrCreateWorkspace(auth.session.user.id);

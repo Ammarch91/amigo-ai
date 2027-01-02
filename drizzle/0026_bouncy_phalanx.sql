@@ -1,0 +1,1 @@
+ALTER TABLE "pricing_packages" ADD COLUMN "feature_workflow_llm" boolean DEFAULT false NOT NULL;

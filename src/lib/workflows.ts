@@ -1,7 +1,12 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "./db";
 import { projectWorkflows, projects, workflowRuns, type ExecutionStep } from "./schema";
-import { getProjectOwnerPlan, hasPlanFeature } from "./plans";
+import {
+  getMonthlyWorkflowRunCount,
+  getProjectOwnerId,
+  getProjectOwnerPlan,
+  hasPlanFeature,
+} from "./plans";
 import { sendEmail } from "./email";
 import { validateWebhookUrl } from "./webhooks";
 import { chatCompletion } from "./ai";
@@ -27,6 +32,7 @@ import {
   validateGraphForPublish,
   workflowActionLabel,
   workflowGraphTriggers,
+  workflowGraphUsesLlm,
   workflowGraphsEqual,
   workflowTriggerLabel,
 } from "./workflow-graph";
@@ -577,11 +583,15 @@ export async function dispatchProjectWorkflows(input: {
   if (workflows.length === 0) return;
 
   const source = typeof input.payload.source === "string" ? input.payload.source : "";
+  const nodeLimit = plan.limits.maxWorkflowNodes;
+  const llmEnabled = hasPlanFeature(plan, "workflowLlm");
   const matching = workflows.flatMap((workflow) => {
     const graph =
       workflow.publishedGraph ??
       (workflow.draftGraph ? null : legacyWorkflowGraph(workflow));
     if (!graph) return [];
+    if (nodeLimit !== null && graph.nodes.length > nodeLimit) return [];
+    if (!llmEnabled && workflowGraphUsesLlm(graph)) return [];
     const triggerMatches = workflowGraphTriggers(graph).some(
       (trigger) =>
         trigger.event === input.event && (!trigger.source || trigger.source === source),
@@ -590,8 +600,19 @@ export async function dispatchProjectWorkflows(input: {
   });
   if (matching.length === 0) return;
 
+  let allowed = matching;
+  const runLimit = plan.limits.monthlyWorkflowRuns;
+  if (runLimit !== null) {
+    const ownerId = await getProjectOwnerId(input.projectId);
+    if (!ownerId) return;
+    const used = await getMonthlyWorkflowRunCount(ownerId);
+    const remaining = Math.max(0, runLimit - used);
+    if (remaining === 0) return;
+    allowed = matching.slice(0, remaining);
+  }
+
   await Promise.allSettled(
-    matching.map(({ workflow, graph }) =>
+    allowed.map(({ workflow, graph }) =>
       runWorkflow(workflow, input.event, input.payload, { graph, mode: "live" }),
     ),
   );

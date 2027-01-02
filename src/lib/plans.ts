@@ -2,13 +2,16 @@ import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "./db";
 import {
   agents,
+  auditLogs,
   conversations,
   notifications,
   pricingPackages,
   projectWebhooks,
   projects,
+  projectWorkflows,
   subscriptions,
   user as users,
+  workflowRuns,
 } from "./schema";
 import { sendEmail } from "./email";
 import { appUrl } from "./app-url";
@@ -20,7 +23,13 @@ export type PlanLimitKey =
   | "maxAssistants"
   | "monthlyConversations"
   | "maxWebhooks"
-  | "leadRescueMaxLeads";
+  | "leadRescueMaxLeads"
+  | "maxWorkflows"
+  | "maxWorkflowNodes"
+  | "monthlyWorkflowRuns"
+  | "analyticsWindowDays"
+  | "monthlyReportEmails"
+  | "maxCustomDomains";
 export type PlanFeatureKey =
   | "leadExport"
   | "calendarBooking"
@@ -31,6 +40,7 @@ export type PlanFeatureKey =
   | "advancedAnalytics"
   | "accountManager"
   | "workflows"
+  | "workflowLlm"
   | "leadRescue";
 
 export type PlanLimits = Record<PlanLimitKey, number | null>;
@@ -63,6 +73,12 @@ export const NO_ACCESS_LIMITS: PlanLimits = {
   monthlyConversations: 0,
   maxWebhooks: 0,
   leadRescueMaxLeads: 0,
+  maxWorkflows: 0,
+  maxWorkflowNodes: 0,
+  monthlyWorkflowRuns: 0,
+  analyticsWindowDays: 0,
+  monthlyReportEmails: 0,
+  maxCustomDomains: 0,
 };
 
 export const NO_ACCESS_FEATURES: PlanFeatures = {
@@ -75,6 +91,7 @@ export const NO_ACCESS_FEATURES: PlanFeatures = {
   advancedAnalytics: false,
   accountManager: false,
   workflows: false,
+  workflowLlm: false,
   leadRescue: false,
 };
 
@@ -88,6 +105,7 @@ export const ALL_FEATURES: PlanFeatures = {
   advancedAnalytics: true,
   accountManager: true,
   workflows: true,
+  workflowLlm: true,
   leadRescue: true,
 };
 
@@ -96,6 +114,12 @@ export const UNLIMITED_LIMITS: PlanLimits = {
   monthlyConversations: null,
   maxWebhooks: null,
   leadRescueMaxLeads: null,
+  maxWorkflows: null,
+  maxWorkflowNodes: null,
+  monthlyWorkflowRuns: null,
+  analyticsWindowDays: null,
+  monthlyReportEmails: null,
+  maxCustomDomains: null,
 };
 
 function utcDateString(date = new Date()) {
@@ -136,6 +160,12 @@ export function resolveLimitsFromPackage(pkg: PackageRow | null): {
       monthlyConversations: pkg.monthlyConversations,
       maxWebhooks: pkg.maxWebhooks,
       leadRescueMaxLeads: pkg.leadRescueMaxLeads,
+      maxWorkflows: pkg.maxWorkflows,
+      maxWorkflowNodes: pkg.maxWorkflowNodes,
+      monthlyWorkflowRuns: pkg.monthlyWorkflowRuns,
+      analyticsWindowDays: pkg.analyticsWindowDays,
+      monthlyReportEmails: pkg.monthlyReportEmails,
+      maxCustomDomains: pkg.maxCustomDomains,
     },
     features: {
       leadExport: pkg.featureLeadExport,
@@ -147,6 +177,7 @@ export function resolveLimitsFromPackage(pkg: PackageRow | null): {
       advancedAnalytics: pkg.featureAdvancedAnalytics,
       accountManager: pkg.featureAccountManager,
       workflows: pkg.featureWorkflows,
+      workflowLlm: pkg.featureWorkflowLlm,
       leadRescue: pkg.featureLeadRescue,
     },
     grandfather: false,
@@ -249,6 +280,58 @@ export async function getWebhookCountForUser(userId: string) {
     .innerJoin(projects, eq(projectWebhooks.projectId, projects.id))
     .where(eq(projects.customerId, userId));
   return Number(row?.count ?? 0);
+}
+
+export async function getWorkflowCountForUser(userId: string) {
+  const [row] = await db
+    .select({ count: sql<string>`count(*)` })
+    .from(projectWorkflows)
+    .innerJoin(projects, eq(projectWorkflows.projectId, projects.id))
+    .where(eq(projects.customerId, userId));
+  return Number(row?.count ?? 0);
+}
+
+export async function getMonthlyWorkflowRunCount(userId: string, now = new Date()) {
+  const since = startOfUtcMonth(now);
+  const [row] = await db
+    .select({ count: sql<string>`count(*)` })
+    .from(workflowRuns)
+    .innerJoin(projectWorkflows, eq(workflowRuns.workflowId, projectWorkflows.id))
+    .innerJoin(projects, eq(projectWorkflows.projectId, projects.id))
+    .where(and(eq(projects.customerId, userId), gte(workflowRuns.createdAt, since)));
+  return Number(row?.count ?? 0);
+}
+
+export async function getMonthlyReportEmailCount(userId: string, now = new Date()) {
+  const since = startOfUtcMonth(now);
+  const [row] = await db
+    .select({ count: sql<string>`count(*)` })
+    .from(auditLogs)
+    .where(
+      and(
+        eq(auditLogs.actorId, userId),
+        eq(auditLogs.action, "analytics.report_email"),
+        gte(auditLogs.createdAt, since),
+      ),
+    );
+  return Number(row?.count ?? 0);
+}
+
+export function workflowNodeLimitMessage(plan: UserPlan, nodeCount: number) {
+  const limit = plan.limits.maxWorkflowNodes;
+  if (limit === null || nodeCount <= limit) return null;
+  return `Your ${plan.planName} plan allows up to ${limit} node${limit === 1 ? "" : "s"} per workflow. Upgrade to Scale for larger workflows.`;
+}
+
+export function workflowRunLimitMessage(plan: UserPlan, used: number) {
+  const limit = plan.limits.monthlyWorkflowRuns;
+  if (limit === null || used < limit) return null;
+  return `Your ${plan.planName} plan includes ${limit.toLocaleString()} workflow run${limit === 1 ? "" : "s"} per month. Upgrade to Scale for unlimited runs.`;
+}
+
+export function workflowLlmLimitMessage(plan: UserPlan) {
+  if (hasPlanFeature(plan, "workflowLlm")) return null;
+  return "AI processor nodes are available on the Scale plan. Upgrade to unlock LLM steps.";
 }
 
 export async function getProjectOwnerId(projectId: number) {
@@ -440,6 +523,8 @@ export function planFeatureLabel(feature: PlanFeatureKey) {
       return "Dedicated account manager";
     case "workflows":
       return "Visual workflow builder";
+    case "workflowLlm":
+      return "AI workflow steps";
     case "leadRescue":
       return "Lead Rescue autopilot";
   }
