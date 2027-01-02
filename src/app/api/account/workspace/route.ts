@@ -130,10 +130,18 @@ export async function PATCH(req: Request) {
     ) {
       return fail(
         plan.hasAccess
-          ? "Custom domains are available on the Scale plan. Upgrade to connect your domain."
+          ? "Custom domains are available on the Growth and Scale plans. Upgrade to connect your domain."
           : "Choose a plan to connect a custom domain.",
         402,
       );
+    }
+    if (
+      input.customDomain !== undefined &&
+      normalizeDomain(input.customDomain) !== "" &&
+      plan.limits.maxCustomDomains !== null &&
+      plan.limits.maxCustomDomains <= 0
+    ) {
+      return fail("Your current plan doesn't include a custom domain.", 402);
     }
 
     const current = await getOrCreateWorkspace(auth.session.user.id);

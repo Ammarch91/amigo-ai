@@ -4,7 +4,14 @@ import { db } from "@/lib/db";
 import { projectWorkflows } from "@/lib/schema";
 import { fail, handleError, ok, requireCustomerSession } from "@/lib/api";
 import { audit } from "@/lib/audit";
-import { getUserPlan, hasPlanFeature } from "@/lib/plans";
+import {
+  getMonthlyWorkflowRunCount,
+  getWorkflowCountForUser,
+  getUserPlan,
+  hasPlanFeature,
+  workflowLlmLimitMessage,
+  workflowNodeLimitMessage,
+} from "@/lib/plans";
 import { getOwnedProject } from "@/lib/webhooks";
 import {
   isWorkflowActionType,
@@ -18,6 +25,7 @@ import {
   normalizeWorkflowGraph,
   primaryActionConfig,
   primaryTriggerConfig,
+  workflowGraphUsesLlm,
 } from "@/lib/workflow-graph";
 
 const createSchema = z.object({
@@ -60,10 +68,22 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
     );
 
     const plan = await getUserPlan(auth.session.user.id);
+    const [workflowCount, monthlyRunsUsed] = await Promise.all([
+      getWorkflowCountForUser(auth.session.user.id),
+      getMonthlyWorkflowRunCount(auth.session.user.id),
+    ]);
     return ok({
       workflows,
       featureEnabled: hasPlanFeature(plan, "workflows"),
+      llmEnabled: hasPlanFeature(plan, "workflowLlm"),
       planName: plan.planName,
+      workflowCount,
+      monthlyRunsUsed,
+      limits: {
+        maxWorkflows: plan.limits.maxWorkflows,
+        maxWorkflowNodes: plan.limits.maxWorkflowNodes,
+        monthlyWorkflowRuns: plan.limits.monthlyWorkflowRuns,
+      },
     });
   } catch (err) {
     return handleError(err);
@@ -89,12 +109,30 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       return fail("Choose a plan to use workflows.", 402);
     }
     if (!hasPlanFeature(plan, "workflows")) {
-      return fail("Workflows are available on the Scale plan. Upgrade to add workflows.", 402);
+      return fail("Workflows are available on the Growth and Scale plans. Upgrade to add workflows.", 402);
+    }
+    const maxWorkflows = plan.limits.maxWorkflows;
+    if (maxWorkflows !== null) {
+      const workflowCount = await getWorkflowCountForUser(auth.session.user.id);
+      if (workflowCount >= maxWorkflows) {
+        return fail(
+          maxWorkflows === 0
+            ? "Your current plan doesn't include workflows."
+            : `Your ${plan.planName} plan includes ${maxWorkflows} workflow${maxWorkflows === 1 ? "" : "s"}. Upgrade to Scale for more.`,
+          402,
+        );
+      }
     }
 
     if (input.graph !== undefined) {
       const normalized = normalizeWorkflowGraph(input.graph);
       if (!normalized.ok) return fail(normalized.error, 422);
+      if (workflowGraphUsesLlm(normalized.graph)) {
+        const llmLimitError = workflowLlmLimitMessage(plan);
+        if (llmLimitError) return fail(llmLimitError, 402);
+      }
+      const nodeLimitError = workflowNodeLimitMessage(plan, normalized.graph.nodes.length);
+      if (nodeLimitError) return fail(nodeLimitError, 402);
       const trigger = primaryTriggerConfig(normalized.graph) ?? {
         event: "lead.created",
         source: "",
@@ -141,6 +179,8 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
     const actionType = input.actionType!;
     const validatedConfig = validateWorkflowActionConfig(actionType, input.actionConfig);
     if (!validatedConfig.ok) return fail(validatedConfig.error, 422);
+    const legacyNodeLimitError = workflowNodeLimitMessage(plan, 2);
+    if (legacyNodeLimitError) return fail(legacyNodeLimitError, 402);
 
     const [created] = await db
       .insert(projectWorkflows)

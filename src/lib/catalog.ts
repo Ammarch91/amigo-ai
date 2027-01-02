@@ -45,6 +45,7 @@ export async function listPublishedPlans(): Promise<PublicPricingPlan[]> {
         advancedAnalytics: pkg.featureAdvancedAnalytics,
         accountManager: pkg.featureAccountManager,
         workflows: pkg.featureWorkflows,
+        workflowLlm: pkg.featureWorkflowLlm,
         leadRescue: pkg.featureLeadRescue,
       },
       leadRescueMaxLeads: pkg.leadRescueMaxLeads,
@@ -53,6 +54,12 @@ export async function listPublishedPlans(): Promise<PublicPricingPlan[]> {
       maxAssistants: pkg.maxAssistants,
       monthlyConversations: pkg.monthlyConversations,
       maxWebhooks: pkg.maxWebhooks,
+      maxWorkflows: pkg.maxWorkflows,
+      maxWorkflowNodes: pkg.maxWorkflowNodes,
+      monthlyWorkflowRuns: pkg.monthlyWorkflowRuns,
+      analyticsWindowDays: pkg.analyticsWindowDays,
+      monthlyReportEmails: pkg.monthlyReportEmails,
+      maxCustomDomains: pkg.maxCustomDomains,
     };
   });
 }

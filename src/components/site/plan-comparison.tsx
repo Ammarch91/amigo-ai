@@ -32,6 +32,50 @@ function rescue(plan: PublicPricingPlan): Cell {
   };
 }
 
+function analytics(plan: PublicPricingPlan): Cell {
+  if (!plan.featureFlags.advancedAnalytics) return { included: false };
+  const parts: string[] = [];
+  if (plan.analyticsWindowDays === null) {
+    parts.push("30 and 90-day trends");
+  } else if (plan.analyticsWindowDays > 0) {
+    parts.push(`${plan.analyticsWindowDays}-day trends`);
+  }
+  if (plan.monthlyReportEmails === null) {
+    parts.push("unlimited emailed reports");
+  } else if (plan.monthlyReportEmails > 0) {
+    parts.push(`${plan.monthlyReportEmails} emailed report${plan.monthlyReportEmails === 1 ? "" : "s"}/mo`);
+  }
+  return { included: true, text: parts.join(" · ") || "Included" };
+}
+
+function customDomain(plan: PublicPricingPlan): Cell {
+  if (!plan.featureFlags.customDomain) return { included: false };
+  const max = plan.maxCustomDomains;
+  if (max === null) return { included: true, text: "Unlimited" };
+  if (max <= 0) return { included: false };
+  return { included: true, text: `${max} domain${max === 1 ? "" : "s"}` };
+}
+
+function workflows(plan: PublicPricingPlan): Cell {
+  if (!plan.featureFlags.workflows) return { included: false };
+  const parts: string[] = [];
+  if (plan.maxWorkflows === null) {
+    parts.push("Unlimited workflows");
+  } else if (plan.maxWorkflows > 0) {
+    parts.push(`${plan.maxWorkflows} workflow${plan.maxWorkflows === 1 ? "" : "s"}`);
+  }
+  if (plan.maxWorkflowNodes !== null && plan.maxWorkflowNodes > 0) {
+    parts.push(`up to ${plan.maxWorkflowNodes} nodes each`);
+  }
+  if (plan.monthlyWorkflowRuns === null) {
+    parts.push("unlimited runs");
+  } else if (plan.monthlyWorkflowRuns > 0) {
+    parts.push(`${plan.monthlyWorkflowRuns.toLocaleString()} runs/mo`);
+  }
+  if (!plan.featureFlags.workflowLlm) parts.push("LLM steps on Scale");
+  return { included: true, text: parts.join(" · ") || "Included" };
+}
+
 const ROWS: Row[] = [
   {
     label: "AI assistants",
@@ -65,12 +109,17 @@ const ROWS: Row[] = [
   },
   { label: "Lead export (CSV)", value: (plan) => flag(plan, "leadExport") },
   {
-    label: "Advanced analytics and reporting",
-    value: (plan) => flag(plan, "advancedAnalytics"),
+    label: "Analytics and reporting",
+    hint: "Trends, per-assistant tables, lead source breakdowns and emailed monthly reports.",
+    value: analytics,
   },
   { label: "White-label branding", value: (plan) => flag(plan, "whiteLabel") },
-  { label: "Custom domain", value: (plan) => flag(plan, "customDomain") },
-  { label: "Custom workflows", value: (plan) => flag(plan, "workflows") },
+  { label: "Custom domain", value: customDomain },
+  {
+    label: "Visual workflow builder",
+    hint: "Drag-and-drop automation with triggers, conditions, HTTP requests, email alerts, test runs and run history. AI LLM steps are included on Scale.",
+    value: workflows,
+  },
   { label: "Dedicated account manager", value: (plan) => flag(plan, "accountManager") },
 ];
 

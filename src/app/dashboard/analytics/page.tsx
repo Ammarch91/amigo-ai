@@ -223,17 +223,17 @@ export default async function DashboardAnalyticsPage({
             <span className="brand-icon-chip h-12 w-12 rounded-2xl">
               <Lock className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="brand-eyebrow mt-5">Scale plan</p>
+            <p className="brand-eyebrow mt-5">Growth &amp; Scale plans</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
-              Advanced analytics &amp; monthly reports
+              Analytics &amp; monthly reports
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-              Unlock 30 and 90 day trends, per-assistant breakdowns, lead source and pipeline
-              insights, plus downloadable and emailable monthly reports.
+              Growth includes 30-day trends, per-assistant breakdowns and a monthly emailed
+              report. Scale unlocks 90-day trends and unlimited emailed reports.
             </p>
             <ul className="mt-6 grid gap-2.5 text-sm text-zinc-300 sm:grid-cols-2">
               {[
-                "30 and 90 day trend charts",
+                "30-day trends on Growth, 90-day on Scale",
                 "Per-assistant performance table",
                 "Lead source & pipeline breakdown",
                 "CSV export and emailed monthly reports",
@@ -254,7 +254,14 @@ export default async function DashboardAnalyticsPage({
   }
 
   const params = await searchParams;
-  const rangeDays: AnalyticsRangeDays = params.range === "90" ? 90 : 30;
+  const analyticsWindowDays = plan.limits.analyticsWindowDays;
+  const availableRanges = ([30, 90] as AnalyticsRangeDays[]).filter(
+    (days) => analyticsWindowDays === null || days <= analyticsWindowDays,
+  );
+  const requestedRange: AnalyticsRangeDays = params.range === "90" ? 90 : 30;
+  const rangeDays: AnalyticsRangeDays = availableRanges.includes(requestedRange)
+    ? requestedRange
+    : (availableRanges[0] ?? 30);
   const currentMonth = monthKeyFor();
   const selectedMonth = isValidMonthKey(params.month) ? params.month : currentMonth;
   const monthOptions = recentMonthOptions(6);
@@ -276,7 +283,7 @@ export default async function DashboardAnalyticsPage({
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-          {([30, 90] as AnalyticsRangeDays[]).map((days) => {
+          {availableRanges.map((days) => {
             const active = rangeDays === days;
             return (
               <Link
@@ -297,6 +304,16 @@ export default async function DashboardAnalyticsPage({
           {formatDate(advanced.rangeStart)} → {formatDate(advanced.rangeEnd)}
         </p>
       </div>
+
+      {analyticsWindowDays !== null && analyticsWindowDays < 90 ? (
+        <p className="mb-4 rounded-xl border border-orange-500/20 bg-orange-500/[0.07] px-4 py-3 text-xs leading-relaxed text-zinc-300">
+          Your {plan.planName} plan includes up to {analyticsWindowDays}-day analytics.{" "}
+          <Link href="/dashboard/plan" className="font-medium text-orange-300 hover:text-orange-200">
+            Upgrade to Scale
+          </Link>{" "}
+          for 90-day trends and unlimited emailed reports.
+        </p>
+      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
@@ -383,7 +400,11 @@ export default async function DashboardAnalyticsPage({
       <section className="mt-8">
         <SectionHeader
           title="Monthly report"
-          description="Compare a month against the previous one, export it as CSV or email it to your account address."
+          description={`Compare a month against the previous one, export it as CSV or email it to your account address.${
+            plan.limits.monthlyReportEmails !== null
+              ? ` Your ${plan.planName} plan includes ${plan.limits.monthlyReportEmails} emailed report${plan.limits.monthlyReportEmails === 1 ? "" : "s"} per month.`
+              : ""
+          }`}
           action={
             <form
               method="get"

@@ -23,7 +23,15 @@ import { createStarterGraph } from "@/lib/workflow-graph";
 type ListData = {
   workflows: WorkflowRecord[];
   featureEnabled: boolean;
+  llmEnabled: boolean;
   planName: string;
+  workflowCount: number;
+  monthlyRunsUsed: number;
+  limits: {
+    maxWorkflows: number | null;
+    maxWorkflowNodes: number | null;
+    monthlyWorkflowRuns: number | null;
+  };
 };
 
 function formatWhen(value: string | null) {
@@ -158,6 +166,11 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
 
   const featureEnabled = data?.featureEnabled !== false;
   const workflows = data?.workflows ?? [];
+  const atWorkflowLimit =
+    Boolean(data) &&
+    data!.limits.maxWorkflows !== null &&
+    data!.workflowCount >= data!.limits.maxWorkflows!;
+  const canCreate = featureEnabled && !atWorkflowLimit;
 
   return (
     <div className="space-y-6">
@@ -183,10 +196,36 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
           ) : null}
         </div>
 
+        {featureEnabled && data ? (
+          <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-zinc-400">
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1">
+              {data.limits.maxWorkflows === null
+                ? "Unlimited workflows"
+                : `${data.workflowCount} of ${data.limits.maxWorkflows} workflow${data.limits.maxWorkflows === 1 ? "" : "s"} used`}
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1">
+              {data.limits.maxWorkflowNodes === null
+                ? "Unlimited nodes"
+                : `Up to ${data.limits.maxWorkflowNodes} nodes per workflow`}
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1">
+              {data.limits.monthlyWorkflowRuns === null
+                ? "Unlimited runs"
+                : `${data.monthlyRunsUsed} of ${data.limits.monthlyWorkflowRuns.toLocaleString()} runs used this month`}
+            </span>
+          </div>
+        ) : null}
+
         {!featureEnabled ? (
           <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200">
-            Workflows are available on the Scale plan. You can still open and edit drafts, but
-            publishing and live runs require an upgrade.
+            Workflows are available on the Growth and Scale plans. You can still open and edit
+            drafts, but publishing and live runs require an upgrade.
+          </p>
+        ) : atWorkflowLimit && data ? (
+          <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200">
+            Your {data.planName} plan includes {data.limits.maxWorkflows} workflow
+            {data.limits.maxWorkflows === 1 ? "" : "s"} across your account. Delete one or upgrade
+            to Scale to add more.
           </p>
         ) : null}
 
@@ -200,12 +239,12 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
             onChange={(event) => setName(event.target.value)}
             maxLength={80}
             placeholder="e.g. Lead Qualification Flow"
-            disabled={creating || !featureEnabled}
+            disabled={creating || !canCreate}
             className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-orange-500 disabled:opacity-60"
           />
           <button
             type="submit"
-            disabled={creating || !featureEnabled}
+            disabled={creating || !canCreate}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-orange-700 px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60"
           >
             {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
@@ -373,6 +412,8 @@ export function WorkflowSettings({ apiBase }: { apiBase: string }) {
         <WorkflowBuilder
           apiBase={apiBase}
           workflow={editing}
+          maxNodes={data?.limits.maxWorkflowNodes ?? null}
+          llmEnabled={data?.llmEnabled ?? false}
           onClose={() => {
             setEditing(null);
             void load();
