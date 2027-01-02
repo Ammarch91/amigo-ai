@@ -20,6 +20,19 @@ function verificationEmailHtml(url: string) {
 </div>`;
 }
 
+function passwordResetEmailHtml(url: string) {
+  return `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#121212;padding:32px">
+  <div style="max-width:520px;margin:0 auto;background:#1a1a1a;border:1px solid #333333;border-radius:16px;padding:32px">
+    <p style="margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fb923c">Amigo AI</p>
+    <h1 style="margin:0 0 16px;font-size:22px;color:#ffffff">Reset your password</h1>
+    <p style="margin:0 0 24px;font-size:14px;line-height:1.6;color:#a1a1aa">Tap the button below to choose a new password. The link works for 1 hour and can only be used once.</p>
+    <a href="${url}" style="display:inline-block;background:#c2410c;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:10px">Reset password</a>
+    <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#71717a">If the button does not work, paste this link into your browser:<br><span style="color:#a1a1aa;word-break:break-all">${url}</span></p>
+    <p style="margin:16px 0 0;font-size:12px;line-height:1.6;color:#71717a">If you did not request a password reset, you can ignore this email.</p>
+  </div>
+</div>`;
+}
+
 export const auth = betterAuth({
   appName: "Amigo AI",
   baseURL: process.env.BETTER_AUTH_URL
@@ -36,6 +49,28 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION === "true",
+    resetPasswordTokenExpiresIn: 60 * 60,
+    sendResetPassword: async ({ user, url }) => {
+      try {
+        await sendEmail({
+          to: user.email,
+          subject: "Reset your Amigo AI password",
+          body: [
+            `Hi ${user.name || "there"},`,
+            "",
+            "We received a request to reset your Amigo AI password. Use this link to choose a new one:",
+            url,
+            "",
+            "The link works for 1 hour and can only be used once. If you did not request this, you can ignore this email.",
+            "",
+            "— Amigo AI",
+          ].join("\n"),
+          html: passwordResetEmailHtml(url),
+        });
+      } catch (err) {
+        console.error("[auth] password reset email failed", err);
+      }
+    },
   },
   emailVerification: {
     sendOnSignUp: true,

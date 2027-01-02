@@ -77,8 +77,7 @@ export function ForgotPasswordForm() {
                 link is on its way.
               </p>
               <p className="text-xs leading-relaxed text-zinc-500">
-                Email delivery is not configured in this environment yet, so the link is
-                logged on the server rather than sent.
+                The link works for 1 hour. If you do not see the email, check your spam folder.
               </p>
               <Link href="/auth/sign-in" className="brand-btn-secondary mt-3 w-full">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to sign in
