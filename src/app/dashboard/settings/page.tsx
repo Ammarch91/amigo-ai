@@ -6,6 +6,7 @@ import { getSession } from "@/lib/session";
 import { PageHeader } from "@/components/ui-blocks";
 import { AccountSettingsForm } from "@/components/dashboard/account-settings-form";
 import { SecurityCard } from "@/components/dashboard/security-card";
+import { PasswordCard } from "@/components/dashboard/password-card";
 
 export const metadata = { title: "Account settings" };
 
@@ -53,12 +54,12 @@ export default async function AccountSettingsPage({
       {verifyError ? (
         <p
           role="alert"
-          className="mb-4 max-w-3xl rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-200"
+          className="mb-4 max-w-6xl rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-sm text-amber-200"
         >
           {VERIFY_ERRORS[verifyError] ?? "That verification link could not be used."}
         </p>
       ) : null}
-      <div className="max-w-3xl space-y-6">
+      <div className="grid max-w-6xl items-start gap-6 lg:grid-cols-2">
         <AccountSettingsForm
           name={session!.user.name}
           email={session!.user.email}
@@ -69,11 +70,14 @@ export default async function AccountSettingsPage({
             phone: profile?.phone ?? "",
           }}
         />
-        <SecurityCard
-          email={session!.user.email}
-          emailVerified={Boolean(security?.emailVerified)}
-          twoFactorEnabled={Boolean(security?.twoFactorEnabled)}
-        />
+        <div className="space-y-6">
+          <SecurityCard
+            email={session!.user.email}
+            emailVerified={Boolean(security?.emailVerified)}
+            twoFactorEnabled={Boolean(security?.twoFactorEnabled)}
+          />
+          <PasswordCard />
+        </div>
       </div>
     </div>
   );
