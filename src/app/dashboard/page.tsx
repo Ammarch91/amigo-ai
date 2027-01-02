@@ -197,7 +197,7 @@ export default async function DashboardOverview() {
             value={
               plan.limits.monthlyConversations === null
                 ? "Unlimited"
-                : `${analytics.conversations} / ${plan.limits.monthlyConversations.toLocaleString()}`
+                : `${conversationsThisMonth} / ${plan.limits.monthlyConversations.toLocaleString()}`
             }
             hint="Resets on the 1st"
             icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
