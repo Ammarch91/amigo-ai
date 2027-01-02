@@ -470,7 +470,7 @@ const FEATURE_FIELDS: {
   { key: "featureCustomDomain", label: "Custom domain" },
   { key: "featureAdvancedAnalytics", label: "Advanced analytics & reporting" },
   { key: "featureAccountManager", label: "Dedicated account manager" },
-  { key: "featureWorkflows", label: "Custom workflows" },
+  { key: "featureWorkflows", label: "Visual workflow builder" },
   { key: "featureLeadRescue", label: "Lead Rescue autopilot" },
 ];
 

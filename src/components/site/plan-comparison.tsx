@@ -70,7 +70,11 @@ const ROWS: Row[] = [
   },
   { label: "White-label branding", value: (plan) => flag(plan, "whiteLabel") },
   { label: "Custom domain", value: (plan) => flag(plan, "customDomain") },
-  { label: "Custom workflows", value: (plan) => flag(plan, "workflows") },
+  {
+    label: "Visual workflow builder",
+    hint: "Drag-and-drop automation with triggers, conditions, LLM steps, HTTP requests, email alerts, test runs and run history.",
+    value: (plan) => flag(plan, "workflows"),
+  },
   { label: "Dedicated account manager", value: (plan) => flag(plan, "accountManager") },
 ];
 

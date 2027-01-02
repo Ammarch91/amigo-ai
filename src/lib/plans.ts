@@ -439,7 +439,7 @@ export function planFeatureLabel(feature: PlanFeatureKey) {
     case "accountManager":
       return "Dedicated account manager";
     case "workflows":
-      return "Custom workflows";
+      return "Visual workflow builder";
     case "leadRescue":
       return "Lead Rescue autopilot";
   }
