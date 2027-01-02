@@ -137,7 +137,7 @@ export function WidgetSettings({
   }
 
   return (
-    <section className="brand-card p-6">
+    <section className="brand-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="brand-eyebrow">Embed</p>
@@ -165,7 +165,7 @@ export function WidgetSettings({
           {loadError}
         </div>
       ) : (
-        <div className="mt-5 space-y-5">
+        <div className="mt-4 space-y-4">
           {!config?.published && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
               This assistant isn&apos;t published yet. The widget stays hidden until its status is
