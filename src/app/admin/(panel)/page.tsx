@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   BarChart3,
+  Calculator,
   CalendarDays,
   CheckCircle2,
   Clock,
@@ -12,6 +13,7 @@ import {
   Download,
   LayoutDashboard,
   LineChart,
+  Percent,
   PieChart,
   Receipt,
   Repeat,
@@ -19,6 +21,7 @@ import {
   TrendingUp,
   Trophy,
   UserCheck,
+  Users,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -28,7 +31,6 @@ import {
   bookings,
   conversations,
   leads,
-  orders,
   payments,
   pricingPackages,
   projects,
@@ -39,7 +41,7 @@ import {
 import { PageHeader, StatCard, StatusBadge, Card, SectionHeader } from "@/components/ui-blocks";
 import { AssistantStatusBadge } from "@/components/assistant-status-badge";
 import { formatMoney, formatDate } from "@/lib/format";
-import { revenueByPeriod } from "@/lib/revenue";
+import { revenueByPeriod, revenueByPlan } from "@/lib/revenue";
 import { CategoryPieChart, RevenueAreaChart, pieColors } from "@/components/admin/charts";
 import { RevenueDateRangeFilter } from "@/components/admin/revenue-date-range-filter";
 import { RevenueViewFilter } from "@/components/admin/revenue-view-filter";
@@ -76,7 +78,13 @@ const PAYMENT_BUCKETS = [
     dot: "bg-amber-400",
   },
   { key: "failed", label: "Failed", statuses: ["failed"], bar: "bg-red-500", dot: "bg-red-400" },
-  { key: "refunded", label: "Refunded", statuses: ["refunded"], bar: "bg-zinc-500", dot: "bg-zinc-400" },
+  {
+    key: "refunded",
+    label: "Refunded",
+    statuses: ["refunded", "partially_refunded"],
+    bar: "bg-zinc-500",
+    dot: "bg-zinc-400",
+  },
 ] as const;
 
 type SeriesPoint = { key: string; label: string; fullLabel: string };
@@ -284,17 +292,7 @@ export default async function AdminOverviewPage({
       })
       .from(subscriptions)
       .where(eq(subscriptions.status, "active")),
-    db
-      .select({
-        name: sql<string>`coalesce(${pricingPackages.name}, 'Other revenue')`,
-        amountCents: sum(payments.amountCents),
-      })
-      .from(payments)
-      .leftJoin(orders, eq(payments.orderId, orders.id))
-      .leftJoin(pricingPackages, eq(orders.packageId, pricingPackages.id))
-      .where(eq(payments.status, "paid"))
-      .groupBy(sql`coalesce(${pricingPackages.name}, 'Other revenue')`)
-      .orderBy(desc(sql`sum(${payments.amountCents})`)),
+    revenueByPlan(),
     db
       .select({
         status: payments.status,
@@ -393,7 +391,7 @@ export default async function AdminOverviewPage({
     db
       .select({ v: sum(payments.amountCents) })
       .from(payments)
-      .where(and(eq(payments.status, "paid"), gte(payments.paidAt, trailingStart))),
+      .where(and(eq(payments.status, "paid"), gte(payments.paidAt, trailingStart), lte(payments.paidAt, now))),
     db
       .select({ v: sum(payments.amountCents) })
       .from(payments)
@@ -413,7 +411,7 @@ export default async function AdminOverviewPage({
   const pendingAmount = Number(pendingPaymentsRow[0]?.v ?? 0);
   const outstanding = Number(outstandingRow[0]?.v ?? 0);
   const payingCustomers = Number(payingCustomersRow[0]?.v ?? 0);
-  const arpu = payingCustomers > 0 ? totalRevenue / payingCustomers : 0;
+  const totalCustomers = Number(customerCountRow[0]?.v ?? 0);
   const mrr = Number(mrrRow[0]?.mrr ?? 0);
   const activeSubs = Number(activeSubsRow[0]?.v ?? 0);
   const monthDelta =
@@ -433,7 +431,7 @@ export default async function AdminOverviewPage({
   const trendTitle = view === "yearly" ? "Yearly revenue" : "Monthly revenue";
 
   const planRows = revenueByPlanRows
-    .map((row) => ({ name: row.name, amountCents: Number(row.amountCents ?? 0) }))
+    .map((row) => ({ name: row.package ?? "Other revenue", amountCents: Number(row.amountCents ?? 0) }))
     .filter((row) => row.amountCents > 0);
   const planTop = planRows.slice(0, 4);
   const planRest = planRows.slice(4).reduce((total, row) => total + row.amountCents, 0);
@@ -496,12 +494,14 @@ export default async function AdminOverviewPage({
   };
   const paidTotals = statusTotals(["paid"]);
   const failedTotals = statusTotals(["failed"]);
-  const refundedTotals = statusTotals(["refunded"]);
-  const grossTransactionsCount = paymentStatusRows.reduce((total, row) => total + Number(row.c ?? 0), 0);
-  const grossTransactionsValue = paymentStatusRows.reduce(
+  const refundedTotals = statusTotals(["refunded", "partially_refunded"]);
+  const allPaymentsCount = paymentStatusRows.reduce((total, row) => total + Number(row.c ?? 0), 0);
+  const allPaymentsAmount = paymentStatusRows.reduce(
     (total, row) => total + Number(row.v ?? 0),
     0,
   );
+  const grossTransactionsCount = allPaymentsCount - failedTotals.count;
+  const grossTransactionsValue = allPaymentsAmount - failedTotals.amountCents;
   const verifiedCustomers = Number(verifiedCustomersRow[0]?.v ?? 0);
   const subscriptionAdded = Number(subscriptionAddedRow[0]?.v ?? 0);
   const subscriptionAddedCount = Number(subscriptionAddedRow[0]?.c ?? 0);
@@ -511,6 +511,14 @@ export default async function AdminOverviewPage({
     priorTrailingRevenue > 0
       ? ((trailingRevenue - priorTrailingRevenue) / priorTrailingRevenue) * 100
       : null;
+
+  const ltv = payingCustomers > 0 ? totalRevenue / payingCustomers : 0;
+  const monthlyArpu = payingCustomers > 0 ? monthRevenue / payingCustomers : 0;
+  const averageOrderValue = paidTotals.count > 0 ? totalRevenue / paidTotals.count : 0;
+  const collectionRate = percent(paidTotals.amountCents, grossTransactionsValue);
+  const paymentSuccessRate = percent(paidTotals.count, allPaymentsCount);
+  const refundRate = percent(refundedTotals.count, allPaymentsCount);
+  const payingCustomerRate = percent(payingCustomers, totalCustomers);
   const exportHref = `/api/admin/reports/export?type=payments&from=${dateParamValue(
     rangeFrom,
   )}&to=${dateParamValue(rangeTo)}`;
@@ -654,7 +662,7 @@ export default async function AdminOverviewPage({
         <StatCard
           label="Verified customers"
           value={String(verifiedCustomers)}
-          hint={`${customerCountRow[0]?.v ?? 0} total customers · ARPU ${formatMoney(arpu)}`}
+          hint={`${totalCustomers} total customers · ${payingCustomers} paying`}
           icon={<BadgeCheck className="h-4 w-4" aria-hidden="true" />}
           tone="green"
         />
@@ -704,7 +712,7 @@ export default async function AdminOverviewPage({
         <StatCard
           label="Gross transaction value"
           value={formatMoney(grossTransactionsValue)}
-          hint={`${grossTransactionsCount} transaction${grossTransactionsCount === 1 ? "" : "s"}, all statuses`}
+          hint={`${grossTransactionsCount} non-failed transaction${grossTransactionsCount === 1 ? "" : "s"}`}
           icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
           tone="orange"
         />
@@ -730,7 +738,7 @@ export default async function AdminOverviewPage({
         <StatCard
           label="Subscription value added"
           value={formatMoney(subscriptionAdded)}
-          hint={`${subscriptionAddedCount} new active subscription${subscriptionAddedCount === 1 ? "" : "s"} this month`}
+          hint={`New active subscription MRR added this month (${subscriptionAddedCount})`}
           icon={<LineChart className="h-4 w-4" aria-hidden="true" />}
           tone="orange"
         />
@@ -745,6 +753,71 @@ export default async function AdminOverviewPage({
           icon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
           tone="sky"
         />
+      </div>
+
+      <div className="mt-8">
+        <SectionHeader
+          title="Calculated metrics"
+          description="Derived from live payment, subscription and customer records."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            label="Average lifetime value (LTV)"
+            value={formatMoney(ltv)}
+            hint={`Collected revenue ÷ ${payingCustomers} paying customer${payingCustomers === 1 ? "" : "s"}`}
+            icon={<Calculator className="h-4 w-4" aria-hidden="true" />}
+            tone="green"
+          />
+          <StatCard
+            label="Monthly ARPU"
+            value={formatMoney(monthlyArpu)}
+            hint={`This month's revenue ÷ ${payingCustomers} paying customer${payingCustomers === 1 ? "" : "s"}`}
+            icon={<Users className="h-4 w-4" aria-hidden="true" />}
+            tone="sky"
+          />
+          <StatCard
+            label="Average order value"
+            value={formatMoney(averageOrderValue)}
+            hint={`Collected revenue ÷ ${paidTotals.count} successful payment${paidTotals.count === 1 ? "" : "s"}`}
+            icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+            tone="orange"
+          />
+          <StatCard
+            label="Collection rate"
+            value={`${collectionRate}%`}
+            hint="Paid value ÷ non-failed transaction value"
+            icon={<Percent className="h-4 w-4" aria-hidden="true" />}
+            tone="green"
+          />
+          <StatCard
+            label="Payment success rate"
+            value={`${paymentSuccessRate}%`}
+            hint={`${paidTotals.count} paid ÷ ${allPaymentsCount} total payment${allPaymentsCount === 1 ? "" : "s"}`}
+            icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+            tone="green"
+          />
+          <StatCard
+            label="Refund rate"
+            value={`${refundRate}%`}
+            hint={`${refundedTotals.count} refunded ÷ ${allPaymentsCount} total payment${allPaymentsCount === 1 ? "" : "s"}`}
+            icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
+            tone="rose"
+          />
+          <StatCard
+            label="Paying customer rate"
+            value={`${payingCustomerRate}%`}
+            hint={`${payingCustomers} of ${totalCustomers} customer${totalCustomers === 1 ? "" : "s"} have paid`}
+            icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
+            tone="sky"
+          />
+          <StatCard
+            label="Month-over-month growth"
+            value={monthDelta === null ? "—" : `${monthDelta >= 0 ? "+" : ""}${monthDelta.toFixed(1)}%`}
+            hint={`${formatMoney(monthRevenue)} this month vs ${formatMoney(previousMonthRevenue)} last month`}
+            icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+            tone="amber"
+          />
+        </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -863,13 +936,7 @@ export default async function AdminOverviewPage({
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/[0.07] pt-4">
             <div>
               <p className="text-[11px] uppercase tracking-wider text-zinc-500">Collection rate</p>
-              <p className="mt-1 text-lg font-semibold text-white">
-                {percent(
-                  paymentBuckets.find((bucket) => bucket.key === "paid")?.amountCents ?? 0,
-                  paymentTotalAmount,
-                )}
-                %
-              </p>
+              <p className="mt-1 text-lg font-semibold text-white">{collectionRate}%</p>
             </div>
             <div>
               <p className="text-[11px] uppercase tracking-wider text-zinc-500">Unpaid exposure</p>
