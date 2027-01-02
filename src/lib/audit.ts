@@ -1,6 +1,6 @@
-import { and, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, lte, sql } from "drizzle-orm";
 import { db } from "./db";
-import { auditLogs } from "./schema";
+import { auditLogs, user as users } from "./schema";
 
 export async function audit(input: {
   actorId?: string | null;
@@ -32,6 +32,8 @@ export type AuditLogRow = {
   metadata: Record<string, unknown>;
   ip: string | null;
   createdAt: string;
+  actorName: string | null;
+  actorEmail: string | null;
 };
 
 /**
@@ -41,6 +43,9 @@ export type AuditLogRow = {
 export async function listAuditLogs(options: {
   action?: string;
   entityType?: string;
+  actorId?: string;
+  from?: Date;
+  to?: Date;
   limit?: number;
 } = {}): Promise<AuditLogRow[]> {
   const conditions = [];
@@ -49,6 +54,15 @@ export async function listAuditLogs(options: {
   }
   if (options.entityType?.trim()) {
     conditions.push(eq(auditLogs.entityType, options.entityType.trim()));
+  }
+  if (options.actorId?.trim()) {
+    conditions.push(eq(auditLogs.actorId, options.actorId.trim()));
+  }
+  if (options.from) {
+    conditions.push(gte(auditLogs.createdAt, options.from));
+  }
+  if (options.to) {
+    conditions.push(lte(auditLogs.createdAt, options.to));
   }
 
   const rows = await db
@@ -62,8 +76,11 @@ export async function listAuditLogs(options: {
       metadata: auditLogs.metadata,
       ip: auditLogs.ip,
       createdAt: auditLogs.createdAt,
+      actorName: users.name,
+      actorEmail: users.email,
     })
     .from(auditLogs)
+    .leftJoin(users, eq(users.id, auditLogs.actorId))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
     .limit(Math.min(options.limit ?? 100, 500));
@@ -72,6 +89,8 @@ export async function listAuditLogs(options: {
     ...row,
     metadata: row.metadata ?? {},
     createdAt: row.createdAt.toISOString(),
+    actorName: row.actorName ?? null,
+    actorEmail: row.actorEmail ?? null,
   }));
 }
 

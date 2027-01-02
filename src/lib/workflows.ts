@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "./db";
-import { projectWorkflows, projects, workflowRuns } from "./schema";
+import { projectWorkflows, projects, workflowRuns, type ExecutionStep } from "./schema";
 import { getProjectOwnerPlan, hasPlanFeature } from "./plans";
 import { sendEmail } from "./email";
 import { validateWebhookUrl } from "./webhooks";
@@ -194,8 +194,37 @@ async function runWorkflow(
   event: string,
   payload: Record<string, unknown>,
 ) {
+  const startedMs = Date.now();
+  const startedAt = new Date().toISOString();
   let status: "success" | "failed" = "failed";
   let detail = "";
+
+  const source = textValue(payload, "source");
+  const sourceRule = workflow.conditions?.source ?? "";
+  const actionTarget =
+    workflow.actionType === "webhook"
+      ? textValue(workflow.actionConfig ?? {}, "url")
+      : textValue(workflow.actionConfig ?? {}, "to");
+  const steps: ExecutionStep[] = [
+    {
+      label: "Trigger received",
+      detail: `${workflowTriggerLabel(event)} event received${source ? ` from ${source}` : ""}.`,
+      status: "success",
+      at: startedAt,
+    },
+    {
+      label: "Conditions checked",
+      detail: sourceRule
+        ? `Source filter "${sourceRule}" matched.`
+        : "No source filter configured; the run matched any source.",
+      status: "success",
+    },
+    {
+      label: "Action started",
+      detail: `${workflowActionLabel(workflow.actionType)}${actionTarget ? ` → ${actionTarget}` : ""}.`,
+      status: "info",
+    },
+  ];
 
   try {
     if (workflow.actionType === "webhook") {
@@ -249,6 +278,15 @@ async function runWorkflow(
     detail = err instanceof Error ? err.message : "Action failed.";
   }
 
+  const durationMs = Date.now() - startedMs;
+  steps.push({
+    label: status === "success" ? "Action completed" : "Action failed",
+    detail: detail || (status === "success" ? "Workflow action finished." : "Workflow action failed."),
+    status,
+    at: new Date().toISOString(),
+    durationMs,
+  });
+
   try {
     await db.insert(workflowRuns).values({
       workflowId: workflow.id,
@@ -256,6 +294,8 @@ async function runWorkflow(
       status,
       detail,
       payload,
+      durationMs,
+      steps,
     });
     await db
       .update(projectWorkflows)
