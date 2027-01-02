@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Building2, KeyRound, Loader2, UserRound } from "lucide-react";
+import { Building2, Loader2, UserRound } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 type Profile = {
@@ -27,16 +27,11 @@ export function AccountSettingsForm({
   const [savingName, setSavingName] = useState(false);
   const [details, setDetails] = useState(profile);
   const [savingDetails, setSavingDetails] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [savingPassword, setSavingPassword] = useState(false);
-  const [errors, setErrors] = useState<string | null>(null);
 
   async function saveName(e: React.FormEvent) {
     e.preventDefault();
-    setErrors(null);
     if (fullName.trim().length < 2) {
-      setErrors("Enter your full name.");
+      toast.error("Enter your full name.");
       return;
     }
     setSavingName(true);
@@ -54,7 +49,6 @@ export function AccountSettingsForm({
 
   async function saveDetails(e: React.FormEvent) {
     e.preventDefault();
-    setErrors(null);
     setSavingDetails(true);
     try {
       const res = await fetch("/api/account/profile", {
@@ -70,31 +64,6 @@ export function AccountSettingsForm({
       toast.error(err instanceof Error ? err.message : "Could not save business details.");
     } finally {
       setSavingDetails(false);
-    }
-  }
-
-  async function savePassword(e: React.FormEvent) {
-    e.preventDefault();
-    setErrors(null);
-    if (newPassword.length < 8) {
-      setErrors("New password must be at least 8 characters.");
-      return;
-    }
-    setSavingPassword(true);
-    try {
-      const { error } = await authClient.changePassword({
-        currentPassword,
-        newPassword,
-        revokeOtherSessions: true,
-      });
-      if (error) throw new Error(error.message ?? "Could not change password.");
-      toast.success("Password changed");
-      setCurrentPassword("");
-      setNewPassword("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not change password.");
-    } finally {
-      setSavingPassword(false);
     }
   }
 
@@ -204,58 +173,6 @@ export function AccountSettingsForm({
             </>
           ) : (
             "Save details"
-          )}
-        </button>
-      </form>
-
-      <form onSubmit={savePassword} className="brand-card space-y-4 p-6">
-        <div className="flex items-center gap-3">
-          <span className="brand-icon-chip h-9 w-9 rounded-xl">
-            <KeyRound className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="text-base font-semibold text-white">Password</h2>
-            <p className="text-xs text-zinc-500">
-              Changing your password signs out other sessions.
-            </p>
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="current" className="mb-1.5 block text-sm text-zinc-300">
-              Current password
-            </label>
-            <input
-              id="current"
-              type="password"
-              autoComplete="current-password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="brand-input"
-            />
-          </div>
-          <div>
-            <label htmlFor="new" className="mb-1.5 block text-sm text-zinc-300">
-              New password
-            </label>
-            <input
-              id="new"
-              type="password"
-              autoComplete="new-password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="brand-input"
-            />
-          </div>
-        </div>
-        {errors && <p className="text-sm text-red-400">{errors}</p>}
-        <button type="submit" disabled={savingPassword} className="brand-btn-primary">
-          {savingPassword ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Updating…
-            </>
-          ) : (
-            "Change password"
           )}
         </button>
       </form>
