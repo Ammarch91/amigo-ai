@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { headers } from "next/headers";
 import { eq } from "drizzle-orm";
-import { Bot, MessageSquareOff } from "lucide-react";
+import { MessageSquareOff } from "lucide-react";
 import { db } from "@/lib/db";
 import { agents, projects } from "@/lib/schema";
 import { PublicAgentChat } from "@/components/public-agent-chat";
@@ -137,8 +137,14 @@ export default async function EmbedPage({
               {brandInitial}
             </span>
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-700">
-              <Bot className="h-4 w-4 text-white" />
+            <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#121212]">
+              <Image
+                src="/brand/amigo-ai-mark.png"
+                alt=""
+                width={512}
+                height={346}
+                className="h-5 w-auto"
+              />
             </span>
           )}
           <div className="min-w-0 flex-1">

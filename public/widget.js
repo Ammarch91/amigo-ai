@@ -247,16 +247,29 @@
       }
     }
 
-    function applyLogo(url) {
-      if (!url || button.getAttribute("data-logo") === "true") return;
+    var DEFAULT_LOGO = origin + "/brand/amigo-ai-mark.png";
+
+    function applyLogo(url, isDefault) {
+      if (!url) return;
+      var existing = button.querySelector(".logo-img");
+      if (existing) {
+        var existingIsDefault = existing.getAttribute("data-default") === "true";
+        if (existingIsDefault === Boolean(isDefault)) return;
+        button.removeChild(existing);
+      }
       var img = document.createElement("img");
       img.className = "logo-img";
+      if (isDefault) img.setAttribute("data-default", "true");
       img.alt = "";
       img.setAttribute("aria-hidden", "true");
       img.draggable = false;
       img.onerror = function () {
         if (img.parentNode) img.parentNode.removeChild(img);
-        button.removeAttribute("data-logo");
+        if (isDefault) {
+          button.removeAttribute("data-logo");
+        } else {
+          applyLogo(DEFAULT_LOGO, true);
+        }
       };
       img.src = url;
       button.insertBefore(img, button.firstChild);
@@ -284,7 +297,8 @@
         if (iframe) iframe.title = label;
       }
 
-      applyLogo(typeof config.logoUrl === "string" ? config.logoUrl.trim() : "");
+      var customLogo = typeof config.logoUrl === "string" ? config.logoUrl.trim() : "";
+      if (customLogo) applyLogo(customLogo, false);
 
       var panelBackground = hex(config.panelBackground, "");
       if (panelBackground) {
@@ -376,6 +390,7 @@
       }
     };
 
+    applyLogo(DEFAULT_LOGO, true);
     loadConfig();
   }
 
