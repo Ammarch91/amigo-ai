@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Bot, Sparkles } from "lucide-react";
+import { connection } from "next/server";
 import { getSession } from "@/lib/session";
+import { getMaintenanceSettings } from "@/lib/settings";
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { getUserPlan, hasPlanFeature } from "@/lib/plans";
@@ -16,6 +18,10 @@ function initials(name: string | null | undefined, email: string) {
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  await connection();
+  const maintenance = await getMaintenanceSettings();
+  if (maintenance.enabled) redirect("/maintenance");
+
   const session = await getSession();
   if (!session?.user) redirect("/auth/sign-in");
 

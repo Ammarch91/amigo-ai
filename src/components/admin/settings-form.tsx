@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Building2, Loader2, Mail } from "lucide-react";
+import { Building2, Loader2, Mail, Wrench } from "lucide-react";
 import { SectionHeader } from "@/components/ui-blocks";
+import type { MaintenanceSettings } from "@/lib/maintenance";
 
 type Settings = {
   businessName: string;
@@ -24,14 +25,21 @@ type Settings = {
     provider: string;
     fromAddress: string;
   };
+  maintenance: MaintenanceSettings;
 };
 
 export function SettingsForm({ settings }: { settings: Settings }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [tab, setTab] = useState<"business" | "email">("business");
+  const [tab, setTab] = useState<"business" | "email" | "maintenance">("business");
   const [form, setForm] = useState({
     ...settings,
+    maintenance: settings.maintenance ?? {
+      enabled: false,
+      title: "",
+      message: "",
+      expectedReturn: "",
+    },
     taxRatePercent: String((settings.taxRateBps / 100).toFixed(2)),
   });
 
@@ -55,6 +63,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
           orderPrefix: form.orderPrefix,
         },
         email: form.emailNotifications,
+        maintenance: form.maintenance,
       };
       const res = await fetch("/api/admin/settings", {
         method: "PATCH",
@@ -63,7 +72,13 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error ?? "Could not save settings.");
-      toast.success("Settings saved");
+      toast.success(
+        tab === "maintenance"
+          ? form.maintenance.enabled
+            ? "Maintenance mode is ON — the website and dashboard now show the maintenance page."
+            : "Maintenance mode is OFF — the website and dashboard are live again."
+          : "Settings saved",
+      );
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save settings.");
@@ -75,6 +90,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
   const tabs = [
     { id: "business", label: "Business", icon: Building2 },
     { id: "email", label: "Email", icon: Mail },
+    { id: "maintenance", label: "Maintenance", icon: Wrench },
   ] as const;
 
   return (
@@ -158,9 +174,133 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         </div>
       )}
 
+      {tab === "maintenance" && (
+        <div className="brand-card space-y-5 p-6">
+          <SectionHeader
+            title="Maintenance mode"
+            description="Show a maintenance page on the public website and the client dashboard while you work. The admin panel, APIs and embedded widgets stay available."
+          />
+
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 ${
+              form.maintenance.enabled
+                ? "border-amber-500/30 bg-amber-500/10"
+                : "border-white/10 bg-white/[0.02]"
+            }`}
+          >
+            <div>
+              <p className="text-sm font-medium text-white">
+                {form.maintenance.enabled ? "Maintenance mode is ON" : "Maintenance mode is OFF"}
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">
+                {form.maintenance.enabled
+                  ? "Visitors on the website and signed-in customers on the dashboard see the maintenance page."
+                  : "The website and dashboard are live and serving normal traffic."}
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                form.maintenance.enabled
+                  ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
+                  : "border-green-500/30 bg-green-500/15 text-green-200"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  form.maintenance.enabled ? "bg-amber-400" : "bg-green-400"
+                }`}
+                aria-hidden="true"
+              />
+              {form.maintenance.enabled ? "Active" : "Live"}
+            </span>
+          </div>
+
+          <label className="flex items-start gap-2.5 text-sm text-zinc-300">
+            <input
+              type="checkbox"
+              checked={form.maintenance.enabled}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  maintenance: { ...form.maintenance, enabled: e.target.checked },
+                })
+              }
+              className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/[0.04] accent-orange-500"
+            />
+            <span>
+              Enable maintenance mode
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                Takes effect immediately after saving. Admins can still sign in at /admin/login.
+              </span>
+            </span>
+          </label>
+
+          <div>
+            <label htmlFor="st-maintenance-title" className="mb-1.5 block text-sm text-zinc-300">
+              Page title
+            </label>
+            <input
+              id="st-maintenance-title"
+              type="text"
+              maxLength={120}
+              value={form.maintenance.title}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  maintenance: { ...form.maintenance, title: e.target.value },
+                })
+              }
+              placeholder="We're carrying out scheduled maintenance"
+              className="brand-input"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="st-maintenance-message" className="mb-1.5 block text-sm text-zinc-300">
+              Message
+            </label>
+            <textarea
+              id="st-maintenance-message"
+              rows={5}
+              maxLength={1200}
+              value={form.maintenance.message}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  maintenance: { ...form.maintenance, message: e.target.value },
+                })
+              }
+              placeholder="Tell visitors what is happening and that their data is safe."
+              className="brand-input"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="st-maintenance-return" className="mb-1.5 block text-sm text-zinc-300">
+              Expected return (optional)
+            </label>
+            <input
+              id="st-maintenance-return"
+              type="text"
+              maxLength={160}
+              value={form.maintenance.expectedReturn}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  maintenance: { ...form.maintenance, expectedReturn: e.target.value },
+                })
+              }
+              placeholder="e.g. Today at 18:00 UTC, or back within 30 minutes"
+              className="brand-input"
+            />
+          </div>
+        </div>
+      )}
+
       <div className="flex gap-3">
         <button type="submit" disabled={pending} className="brand-btn-primary">
-          {pending && <Loader2 className="h-4 w-4 animate-spin" />} Save settings
+          {pending && <Loader2 className="h-4 w-4 animate-spin" />}
+          {tab === "maintenance" ? "Save maintenance settings" : "Save settings"}
         </button>
       </div>
     </form>
