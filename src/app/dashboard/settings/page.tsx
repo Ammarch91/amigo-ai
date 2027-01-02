@@ -13,6 +13,7 @@ const VERIFY_ERRORS: Record<string, string> = {
   TOKEN_EXPIRED: "That verification link has expired. Send a new one below.",
   INVALID_TOKEN: "That verification link is not valid. Send a new one below.",
   USER_NOT_FOUND: "We could not find an account for that link.",
+  INVALID_USER: "That verification link was started in another session. Send a new one below.",
 };
 
 export default async function AccountSettingsPage({
