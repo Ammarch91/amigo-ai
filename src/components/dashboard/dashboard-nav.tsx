@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   BadgeCheck,
   BarChart3,
   Bell,
@@ -76,6 +77,7 @@ export function DashboardNav({
       heading: "Audience",
       items: [
         { href: "/dashboard/conversations", label: "Conversations", icon: MessagesSquare },
+        { href: "/dashboard/executions", label: "Execution logs", icon: Activity },
         { href: "/dashboard/leads", label: "Leads", icon: Inbox },
         { href: "/dashboard/lead-rescue", label: "Lead Rescue", icon: Send },
         {

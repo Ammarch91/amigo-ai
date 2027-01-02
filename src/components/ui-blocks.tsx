@@ -148,6 +148,8 @@ const statusStyles: Record<string, string> = {
   contacted: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   qualified: "bg-green-500/15 text-green-300 border-green-500/30",
   archived: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
+  // executions
+  success: "bg-green-500/15 text-green-300 border-green-500/30",
 };
 
 const statusLabels: Record<string, string> = {

@@ -678,6 +678,15 @@ export const projectWorkflows = pgTable(
   (t) => [index("project_workflows_project_idx").on(t.projectId)],
 );
 
+export type ExecutionStep = {
+  label: string;
+  detail?: string;
+  status?: "success" | "failed" | "info" | "skipped";
+  at?: string;
+  durationMs?: number;
+  data?: Record<string, unknown>;
+};
+
 export const workflowRuns = pgTable(
   "workflow_runs",
   {
@@ -689,6 +698,8 @@ export const workflowRuns = pgTable(
     status: text("status").notNull(),
     detail: text("detail").notNull().default(""),
     payload: jsonb("payload").$type<Record<string, unknown>>().notNull().default({}),
+    durationMs: integer("duration_ms").notNull().default(0),
+    steps: jsonb("steps").$type<ExecutionStep[]>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -737,6 +748,39 @@ export const conversationMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("conversation_messages_conversation_idx").on(t.conversationId)],
+);
+
+export const agentRuns = pgTable(
+  "agent_runs",
+  {
+    id: serial("id").primaryKey(),
+    projectId: integer("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    agentId: integer("agent_id").references(() => agents.id, { onDelete: "set null" }),
+    conversationId: integer("conversation_id").references(() => conversations.id, {
+      onDelete: "set null",
+    }),
+    mode: text("mode").notNull().default("public"),
+    source: text("source").notNull().default("chat"),
+    host: text("host").notNull().default(""),
+    model: text("model").notNull().default(""),
+    status: text("status").notNull(),
+    latencyMs: integer("latency_ms").notNull().default(0),
+    promptTokens: integer("prompt_tokens"),
+    completionTokens: integer("completion_tokens"),
+    totalTokens: integer("total_tokens"),
+    messageCount: integer("message_count").notNull().default(0),
+    inputPreview: text("input_preview").notNull().default(""),
+    outputPreview: text("output_preview").notNull().default(""),
+    error: text("error").notNull().default(""),
+    steps: jsonb("steps").$type<ExecutionStep[]>().notNull().default([]),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("agent_runs_project_idx").on(t.projectId),
+    index("agent_runs_created_idx").on(t.createdAt),
+  ],
 );
 
 export type LeadRescueStep = { hours: number; subject: string; body: string };
