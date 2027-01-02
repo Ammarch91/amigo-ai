@@ -303,7 +303,7 @@ export function AgentBuilder({
           ) : null}
         </div>
         <p className="mt-1.5 text-sm text-zinc-500">Load a proven starting point, then tailor it to your business.</p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {AGENT_TEMPLATES.map((template) => (
             <button
               key={template.id}
