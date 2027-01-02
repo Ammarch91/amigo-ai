@@ -3,20 +3,24 @@ import { and, count, desc, eq, gte, lt, lte, sql, sum } from "drizzle-orm";
 import {
   Activity,
   ArrowUpRight,
-  Bot,
-  CalendarCheck,
+  BadgeCheck,
+  BarChart3,
   CalendarDays,
+  CheckCircle2,
   Clock,
   CreditCard,
+  Download,
   LayoutDashboard,
+  LineChart,
   PieChart,
   Receipt,
   Repeat,
   TrendingDown,
   TrendingUp,
   Trophy,
-  Users,
+  UserCheck,
   Wallet,
+  XCircle,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import {
@@ -40,6 +44,7 @@ import { CategoryPieChart, RevenueAreaChart, pieColors } from "@/components/admi
 import { RevenueDateRangeFilter } from "@/components/admin/revenue-date-range-filter";
 import { RevenueViewFilter } from "@/components/admin/revenue-view-filter";
 import { LiveRefresh } from "@/components/admin/live-refresh";
+import { getSession } from "@/lib/session";
 
 export const metadata = { title: "Admin dashboard" };
 
@@ -125,6 +130,9 @@ export default async function AdminOverviewPage({
   searchParams: Promise<{ view?: string; from?: string; to?: string }>;
 }) {
   const params = await searchParams;
+  const session = await getSession();
+  const adminName = session?.user?.name?.trim() || "Admin";
+  const welcomeName = adminName.split(/\s+/)[0] || "Admin";
   const view: "monthly" | "yearly" = params.view === "yearly" ? "yearly" : "monthly";
   const now = new Date();
   const currentYear = now.getUTCFullYear();
@@ -132,6 +140,8 @@ export default async function AdminOverviewPage({
   const startOfMonth = new Date(Date.UTC(currentYear, currentMonth, 1));
   const startOfPrevMonth = new Date(Date.UTC(currentYear, currentMonth - 1, 1));
   const startOfYear = new Date(Date.UTC(currentYear, 0, 1));
+  const trailingStart = new Date(now.getTime() - 30 * DAY_MS);
+  const priorTrailingStart = new Date(trailingStart.getTime() - 30 * DAY_MS);
 
   const defaultFromDate =
     view === "yearly"
@@ -208,8 +218,6 @@ export default async function AdminOverviewPage({
     yearRevenueRow,
     customerCountRow,
     newCustomerRow,
-    assistantTotalRow,
-    publishedAssistantsRow,
     activeSubsRow,
     pendingPaymentsRow,
     outstandingRow,
@@ -228,6 +236,10 @@ export default async function AdminOverviewPage({
     latestProjects,
     trendRows,
     previousTrendRow,
+    verifiedCustomersRow,
+    subscriptionAddedRow,
+    trailingRevenueRow,
+    priorTrailingRevenueRow,
   ] = await Promise.all([
     db.select({ v: sum(payments.amountCents) }).from(payments).where(eq(payments.status, "paid")),
     db
@@ -253,8 +265,6 @@ export default async function AdminOverviewPage({
       .select({ v: count() })
       .from(users)
       .where(and(eq(users.role, "customer"), gte(users.createdAt, startOfMonth))),
-    db.select({ v: count() }).from(projects),
-    db.select({ v: count() }).from(agents).where(eq(agents.status, "ready")),
     db.select({ v: count() }).from(subscriptions).where(eq(subscriptions.status, "active")),
     db
       .select({ v: sum(payments.amountCents), c: count() })
@@ -369,6 +379,31 @@ export default async function AdminOverviewPage({
           lte(payments.paidAt, previousTo),
         ),
       ),
+    db
+      .select({ v: count() })
+      .from(users)
+      .where(and(eq(users.role, "customer"), eq(users.emailVerified, true))),
+    db
+      .select({
+        c: count(),
+        v: sql<string>`coalesce(sum(case when ${subscriptions.billingInterval} = 'year' then ${subscriptions.amountCents} / 12.0 else ${subscriptions.amountCents} end), 0)`,
+      })
+      .from(subscriptions)
+      .where(and(eq(subscriptions.status, "active"), gte(subscriptions.createdAt, startOfMonth))),
+    db
+      .select({ v: sum(payments.amountCents) })
+      .from(payments)
+      .where(and(eq(payments.status, "paid"), gte(payments.paidAt, trailingStart))),
+    db
+      .select({ v: sum(payments.amountCents) })
+      .from(payments)
+      .where(
+        and(
+          eq(payments.status, "paid"),
+          gte(payments.paidAt, priorTrailingStart),
+          lt(payments.paidAt, trailingStart),
+        ),
+      ),
   ]);
 
   const totalRevenue = Number(totalRevenueRow[0]?.v ?? 0);
@@ -440,7 +475,6 @@ export default async function AdminOverviewPage({
   const leadsTotal = Number(leadTotalsRow[0]?.total ?? 0);
   const leadsMonth = Number(leadTotalsRow[0]?.thisMonth ?? 0);
   const bookingsTotal = Number(bookingTotalsRow[0]?.total ?? 0);
-  const bookingsMonth = Number(bookingTotalsRow[0]?.thisMonth ?? 0);
   const leadRate = percent(leadsTotal, conversationsTotal);
   const bookingRate = percent(bookingsTotal, leadsTotal);
 
@@ -453,83 +487,57 @@ export default async function AdminOverviewPage({
   }));
   const growthMax = Math.max(1, ...growthSeries.map((month) => month.count));
 
+  const statusTotals = (statuses: string[]) => {
+    const matched = paymentStatusRows.filter((row) => statuses.includes(row.status));
+    return {
+      count: matched.reduce((total, row) => total + Number(row.c ?? 0), 0),
+      amountCents: matched.reduce((total, row) => total + Number(row.v ?? 0), 0),
+    };
+  };
+  const paidTotals = statusTotals(["paid"]);
+  const failedTotals = statusTotals(["failed"]);
+  const refundedTotals = statusTotals(["refunded"]);
+  const grossTransactionsCount = paymentStatusRows.reduce((total, row) => total + Number(row.c ?? 0), 0);
+  const grossTransactionsValue = paymentStatusRows.reduce(
+    (total, row) => total + Number(row.v ?? 0),
+    0,
+  );
+  const verifiedCustomers = Number(verifiedCustomersRow[0]?.v ?? 0);
+  const subscriptionAdded = Number(subscriptionAddedRow[0]?.v ?? 0);
+  const subscriptionAddedCount = Number(subscriptionAddedRow[0]?.c ?? 0);
+  const trailingRevenue = Number(trailingRevenueRow[0]?.v ?? 0);
+  const priorTrailingRevenue = Number(priorTrailingRevenueRow[0]?.v ?? 0);
+  const trailingDelta =
+    priorTrailingRevenue > 0
+      ? ((trailingRevenue - priorTrailingRevenue) / priorTrailingRevenue) * 100
+      : null;
+  const exportHref = `/api/admin/reports/export?type=payments&from=${dateParamValue(
+    rangeFrom,
+  )}&to=${dateParamValue(rangeTo)}`;
+
   return (
     <div>
       <PageHeader
         eyebrow="Overview"
-        title="Business dashboard"
+        title={`Welcome back, ${welcomeName}`}
         icon={<LayoutDashboard className="h-5 w-5" aria-hidden="true" />}
-        description="Live figures from your database. Only verified payments count as revenue."
-        action={<LiveRefresh updatedAt={new Date().toISOString()} />}
+        description={`Signed in as ${adminName}. Live figures from your database — only verified payments count as revenue.`}
+        action={
+          <>
+            <a href={exportHref} className="brand-btn-secondary text-xs">
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Export CSV
+            </a>
+            <Link href="/admin/reports" className="brand-btn-secondary text-xs">
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+              Reports
+            </Link>
+            <LiveRefresh updatedAt={new Date().toISOString()} />
+          </>
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Total revenue (verified)"
-          value={formatMoney(totalRevenue)}
-          hint={`${formatMoney(yearRevenue)} this year · ARPU ${formatMoney(arpu)}`}
-          icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
-          tone="green"
-        />
-        <StatCard
-          label="Revenue this month"
-          value={formatMoney(monthRevenue)}
-          hint={
-            monthDelta === null
-              ? `Previous month ${formatMoney(previousMonthRevenue)}`
-              : `${monthDelta >= 0 ? "+" : ""}${monthDelta.toFixed(1)}% vs last month`
-          }
-          icon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
-          tone="orange"
-        />
-        <StatCard
-          label="Monthly recurring revenue"
-          value={formatMoney(mrr)}
-          hint={`${activeSubs} active subscription${activeSubs === 1 ? "" : "s"}`}
-          icon={<Repeat className="h-4 w-4" aria-hidden="true" />}
-          tone="amber"
-        />
-        <StatCard
-          label="Total customers"
-          value={String(customerCountRow[0]?.v ?? 0)}
-          hint={`${newCustomerRow[0]?.v ?? 0} new this month · ${payingCustomers} paying`}
-          icon={<Users className="h-4 w-4" aria-hidden="true" />}
-          tone="sky"
-        />
-      </div>
-
-      <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Pending payments"
-          value={String(pendingPaymentsRow[0]?.c ?? 0)}
-          hint={`${formatMoney(pendingAmount)} awaiting verification`}
-          icon={<Clock className="h-4 w-4" aria-hidden="true" />}
-          tone="amber"
-        />
-        <StatCard
-          label="Outstanding invoices"
-          value={formatMoney(outstanding)}
-          hint={`Not counted as revenue`}
-          icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
-          tone="rose"
-        />
-        <StatCard
-          label="AI assistants"
-          value={`${publishedAssistantsRow[0]?.v ?? 0} / ${assistantTotalRow[0]?.v ?? 0}`}
-          hint="Published / total assistants"
-          icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-          tone="orange"
-        />
-        <StatCard
-          label="Confirmed bookings"
-          value={String(bookingsTotal)}
-          hint={`${bookingsMonth} this month · ${bookingRate}% of leads`}
-          icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="green"
-        />
-      </div>
-
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -640,6 +648,103 @@ export default async function AdminOverviewPage({
             </>
           )}
         </Card>
+      </div>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Verified customers"
+          value={String(verifiedCustomers)}
+          hint={`${customerCountRow[0]?.v ?? 0} total customers · ARPU ${formatMoney(arpu)}`}
+          icon={<BadgeCheck className="h-4 w-4" aria-hidden="true" />}
+          tone="green"
+        />
+        <StatCard
+          label="Awaiting payment"
+          value={String(pendingPaymentsRow[0]?.c ?? 0)}
+          hint={`${formatMoney(pendingAmount)} awaiting verification`}
+          icon={<Clock className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
+        <StatCard
+          label="Active subscriptions"
+          value={String(activeSubs)}
+          hint={`${formatMoney(mrr)} monthly recurring`}
+          icon={<Repeat className="h-4 w-4" aria-hidden="true" />}
+          tone="green"
+        />
+        <StatCard
+          label="New customers"
+          value={String(newCustomerRow[0]?.v ?? 0)}
+          hint="Joined this month"
+          icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
+          tone="sky"
+        />
+
+        <StatCard
+          label="Failed payments"
+          value={String(failedTotals.count)}
+          hint={`${formatMoney(failedTotals.amountCents)} failed`}
+          icon={<XCircle className="h-4 w-4" aria-hidden="true" />}
+          tone="rose"
+        />
+        <StatCard
+          label="Successful payments"
+          value={String(paidTotals.count)}
+          hint={`${formatMoney(paidTotals.amountCents)} collected`}
+          icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+          tone="green"
+        />
+        <StatCard
+          label="Refunds"
+          value={String(refundedTotals.count)}
+          hint={`${formatMoney(refundedTotals.amountCents)} refunded`}
+          icon={<Receipt className="h-4 w-4" aria-hidden="true" />}
+          tone="rose"
+        />
+        <StatCard
+          label="Gross transaction value"
+          value={formatMoney(grossTransactionsValue)}
+          hint={`${grossTransactionsCount} transaction${grossTransactionsCount === 1 ? "" : "s"}, all statuses`}
+          icon={<BarChart3 className="h-4 w-4" aria-hidden="true" />}
+          tone="orange"
+        />
+
+        <StatCard
+          label="Collected revenue"
+          value={formatMoney(totalRevenue)}
+          hint={
+            monthDelta === null
+              ? `${formatMoney(monthRevenue)} this month · previous ${formatMoney(previousMonthRevenue)}`
+              : `${formatMoney(monthRevenue)} this month · ${monthDelta >= 0 ? "+" : ""}${monthDelta.toFixed(1)}% vs last month`
+          }
+          icon={<Wallet className="h-4 w-4" aria-hidden="true" />}
+          tone="green"
+        />
+        <StatCard
+          label="Monthly recurring revenue"
+          value={formatMoney(mrr)}
+          hint={`${activeSubs} active subscription${activeSubs === 1 ? "" : "s"} · ${formatMoney(yearRevenue)} this year`}
+          icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+          tone="amber"
+        />
+        <StatCard
+          label="Subscription value added"
+          value={formatMoney(subscriptionAdded)}
+          hint={`${subscriptionAddedCount} new active subscription${subscriptionAddedCount === 1 ? "" : "s"} this month`}
+          icon={<LineChart className="h-4 w-4" aria-hidden="true" />}
+          tone="orange"
+        />
+        <StatCard
+          label="Trailing 30-day revenue"
+          value={formatMoney(trailingRevenue)}
+          hint={
+            trailingDelta === null
+              ? `Previous 30 days ${formatMoney(priorTrailingRevenue)}`
+              : `${trailingDelta >= 0 ? "+" : ""}${trailingDelta.toFixed(1)}% vs previous 30 days`
+          }
+          icon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
+          tone="sky"
+        />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
