@@ -89,115 +89,117 @@ export default async function DashboardProjectPage({
         />
       </div>
 
-      <div className="brand-card relative overflow-hidden p-6">
-        <div
-          className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-orange-500/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative flex items-start gap-3.5">
-          <span className="brand-icon-chip h-11 w-11 rounded-2xl">
-            <Bot className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 flex-1">
-            {project.description && (
-              <p className="text-sm leading-relaxed text-zinc-300">{project.description}</p>
-            )}
-
-            {!agent ? (
-              <div className={`${project.description ? "mt-4" : ""} rounded-xl border border-dashed border-white/15 bg-black/20 p-4`}>
-                <p className="text-sm font-medium text-white">Not configured yet</p>
-                <p className="mt-1 text-sm leading-relaxed text-zinc-400">
-                  Use the builder below to define this assistant&apos;s knowledge, tone and greeting.
-                  It can&apos;t be published or receive conversations until you save its
-                  configuration.
-                </p>
-              </div>
-            ) : agent.status !== "ready" ? (
-              <div className={`${project.description ? "mt-4" : ""} rounded-xl border border-dashed border-white/15 bg-black/20 p-4`}>
-                <p className="text-sm font-medium text-white">
-                  {agent.status === "testing" ? "Still testing" : "Draft"}
-                </p>
-                <p className="mt-1 text-sm leading-relaxed text-zinc-400">
-                  Set the assistant status to ready in the builder to publish its public chat page
-                  and start handling conversations.
-                </p>
-              </div>
-            ) : (
-              <p className={`${project.description ? "mt-4" : ""} text-xs text-zinc-500`}>
-                {agent.name || "Your assistant"} is live. Share the public chat link above or embed
-                it on your website.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {agent ? (
-        <div className="mt-5">
-          <WidgetSettings
+      <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="order-1 min-w-0">
+          <AgentWorkspace
+            apiBase={`/api/account/projects/${project.id}/agent`}
+            webhookApiBase={`/api/account/projects/${project.id}/webhooks`}
+            workflowApiBase={`/api/account/projects/${project.id}/workflows`}
             projectId={project.id}
-            apiBase={`/api/account/projects/${project.id}/widget`}
-            origin={siteBaseUrl()}
+            initialAgent={agent}
+            initialTab={initialTab}
           />
         </div>
-      ) : null}
 
-      <section className="mt-9">
-        <SectionHeader
-          title="Assistant activity"
-          description="Conversations, leads and conversions for this assistant."
-          action={
-            <Link
-              href={`/dashboard/conversations?project=${project.id}`}
-              className="inline-flex items-center gap-1.5 text-xs text-orange-300 transition hover:text-orange-200"
-            >
-              View conversations <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          }
-        />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard
-            label="Conversations"
-            value={String(analytics.conversations)}
-            hint={`${analytics.messages} messages`}
-            icon={<MessagesSquare className="h-4 w-4" aria-hidden="true" />}
-            tone="sky"
-          />
-          <StatCard
-            label="Leads captured"
-            value={String(analytics.leads)}
-            icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
-            tone="green"
-          />
-          <StatCard
-            label="Conversion"
-            value={`${analytics.conversionRate}%`}
-            hint={`${analytics.converted} of ${analytics.conversations} chats`}
-            icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
-            tone="orange"
-          />
-          <StatCard
-            label="Bookings"
-            value={String(analytics.bookings)}
-            hint="Confirmed calls"
-            icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-            tone="amber"
-          />
-        </div>
-        <div className="mt-4">
-          <AnalyticsBars daily={analytics.daily} />
-        </div>
-      </section>
+        <aside className="order-2 min-w-0 space-y-6">
+          <div className="brand-card relative overflow-hidden p-5">
+            <div
+              className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-orange-500/15 blur-3xl"
+              aria-hidden="true"
+            />
+            <div className="relative flex items-start gap-3.5">
+              <span className="brand-icon-chip h-10 w-10 rounded-xl">
+                <Bot className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                {project.description && (
+                  <p className="text-sm leading-relaxed text-zinc-300">{project.description}</p>
+                )}
 
-      <div className="mt-7">
-        <AgentWorkspace
-          apiBase={`/api/account/projects/${project.id}/agent`}
-          webhookApiBase={`/api/account/projects/${project.id}/webhooks`}
-          workflowApiBase={`/api/account/projects/${project.id}/workflows`}
-          projectId={project.id}
-          initialAgent={agent}
-          initialTab={initialTab}
-        />
+                {!agent ? (
+                  <div className={`${project.description ? "mt-3" : ""} rounded-xl border border-dashed border-white/15 bg-black/20 p-3.5`}>
+                    <p className="text-sm font-medium text-white">Not configured yet</p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">
+                      Use the builder to define this assistant&apos;s knowledge, tone and greeting.
+                      It can&apos;t be published or receive conversations until you save its
+                      configuration.
+                    </p>
+                  </div>
+                ) : agent.status !== "ready" ? (
+                  <div className={`${project.description ? "mt-3" : ""} rounded-xl border border-dashed border-white/15 bg-black/20 p-3.5`}>
+                    <p className="text-sm font-medium text-white">
+                      {agent.status === "testing" ? "Still testing" : "Draft"}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-zinc-400">
+                      Set the assistant status to ready in the builder to publish its public chat
+                      page and start handling conversations.
+                    </p>
+                  </div>
+                ) : (
+                  <p className={`${project.description ? "mt-3" : ""} text-xs text-zinc-500`}>
+                    {agent.name || "Your assistant"} is live. Share the public chat link above or
+                    embed it on your website.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <section>
+            <SectionHeader
+              title="Assistant activity"
+              description="Conversations, leads and conversions for this assistant."
+              action={
+                <Link
+                  href={`/dashboard/conversations?project=${project.id}`}
+                  className="inline-flex items-center gap-1.5 text-xs text-orange-300 transition hover:text-orange-200"
+                >
+                  View conversations <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              }
+            />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <StatCard
+                label="Conversations"
+                value={String(analytics.conversations)}
+                hint={`${analytics.messages} messages`}
+                icon={<MessagesSquare className="h-4 w-4" aria-hidden="true" />}
+                tone="sky"
+              />
+              <StatCard
+                label="Leads captured"
+                value={String(analytics.leads)}
+                icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
+                tone="green"
+              />
+              <StatCard
+                label="Conversion"
+                value={`${analytics.conversionRate}%`}
+                hint={`${analytics.converted} of ${analytics.conversations} chats`}
+                icon={<TrendingUp className="h-4 w-4" aria-hidden="true" />}
+                tone="orange"
+              />
+              <StatCard
+                label="Bookings"
+                value={String(analytics.bookings)}
+                hint="Confirmed calls"
+                icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
+                tone="amber"
+              />
+            </div>
+            <div className="mt-4">
+              <AnalyticsBars daily={analytics.daily} />
+            </div>
+          </section>
+
+          {agent ? (
+            <WidgetSettings
+              projectId={project.id}
+              apiBase={`/api/account/projects/${project.id}/widget`}
+              origin={siteBaseUrl()}
+            />
+          ) : null}
+        </aside>
       </div>
     </div>
   );
