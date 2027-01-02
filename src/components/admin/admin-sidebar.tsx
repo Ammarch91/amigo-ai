@@ -113,7 +113,7 @@ export function AdminSidebar({
       <Image
         src="/brand/amigo-ai-logo.png"
         alt="Amigo AI"
-        width={1280}
+        width={1068}
         height={283}
         priority
         className="h-7 w-auto transition group-hover:opacity-95 sm:h-8 lg:h-9"

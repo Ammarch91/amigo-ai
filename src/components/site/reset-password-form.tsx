@@ -71,7 +71,7 @@ export function ResetPasswordForm() {
             <Image
               src="/brand/amigo-ai-logo.png"
               alt="Amigo AI"
-              width={1280}
+              width={1068}
               height={283}
               priority
               className="h-11 w-auto"
