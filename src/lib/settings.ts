@@ -1,6 +1,11 @@
 import { eq } from "drizzle-orm";
 import { db } from "./db";
 import { settings } from "./schema";
+import {
+  defaultMaintenanceSettings,
+  normalizeMaintenanceSettings,
+  type MaintenanceSettings,
+} from "./maintenance";
 
 export type BusinessSettings = {
   businessName: string;
@@ -20,6 +25,7 @@ export type BusinessSettings = {
     provider: string;
     fromAddress: string;
   };
+  maintenance: MaintenanceSettings;
 };
 
 export const defaultSettings: BusinessSettings = {
@@ -40,6 +46,7 @@ export const defaultSettings: BusinessSettings = {
     provider: "console",
     fromAddress: "",
   },
+  maintenance: { ...defaultMaintenanceSettings },
 };
 
 export async function getSettings(): Promise<BusinessSettings> {
@@ -54,14 +61,31 @@ export async function getSettings(): Promise<BusinessSettings> {
         ...merged.emailNotifications,
         ...(value as object),
       } as BusinessSettings["emailNotifications"];
+    } else if (row.key === "maintenance") {
+      merged.maintenance = normalizeMaintenanceSettings(value);
     }
   }
   return merged;
 }
 
+export async function getMaintenanceSettings(): Promise<MaintenanceSettings> {
+  try {
+    const [row] = await db
+      .select({ value: settings.value })
+      .from(settings)
+      .where(eq(settings.key, "maintenance"))
+      .limit(1);
+    return normalizeMaintenanceSettings(row?.value);
+  } catch (err) {
+    console.error("[maintenance] could not read settings", err);
+    return { ...defaultMaintenanceSettings };
+  }
+}
+
 export async function saveSettings(patch: {
   business?: Partial<BusinessSettings>;
   email?: Partial<BusinessSettings["emailNotifications"]>;
+  maintenance?: Partial<MaintenanceSettings>;
 }) {
   const existing = await db.select().from(settings);
   const current = Object.fromEntries(existing.map((r) => [r.key, r.value]));
@@ -78,6 +102,15 @@ export async function saveSettings(patch: {
     upserts.push({
       key: "email",
       value: { ...(current.email as object | undefined), ...patch.email } as never,
+    });
+  }
+  if (patch.maintenance) {
+    upserts.push({
+      key: "maintenance",
+      value: normalizeMaintenanceSettings({
+        ...(current.maintenance as object | undefined),
+        ...patch.maintenance,
+      }) as never,
     });
   }
 

@@ -42,7 +42,7 @@ export default async function AdminSettingsPage() {
         eyebrow="Operations"
         title="Settings"
         icon={<Settings className="h-5 w-5" aria-hidden="true" />}
-        description="Business profile, invoicing and email. Payments are billed automatically through Stripe."
+        description="Business profile, invoicing, email and maintenance mode. Payments are billed automatically through Stripe."
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
