@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { Bot, Check, CircleAlert, Lock, Sparkles } from "lucide-react";
+import { Check, CircleAlert, Lock, Sparkles } from "lucide-react";
 import { db } from "@/lib/db";
 import { pricingPackages } from "@/lib/schema";
 import { getSession } from "@/lib/session";
@@ -67,13 +68,15 @@ export default async function SubscribePaymentPage({
 
       <div className="relative mx-auto w-full max-w-3xl">
         <div className="flex justify-center">
-          <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-700 shadow-lg shadow-orange-900/40">
-              <Bot className="h-6 w-6 text-white" aria-hidden="true" />
-            </span>
-            <span className="text-xl font-semibold tracking-tight text-white">
-              Amigo <span className="brand-gradient-text">AI</span>
-            </span>
+          <Link href="/" className="inline-flex items-center" aria-label="Amigo AI home">
+            <Image
+              src="/brand/amigo-ai-logo.png"
+              alt="Amigo AI"
+              width={1280}
+              height={283}
+              priority
+              className="h-11 w-auto"
+            />
           </Link>
         </div>
 

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowRight, Bot, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { COUNTRIES } from "@/lib/countries";
 
@@ -182,13 +183,15 @@ export function AuthForm({
       >
         <div className="brand-panel p-6 sm:p-10">
           <div className="flex justify-center">
-            <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Amigo AI home">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-700 shadow-lg shadow-orange-900/40">
-                <Bot className="h-6 w-6 text-white" aria-hidden="true" />
-              </span>
-              <span className="text-xl font-semibold tracking-tight text-white">
-                Amigo <span className="brand-gradient-text">AI</span>
-              </span>
+<Link href="/" className="inline-flex items-center" aria-label="Amigo AI home">
+              <Image
+                src="/brand/amigo-ai-logo.png"
+                alt="Amigo AI"
+                width={1280}
+                height={283}
+                priority
+                className="h-11 w-auto"
+              />
             </Link>
           </div>
 

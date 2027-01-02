@@ -1,7 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Bot, Clock, ShieldCheck, Wrench } from "lucide-react";
+import { Clock, ShieldCheck, Wrench } from "lucide-react";
 import { getMaintenanceSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -24,13 +25,16 @@ export default async function MaintenancePage() {
       </div>
 
       <main className="relative z-10 w-full max-w-2xl">
-        <div className="mb-7 flex items-center justify-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-700 shadow-[0_10px_30px_-12px_rgba(249,115,22,0.9)]">
-            <Bot className="h-5 w-5 text-white" aria-hidden="true" />
-          </span>
-          <span className="text-xl font-semibold tracking-tight text-white">
-            Amigo <span className="text-orange-400">AI</span>
-          </span>
+        <div className="mb-7 flex items-center justify-center">
+          <Link href="/" aria-label="Amigo AI home" className="inline-flex items-center">
+            <Image
+              src="/brand/amigo-ai-logo.png"
+              alt="Amigo AI"
+              width={1280}
+              height={283}
+              className="h-11 w-auto"
+            />
+          </Link>
         </div>
 
         <div className="brand-card p-7 sm:p-10">

@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Globe2, Hexagon, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Globe2, Mail, MapPin, Phone } from "lucide-react";
 import { getSettings } from "@/lib/settings";
 
 const columns = [
@@ -76,13 +77,14 @@ export async function SiteFooter() {
 
         <div className="mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
-            <Link
-              href="/"
-              aria-label="Amigo AI home"
-              className="inline-flex items-center gap-2 text-white"
-            >
-              <Hexagon className="h-[20px] w-[20px]" strokeWidth={1.8} aria-hidden="true" />
-              <span className="text-[17px] font-bold tracking-tight">Amigo AI</span>
+            <Link href="/" aria-label="Amigo AI home" className="inline-flex w-fit items-center">
+              <Image
+                src="/brand/amigo-ai-logo.png"
+                alt="Amigo AI"
+                width={1280}
+                height={283}
+                className="h-9 w-auto"
+              />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
               Build, train and publish AI support assistants for your website.

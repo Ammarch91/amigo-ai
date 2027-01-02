@@ -27,6 +27,17 @@ function BrandMark({
   primaryColor: string;
 }) {
   const initial = brandName.trim().slice(0, 1).toUpperCase();
+  if (!logoUrl && !brandName.trim()) {
+    return (
+      <Image
+        src="/brand/amigo-ai-logo.png"
+        alt="Amigo AI"
+        width={1280}
+        height={283}
+        className="h-8 w-auto"
+      />
+    );
+  }
   return (
     <div className="flex items-center gap-2.5">
       {logoUrl ? (
@@ -40,25 +51,15 @@ function BrandMark({
             unoptimized
           />
         </span>
-      ) : brandName.trim() ? (
+      ) : (
         <span
           className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold text-white"
           style={{ backgroundColor: primaryColor }}
         >
           {initial}
         </span>
-      ) : (
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-700">
-          <Bot className="h-4 w-4 text-white" aria-hidden="true" />
-        </span>
       )}
-      <span className="text-sm font-semibold text-white">
-        {brandName.trim() || (
-          <>
-            Amigo <span className="brand-gradient-text">AI</span>
-          </>
-        )}
-      </span>
+      <span className="text-sm font-semibold text-white">{brandName.trim()}</span>
     </div>
   );
 }

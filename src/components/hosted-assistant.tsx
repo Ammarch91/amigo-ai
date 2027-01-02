@@ -92,17 +92,17 @@ export async function HostedAssistant({
                 {brandInitial}
               </span>
             ) : (
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-700">
-                <Bot className="h-4 w-4 text-white" />
-              </span>
+              <Image
+                src="/brand/amigo-ai-logo.png"
+                alt="Amigo AI"
+                width={1280}
+                height={283}
+                className="h-7 w-auto"
+              />
             )}
-            {branding.brandName.trim() ? (
+            {branding.logoUrl || branding.brandName.trim() ? (
               <span className="truncate text-sm font-semibold text-white">{brandLabel}</span>
-            ) : (
-              <span className="text-sm font-semibold text-white">
-                Amigo <span className="brand-gradient-text">AI</span>
-              </span>
-            )}
+            ) : null}
           </Link>
           {available && (
             <span className="max-w-[55%] truncate text-xs text-zinc-400">
