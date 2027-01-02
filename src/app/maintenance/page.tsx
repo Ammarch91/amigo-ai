@@ -30,9 +30,9 @@ export default async function MaintenancePage() {
             <Image
               src="/brand/amigo-ai-logo.png"
               alt="Amigo AI"
-              width={2172}
-              height={724}
-              className="h-12 w-auto"
+              width={1280}
+              height={283}
+              className="h-11 w-auto"
             />
           </Link>
         </div>

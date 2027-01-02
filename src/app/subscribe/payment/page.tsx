@@ -72,10 +72,10 @@ export default async function SubscribePaymentPage({
             <Image
               src="/brand/amigo-ai-logo.png"
               alt="Amigo AI"
-              width={2172}
-              height={724}
+              width={1280}
+              height={283}
               priority
-              className="h-12 w-auto"
+              className="h-11 w-auto"
             />
           </Link>
         </div>

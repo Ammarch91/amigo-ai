@@ -81,9 +81,9 @@ export async function SiteFooter() {
               <Image
                 src="/brand/amigo-ai-logo.png"
                 alt="Amigo AI"
-                width={2172}
-                height={724}
-                className="h-10 w-auto"
+                width={1280}
+                height={283}
+                className="h-9 w-auto"
               />
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">

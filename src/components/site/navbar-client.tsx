@@ -47,10 +47,10 @@ export function SiteNavbarClient({ signedIn }: { signedIn: boolean }) {
             <Image
               src="/brand/amigo-ai-logo.png"
               alt="Amigo AI"
-              width={2172}
-              height={724}
+              width={1280}
+              height={283}
               priority
-              className="h-9 w-auto sm:h-10"
+              className="h-8 w-auto sm:h-9"
             />
           </Link>
 

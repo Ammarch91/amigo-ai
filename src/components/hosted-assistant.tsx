@@ -95,9 +95,9 @@ export async function HostedAssistant({
               <Image
                 src="/brand/amigo-ai-logo.png"
                 alt="Amigo AI"
-                width={2172}
-                height={724}
-                className="h-8 w-auto"
+                width={1280}
+                height={283}
+                className="h-7 w-auto"
               />
             )}
             {branding.logoUrl || branding.brandName.trim() ? (
